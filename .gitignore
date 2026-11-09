@@ -1,0 +1,5 @@
+# пароли БД и большие дампы (скачиваются заново, см. deploy/README.md)
+deploy/.env
+deploy/sources/
+__pycache__/
+*.pyc

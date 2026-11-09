@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 700" role="img" aria-label="Функциональная схема">
+<rect width="1270" height="700" fill="#FFFFFF"/>
+<rect x="20" y="30" width="212" height="520" rx="4" stroke-width="1.2" stroke-dasharray="6 4" fill="none" stroke="#7C8D98"/>
+<text x="36" y="56" font-size="13.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Интерфейс</text>
+<rect x="36" y="80" width="180" height="70" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="50" y="104.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Шаблоны</text>
+<text x="50" y="123.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">сохранить, выбрать,</text>
+<text x="50" y="139.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">запустить</text>
+<rect x="36" y="210" width="180" height="70" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="50" y="242.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Просмотр таблиц</text>
+<text x="50" y="261.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">схема и строки</text>
+<rect x="36" y="300" width="180" height="70" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="50" y="332.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Форма INSERT</text>
+<text x="50" y="351.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">поля строятся по схеме</text>
+<rect x="36" y="450" width="180" height="70" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="50" y="482.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Сверка и diff</text>
+<text x="50" y="501.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">отчёт, применить</text>
+<rect x="370" y="70" width="250" height="90" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="384" y="104.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Сервис шаблонов</text>
+<text x="384" y="123.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">хранит запросы и параметры,</text>
+<text x="384" y="139.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">ведёт историю запусков</text>
+<rect x="370" y="220" width="250" height="130" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="384" y="258.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Исполнитель запросов</text>
+<text x="384" y="277.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">берёт схему из хранилища,</text>
+<text x="384" y="293.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">проверяет значения,</text>
+<text x="384" y="309.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">собирает SELECT и INSERT</text>
+<text x="384" y="325.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">с параметрами</text>
+<rect x="370" y="420" width="250" height="130" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="384" y="458.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Каталог метаданных</text>
+<text x="384" y="477.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">загрузка: внешняя БД → хранилище</text>
+<text x="384" y="493.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">сверка: одинаково или нет</text>
+<text x="384" y="509.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">diff: что именно отличается,</text>
+<text x="384" y="525.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">применение отличий</text>
+<rect x="770" y="70" width="210" height="90" rx="4" stroke-width="1.8" fill="#E4EBEF" stroke="#7C8D98"/>
+<text x="784" y="112.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">БД шаблонов</text>
+<text x="784" y="131.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">схема tpl, свой логин</text>
+<rect x="370" y="610" width="250" height="70" rx="4" stroke-width="1.8" fill="#E4EBEF" stroke="#7C8D98"/>
+<text x="384" y="642.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Хранилище метаданных</text>
+<text x="384" y="661.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">схема meta, свой логин</text>
+<rect x="770" y="200" width="210" height="350" rx="4" stroke-width="1.2" stroke-dasharray="6 4" fill="none" stroke="#7C8D98"/>
+<text x="786" y="226" font-size="13.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Агенты источников</text>
+<text x="786" y="244" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">по одному на внешнюю БД</text>
+<rect x="786" y="262" width="178" height="80" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="800" y="291.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Агент 1</text>
+<text x="800" y="310.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">только свои креды:</text>
+<text x="800" y="326.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">роль чтения и роль записи</text>
+<rect x="1070" y="262" width="180" height="80" rx="4" stroke-width="1.8" fill="#E4EBEF" stroke="#7C8D98"/>
+<text x="1084" y="291.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Авиаперевозки</text>
+<text x="1084" y="310.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">10,7 млн записей</text>
+<text x="1084" y="326.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">свой логин и пароль</text>
+<rect x="786" y="358" width="178" height="80" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="800" y="387.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Агент 2</text>
+<text x="800" y="406.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">только свои креды:</text>
+<text x="800" y="422.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">роль чтения и роль записи</text>
+<rect x="1070" y="358" width="180" height="80" rx="4" stroke-width="1.8" fill="#E4EBEF" stroke="#7C8D98"/>
+<text x="1084" y="387.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">AdventureWorks</text>
+<text x="1084" y="406.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">759 тыс. записей</text>
+<text x="1084" y="422.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">свой логин и пароль</text>
+<rect x="786" y="454" width="178" height="80" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="800" y="483.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Агент 3</text>
+<text x="800" y="502.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">только свои креды:</text>
+<text x="800" y="518.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">роль чтения и роль записи</text>
+<rect x="1070" y="454" width="180" height="80" rx="4" stroke-width="1.8" fill="#E4EBEF" stroke="#7C8D98"/>
+<text x="1084" y="483.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">TPC-H</text>
+<text x="1084" y="502.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">433 тыс. записей</text>
+<text x="1084" y="518.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">свой логин и пароль</text>
+<polyline points="964,302 1070,302" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="1070,302 1061.0,306.5 1061.0,297.5" fill="#16242E"/>
+<polyline points="964,398 1070,398" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="1070,398 1061.0,402.5 1061.0,393.5" fill="#16242E"/>
+<polyline points="964,494 1070,494" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="1070,494 1061.0,498.5 1061.0,489.5" fill="#16242E"/>
+<polyline points="216,115 370,115" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="370,115 361.0,119.5 361.0,110.5" fill="#16242E"/>
+<polyline points="216,245 370,245" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="370,245 361.0,249.5 361.0,240.5" fill="#16242E"/>
+<polyline points="216,335 370,335" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="370,335 361.0,339.5 361.0,330.5" fill="#16242E"/>
+<polyline points="216,485 370,485" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="370,485 361.0,489.5 361.0,480.5" fill="#16242E"/>
+<polyline points="495,160 495,220" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="495,220 490.5,211.0 499.5,211.0" fill="#16242E"/>
+<polyline points="495,350 495,420" fill="none" stroke-width="1.8" stroke="#0B6E8A"/>
+<polygon points="495,420 490.5,411.0 499.5,411.0" fill="#0B6E8A"/>
+<polyline points="495,550 495,610" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="495,610 490.5,601.0 499.5,601.0" fill="#16242E"/>
+<polyline points="620,115 770,115" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="770,115 761.0,119.5 761.0,110.5" fill="#16242E"/>
+<polyline points="620,285 770,285" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="770,285 761.0,289.5 761.0,280.5" fill="#16242E"/>
+<polyline points="620,485 770,485" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="770,485 761.0,489.5 761.0,480.5" fill="#16242E"/>
+<rect x="989.2" y="280.0" width="65.6" height="16" fill="#FFFFFF"/>
+<text x="1022" y="292.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">своя роль</text>
+<rect x="989.2" y="376.0" width="65.6" height="16" fill="#FFFFFF"/>
+<text x="1022" y="388.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">своя роль</text>
+<rect x="989.2" y="472.0" width="65.6" height="16" fill="#FFFFFF"/>
+<text x="1022" y="484.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">своя роль</text>
+<rect x="233.0" y="92.0" width="136.0" height="16" fill="#FFFFFF"/>
+<text x="301" y="104.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">сохранить, запустить</text>
+<rect x="249.0" y="222.0" width="104.0" height="16" fill="#FFFFFF"/>
+<text x="301" y="234.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">таблица, фильтр</text>
+<rect x="252.2" y="312.0" width="97.60000000000001" height="16" fill="#FFFFFF"/>
+<text x="301" y="324.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">значения формы</text>
+<rect x="239.4" y="462.0" width="123.2" height="16" fill="#FFFFFF"/>
+<text x="301" y="474.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">сверить, применить</text>
+<rect x="439.8" y="182.0" width="110.4" height="16" fill="#FFFFFF"/>
+<text x="495" y="194.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">выполнить шаблон</text>
+<rect x="430.2" y="377.0" width="129.60000000000002" height="16" fill="#FFFFFF"/>
+<text x="495" y="389.0" font-size="11" font-weight="700" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#0B6E8A">схема только отсюда</text>
+<rect x="443.0" y="572.0" width="104.0" height="16" fill="#FFFFFF"/>
+<text x="495" y="584.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">снимок, отличия</text>
+<rect x="639.8" y="92.0" width="110.4" height="16" fill="#FFFFFF"/>
+<text x="695" y="104.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">шаблоны, запуски</text>
+<rect x="633.4" y="262.0" width="123.2" height="16" fill="#FFFFFF"/>
+<text x="695" y="274.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">запрос + параметры</text>
+<rect x="633.4" y="447.0" width="123.2" height="30" fill="#FFFFFF"/>
+<text x="695" y="459.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">чтение</text>
+<text x="695" y="473.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">information_schema</text>
+</svg>
