@@ -15,21 +15,21 @@ def login(*a):
     except psycopg2.OperationalError: return False
 
 SYS = "('pg_catalog','information_schema','pg_toast','public')"
-ALL = [("airlines", "demo", "airlines"), ("adventureworks", "adventureworks", "adventureworks"), ("tpch", "tpch", "tpch"),
+ALL = [("lego", "lego", "lego"), ("f1", "f1", "f1"), ("tpch", "tpch", "tpch"),
        ("metadata", "metadata", "meta"), ("templates", "templates", "tpl")]
-PW = {"airlines": "AIRLINES", "adventureworks": "ADVENTUREWORKS", "tpch": "TPCH", "metadata": "META", "templates": "TEMPLATES"}
+PW = {"lego": "LEGO", "f1": "F1", "tpch": "TPCH", "metadata": "META", "templates": "TEMPLATES"}
 
 print("== Логины")
 for svc, db, role in ALL:
     check(f"{role}_admin входит в {db}", login(svc, db, role + "_admin", ENV[PW[svc] + "_PASSWORD"]))
     if svc in SOURCES:
         check(f"{role}_ro и {role}_rw входят", login(svc, db, role + "_ro", ENV[PW[svc] + "_RO_PASSWORD"]) and login(svc, db, role + "_rw", ENV[PW[svc] + "_RW_PASSWORD"]))
-check("чужой пароль отклонён", not login("airlines", "demo", "airlines_admin", ENV["TPCH_PASSWORD"]))
-check("логин другой БД отклонён", not login("tpch", "tpch", "airlines_admin", ENV["AIRLINES_PASSWORD"]))
+check("чужой пароль отклонён", not login("lego", "lego", "lego_admin", ENV["TPCH_PASSWORD"]))
+check("логин другой БД отклонён", not login("tpch", "tpch", "f1_admin", ENV["F1_PASSWORD"]))
 
 print("== Права ролей (вставка откатывается)")
-CASES = {"airlines": ("SELECT count(*) FROM bookings.bookings", "INSERT INTO bookings.airplanes_data (airplane_code, model, range, speed) VALUES ('ZZZ', '{}'::jsonb, 1, 1)", "DELETE FROM bookings.airplanes_data WHERE airplane_code = 'ZZZ'"),
-         "adventureworks": ("SELECT count(*) FROM sales.salesorderdetail", "INSERT INTO sales.currency (currencycode, name) VALUES ('ZZZ', 'test')", "DELETE FROM sales.currency WHERE currencycode = 'ZZZ'"),
+CASES = {"lego": ("SELECT count(*) FROM lego.inventory_parts", "INSERT INTO lego.part_categories VALUES (9999, 'test')", "DELETE FROM lego.part_categories WHERE id = 9999"),
+         "f1": ("SELECT count(*) FROM f1.lap", "INSERT INTO f1.base_team (api_id, name) VALUES ('test', 'test')", "DELETE FROM f1.base_team WHERE api_id = 'test'"),
          "tpch": ("SELECT count(*) FROM tpch.lineitem", "INSERT INTO tpch.region VALUES (99, 'x', 'y')", "DELETE FROM tpch.region WHERE r_regionkey = 99")}
 def attempt(conn, sql):
     try:
@@ -79,6 +79,11 @@ m.execute("""SELECT count(*) FROM meta.constraint_column cc JOIN meta.db_constra
              JOIN meta.db_column c ON c.column_id = cc.column_id
              WHERE k.constraint_type = 'FOREIGN KEY' AND c.column_name IN ('l_partkey', 'l_suppkey')""")
 check("TPC-H: l_partkey и l_suppkey хранят оба FK", m.fetchone()[0] == 4)
+m.execute("""SELECT string_agg(c.column_name, ',' ORDER BY cc.position) FROM meta.db_constraint k
+             JOIN meta.db_table t USING (table_id) JOIN meta.constraint_column cc USING (constraint_id)
+             JOIN meta.db_column c ON c.column_id = cc.column_id
+             WHERE t.table_name = 'inventory_parts' AND k.constraint_type = 'PRIMARY KEY'""")
+check("LEGO: PK inventory_parts из четырёх колонок по порядку", m.fetchone()[0] == "inventory_id,part_num,color_id,is_spare")
 m.execute("""SELECT o.source_code, count(DISTINCT s.schema_id), count(DISTINCT t.table_id), count(c.column_id)
              FROM meta.source o JOIN meta.db_schema s USING (source_id) JOIN meta.db_table t USING (schema_id)
              JOIN meta.db_column c USING (table_id) GROUP BY 1 ORDER BY 1""")

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}INSERT {{ schema }}.{{ table }}{% endblock %}
+{% block main %}
+<div class="head">
+  <h1>Новая строка: {{ schema }}.{{ table }} <span class="muted">{{ info.source_title }}</span></h1>
+  <a class="btn light" href="{{ url_for('browse', source=source, schema=schema, table=table) }}">К строкам таблицы</a>
+</div>
+<p class="muted">Поля построены по описанию таблицы из хранилища метаданных. Вставка выполняется под ролью записи источника.</p>
+
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+{% if result %}
+<div class="flash {{ 'ok' if result.committed else 'info' }}">
+  {% if result.committed %}Строка вставлена ({{ result.elapsed_ms }} мс).{% else %}Проверка прошла: БД приняла бы строку. Вставка отменена, данные не изменились.{% endif %}
+</div>
+<div class="scroll">
+<table class="grid data">
+  <thead><tr>{% for c in result.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in result.rows %}<tr>{% for v in row %}<td>{{ v|cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+</div>
+<details class="box"><summary>Выполненный SQL</summary><pre>{{ query.as_text() }}</pre></details>
+{% endif %}
+
+<form method="post" class="insert-form">
+<table class="form">
+  {% for f in fields %}
+  {% set err = field_errors.get(f.name) %}
+  <tr class="{{ 'has-err' if err }}">
+    <td class="lbl">
+      <b>{{ f.name }}</b>{% if f.required %} <span class="req" title="обязательное поле">*</span>{% endif %}
+      <div class="small muted">{{ f.type }}{% for m in f.marks %} <span class="tag">{{ m }}</span>{% endfor %}</div>
+      {% for fk in f.fks %}<div class="small fk">FK {{ fk }}</div>{% endfor %}
+    </td>
+    <td class="mode">
+      {% if f.generated %}
+        <span class="muted small">вычисляет БД</span>
+      {% elif f.required %}
+        <input type="hidden" name="m:{{ f.name }}" value="value"><span class="muted small">обязательное</span>
+      {% else %}
+        {% set m = modes[f.name] %}
+        <label><input type="radio" name="m:{{ f.name }}" value="value" {{ 'checked' if m == 'value' }}> значение</label>
+        {% if f.column.is_nullable %}<label><input type="radio" name="m:{{ f.name }}" value="null" {{ 'checked' if m == 'null' }}> NULL</label>{% endif %}
+        {% if not f.required %}<label title="{{ f.default or ('identity' if f.identity else 'NULL') }}"><input type="radio" name="m:{{ f.name }}" value="default" {{ 'checked' if m == 'default' }}> по умолчанию</label>{% endif %}
+      {% endif %}
+    </td>
+    <td class="val">
+      {% if not f.generated %}
+        {% set v = values[f.name] %}
+        {% if f.kind == 'bool' %}
+          <select name="v:{{ f.name }}"><option value="">-</option><option value="true" {{ 'selected' if v == 'true' }}>да</option><option value="false" {{ 'selected' if v == 'false' }}>нет</option></select>
+        {% elif f.kind == 'textarea' %}
+          <textarea name="v:{{ f.name }}" rows="2">{{ v }}</textarea>
+        {% elif f.kind == 'date' %}
+          <input type="date" name="v:{{ f.name }}" value="{{ v }}">
+        {% elif f.kind == 'datetime' %}
+          <input type="datetime-local" step="1" name="v:{{ f.name }}" value="{{ v }}">
+        {% else %}
+          <input name="v:{{ f.name }}" value="{{ v }}" {% if f.kind == 'number' %}inputmode="decimal"{% endif %} {% if f.column.char_max_length %}maxlength="{{ f.column.char_max_length }}"{% endif %}>
+        {% endif %}
+        {% if f.default %}<div class="small muted">по умолчанию: {{ f.default }}</div>{% elif f.identity %}<div class="small muted">identity: значение выдаст БД</div>{% endif %}
+        {% if err %}<div class="err">{{ err }}</div>{% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% set checks = info.by_type('CHECK') %}
+{% if checks %}
+<div class="box small"><b>Ограничения CHECK этой таблицы</b>
+  <ul>{% for k in checks %}<li>{{ k.name }}: <code>{{ k.check_clause }}</code></li>{% endfor %}</ul>
+</div>
+{% endif %}
+<div class="actions">
+  <button class="btn" name="action" value="insert">Вставить</button>
+  <button class="btn light" name="action" value="check">Проверить без сохранения</button>
+  <span class="sep"></span>
+  <input name="tpl_name" value="{{ tpl_name }}" placeholder="имя шаблона">
+  <button class="btn light" name="action" value="template">Сохранить как шаблон INSERT</button>
+</div>
+</form>
+<script>
+// ввод в поле переключает режим на «значение»
+document.querySelectorAll('.insert-form tr').forEach(function (tr) {
+  var input = tr.querySelector('.val input, .val select, .val textarea');
+  var valueRadio = tr.querySelector('input[type=radio][value=value]');
+  if (!input || !valueRadio) return;
+  input.addEventListener('input', function () { if (input.value !== '') valueRadio.checked = true; });
+  input.addEventListener('change', function () { if (input.value !== '') valueRadio.checked = true; });
+});
+</script>
+{% endblock %}

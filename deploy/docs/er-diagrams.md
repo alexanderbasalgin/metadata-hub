@@ -6,9 +6,9 @@
 |---|---|---|---|---|
 | Хранилище метаданных | `meta` | 8 | 10 | `docs/diagrams/er-meta.png`, раздел в `docs/stage1.html` |
 | БД шаблонов | `tpl` | 3 | 2 | `docs/diagrams/er-templates.png`, раздел в `docs/stage1.html` |
-| Авиаперевозки | `bookings` | 9 | 8 | DBeaver, порт 55431 |
+| LEGO | `lego` | 12 | 14 | DBeaver, порт 55431 |
+| Формула-1 | `f1` | 18 | 29 | DBeaver, порт 55432 |
 | TPC-H | `tpch` | 8 | 10 | DBeaver, порт 55433 |
-| AdventureWorks | 5 схем | 68 | 90 | DBeaver, порт 55432 |
 
 Для двух своих баз рядом с PNG лежат `.svg` и редактируемый `.drawio`. Для внешних БД готовых файлов нет: диаграмма строится в DBeaver из живой базы. Подключение описано в `README.md`. Путь к диаграмме: подключение, Базы данных, база, Схемы, двойной щелчок по схеме, вкладка «Диаграмма».
 
@@ -94,36 +94,77 @@
 - **`template` → `template_run`:** кольцо с чертой и вилка. `template_id` может быть NULL: при удалении шаблона история запусков остаётся.
 - **Пунктир к хранилищу метаданных:** это другая БД, поэтому внешнего ключа быть не может. Цель шаблона задана именами `source_code`, `schema_name`, `table_name` и должна проверяться по хранилищу перед запуском.
 
-## Авиаперевозки
+## LEGO
 
-**Где:** DBeaver, порт 55431, база `demo`, схема `bookings`.
+**Где:** DBeaver, порт 55431, база `lego`, схема `lego`.
 
-Демобаза Postgres Pro, всего записей: 10 702 083.
+Каталог Rebrickable: наборы LEGO, детали, цвета, минифигурки и составы наборов, всего записей: 1 920 406. Данные выгружены 03.12.2026, ключи и ограничения объявлены в нашем DDL (`schema/lego.sql`).
 
 | Таблица | Что хранит | Строк | PK | FK |
 |---|---|---|---|---|
-| `bookings` | Бронирования | 1 292 893 | `book_ref` | нет |
-| `tickets` | Билеты и пассажиры | 2 973 937 | `ticket_no` | `book_ref` → `bookings` |
-| `segments` | Перелёт по билету: билет, рейс, класс, цена | 3 941 249 | `ticket_no`, `flight_id` | `flight_id` → `flights`<br>`ticket_no` → `tickets` |
-| `boarding_passes` | Посадочные талоны | 2 463 832 | `ticket_no`, `flight_id` | `ticket_no + flight_id` → `segments` |
-| `flights` | Рейсы и их статусы | 21 758 | `flight_id` | нет |
-| `routes` | Маршруты с периодом действия | 1 162 | нет | `airplane_code` → `airplanes_data`<br>`arrival_airport` → `airports_data`<br>`departure_airport` → `airports_data` |
-| `airports_data` | Аэропорты | 5 501 | `airport_code` | нет |
-| `airplanes_data` | Модели самолётов | 10 | `airplane_code` | нет |
-| `seats` | Места в салоне по моделям | 1 741 | `airplane_code`, `seat_no` | `airplane_code` → `airplanes_data` |
+| `themes` | Тематики наборов, вложенные друг в друга | 499 | `id` | `parent_id` → `themes` |
+| `colors` | Цвета | 275 | `id` | нет |
+| `part_categories` | Категории деталей | 76 | `id` | нет |
+| `parts` | Детали | 65 054 | `part_num` | `part_cat_id` → `part_categories` |
+| `part_relationships` | Связи деталей: печать, пара, вариант, сборка | 37 639 | `rel_type`, `child_part_num`, `parent_part_num` | `child_part_num` → `parts`<br>`parent_part_num` → `parts` |
+| `elements` | Деталь в конкретном цвете с заводским номером | 114 841 | `element_id` | `part_num` → `parts`<br>`color_id` → `colors` |
+| `sets` | Наборы | 28 857 | `set_num` | `theme_id` → `themes` |
+| `minifigs` | Минифигурки | 17 405 | `fig_num` | нет |
+| `inventories` | Описи наборов и минифигурок по версиям | 48 255 | `id` | нет |
+| `inventory_parts` | Детали в описи | 1 576 189 | `inventory_id`, `part_num`, `color_id`, `is_spare` | `inventory_id` → `inventories`<br>`part_num` → `parts`<br>`color_id` → `colors` |
+| `inventory_sets` | Наборы внутри набора | 5 227 | `inventory_id`, `set_num` | `inventory_id` → `inventories`<br>`set_num` → `sets` |
+| `inventory_minifigs` | Минифигурки в наборе | 26 089 | `inventory_id`, `fig_num` | `inventory_id` → `inventories`<br>`fig_num` → `minifigs` |
 
-На диаграмме видны **две группы таблиц, не связанные между собой**. Это не ошибка отображения.
+Диаграмма читается от описи: к `inventories` сходятся три таблицы `inventory_*`, а они ссылаются на справочники `parts`, `colors`, `sets`, `minifigs`. Самое важное:
 
-- **Продажи:** `bookings` → `tickets` → `segments` → `flights`, к `segments` присоединяется `boarding_passes`.
-- **Справочники:** `routes` ссылается на `airports_data` и `airplanes_data`, `seats` ссылается на `airplanes_data`.
+- Четыре составных первичных ключа. У `inventory_parts` ключ из четырёх колонок, и три из них одновременно внешние ключи. Одна деталь одного цвета бывает в описи и основной, и запасной, поэтому `is_spare` тоже входит в ключ.
+- `part_relationships` дважды ссылается на `parts`, а `themes` ссылается сама на себя.
+- У `inventories.set_num` внешнего ключа нет: колонка указывает то на набор, то на минифигурку. На диаграмме линии от `inventories` к `sets` нет, такую связь БД не проверяет.
+- Составной UNIQUE `(set_num, version)` у `inventories` и CHECK по двум колонкам `y1 <= y2` у `colors`.
 
-Группы разделены потому, что у `flights.route_no` нет внешнего ключа: у `routes` нет первичного ключа. Один номер маршрута может встречаться несколько раз с разными периодами действия, а пересечение периодов запрещает ограничение EXCLUDE. Наше хранилище такое ограничение не сохраняет.
+## Формула-1
 
-Что здесь важно для проекта:
+**Где:** DBeaver, порт 55432, база `f1`, схема `f1`.
 
-- `boarding_passes → segments` это составной FK по двум колонкам.
-- У `segments` и `boarding_passes` колонки первичного ключа одновременно входят во внешние ключи.
-- От `routes` к `airports_data` идут две линии: аэропорт вылета и аэропорт прилёта.
+Чемпионаты Формулы-1 с 1950 года по данным Jolpica-F1 (преемник Ergast), всего записей: 903 085. Дамп от 17.11.2026. Структура повторяет базу Jolpica: первичный ключ везде суррогатный `id` (identity), а естественные ключи объявлены составными UNIQUE.
+
+| Таблица | Что хранит | Строк | Естественный ключ (UNIQUE) | FK |
+|---|---|---|---|---|
+| `season` | Сезоны | 77 | `year` | `championship_system_id` → `championship_system` |
+| `championship_system` | Правила подсчёта зачёта | 11 | `reference` | нет |
+| `point_system` | Правила начисления очков | 24 | `reference` | нет |
+| `circuit` | Трассы | 78 | `reference` | нет |
+| `driver` | Пилоты | 885 | `reference` | нет |
+| `base_team` | Команда без учёта переименований | 0 | `name` | нет |
+| `team` | Команды | 214 | `reference` | `base_team_id` → `base_team` |
+| `team_driver` | Пилот в команде на сезон | 3 634 | `team_id`, `driver_id`, `season_id` | `team_id` → `team`<br>`driver_id` → `driver`<br>`season_id` → `season` |
+| `round` | Этапы (Гран-при) | 1 173 | `season_id`, `number` | `season_id` → `season`<br>`circuit_id` → `circuit` |
+| `round_entry` | Участие пилота команды в этапе | 27 768 | `round_id`, `team_driver_id`, `car_number` | `round_id` → `round`<br>`team_driver_id` → `team_driver` |
+| `session` | Сессии этапа: тренировки, квалификации, гонка | 5 130 | `round_id`, `number` | `round_id` → `round`<br>`point_system_id` → `point_system` |
+| `session_entry` | Результат участника в сессии | 52 256 | `session_id`, `round_entry_id` | `session_id` → `session`<br>`round_entry_id` → `round_entry` |
+| `lap` | Круги | 746 897 | `session_entry_id`, `number` | `session_entry_id` → `session_entry` |
+| `pit_stop` | Пит-стопы | 13 203 | `session_entry_id`, `number`; `lap_id` | `session_entry_id` → `session_entry`<br>`lap_id` → `lap` |
+| `penalty` | Штрафы | 0 | нет | `earned_id` → `session_entry`<br>`served_id` → `session_entry` |
+| `championship_adjustment` | Дисквалификации и снятые очки | 3 | нет | `season_id` → `season`<br>`driver_id` → `driver`<br>`team_id` → `team` |
+| `driver_championship` | Личный зачёт после каждой сессии с очками | 37 065 | нет | `session_id` → `session`<br>`driver_id` → `driver`<br>`season_id` → `season`<br>`round_id` → `round` |
+| `team_championship` | Командный зачёт после каждой сессии с очками | 14 667 | нет | `session_id` → `session`<br>`team_id` → `team`<br>`season_id` → `season`<br>`round_id` → `round` |
+
+У всех таблиц, кроме этих колонок, есть уникальный `api_id`, внешний идентификатор API.
+
+Диаграмма читается двумя ветками, которые сходятся в `session_entry`:
+
+- **Когда:** `season` → `round` → `session` → `session_entry` → `lap` → `pit_stop`.
+- **Кто:** `team`, `driver` и `season` → `team_driver` → `round_entry` → `session_entry`.
+
+Самое важное:
+
+- Семь составных UNIQUE. Это естественные ключи предметной области, например «номер круга внутри участия в сессии».
+- Правила удаления разные. Почти везде CASCADE. SET NULL у `penalty`, `team.base_team_id` и `season.championship_system_id`. RESTRICT у `session.point_system_id`. Сверка замечает смену правила ON DELETE.
+- `penalty` дважды ссылается на `session_entry`: где штраф получен и где отбыт.
+- `pit_stop.lap_id` одновременно FK и UNIQUE, это связь один к одному с кругом.
+- У беззнаковых полей Django стоит CHECK `>= 0`, таких ограничений 35. Ещё один CHECK ограничивает список типов сессии.
+- Два частичных уникальных индекса (`... WHERE`) не являются ограничениями и в хранилище не попадают.
+- `base_team` и `penalty` в дампе пустые: структура есть, данных нет.
 
 ## TPC-H
 
@@ -149,129 +190,3 @@
 - `l_partkey` и `l_suppkey` входят сразу в два FK: в одиночный и в составной на `partsupp`.
 - Именно этот случай не умеет хранить таблица `meta.catalog` из готовой реализации, а наша схема хранит.
 - На диаграмме DBeaver составной FK выглядит как обычная линия к `partsupp`.
-
-## AdventureWorks
-
-**Где:** DBeaver, порт 55432, база `adventureworks`. Открывайте каждую схему отдельно, на одной картинке 68 таблиц не читаются.
-
-Учебная база производственной компании, всего записей: 759 239.
-
-| Схема | Таблиц | Строк | FK | Из них в другие схемы |
-|---|---|---|---|---|
-| `person` | 13 | 141 250 | 14 | 1 |
-| `humanresources` | 6 | 934 | 6 | 1 |
-| `production` | 25 | 349 894 | 28 | 1 |
-| `purchasing` | 5 | 13 426 | 9 | 5 |
-| `sales` | 19 | 253 735 | 33 | 12 |
-
-Короткие схемы `pe`, `hr`, `pr`, `pu`, `sa` содержат только представления, таблиц и связей в них нет.
-
-Что важно для проекта:
-
-- **Единственный составной FK:** `sales.salesorderdetail` → `sales.specialofferproduct`.
-- **Связи между схемами:** на диаграмме одной схемы DBeaver может их не показать, поэтому они перечислены в таблицах ниже с именем схемы.
-- **Несколько FK на одну таблицу:** `production.billofmaterials` дважды ссылается на `product`, `sales.currencyrate` дважды на `currency`, `sales.salesorderheader` дважды на `person.address`.
-- **Таблица без связей:** `production.transactionhistoryarchive` не имеет FK, на диаграмме она стоит отдельно. Таблицы-справочники тоже не имеют своих FK, но на них ссылаются другие.
-
-### Схема `person`
-
-Люди, организации, адреса и контакты. Основа схемы: `businessentity`, общий предок для людей, поставщиков и магазинов.
-
-| Таблица | Строк | PK | FK |
-|---|---|---|---|
-| `address` | 19 614 | `addressid` | `stateprovinceid` → `stateprovince` |
-| `addresstype` | 6 | `addresstypeid` | нет |
-| `businessentity` | 20 777 | `businessentityid` | нет |
-| `businessentityaddress` | 19 614 | `businessentityid`, `addressid`, `addresstypeid` | `addressid` → `address`<br>`addresstypeid` → `addresstype`<br>`businessentityid` → `businessentity` |
-| `businessentitycontact` | 909 | `businessentityid`, `personid`, `contacttypeid` | `businessentityid` → `businessentity`<br>`contacttypeid` → `contacttype`<br>`personid` → `person` |
-| `contacttype` | 20 | `contacttypeid` | нет |
-| `countryregion` | 238 | `countryregioncode` | нет |
-| `emailaddress` | 19 972 | `businessentityid`, `emailaddressid` | `businessentityid` → `person` |
-| `password` | 19 972 | `businessentityid` | `businessentityid` → `person` |
-| `person` | 19 972 | `businessentityid` | `businessentityid` → `businessentity` |
-| `personphone` | 19 972 | `businessentityid`, `phonenumber`, `phonenumbertypeid` | `businessentityid` → `person`<br>`phonenumbertypeid` → `phonenumbertype` |
-| `phonenumbertype` | 3 | `phonenumbertypeid` | нет |
-| `stateprovince` | 181 | `stateprovinceid` | `countryregioncode` → `countryregion`<br>`territoryid` → `sales.salesterritory` |
-
-### Схема `humanresources`
-
-Сотрудники, отделы, смены, история работы и зарплаты. `employee` опирается на `person.person`.
-
-| Таблица | Строк | PK | FK |
-|---|---|---|---|
-| `department` | 16 | `departmentid` | нет |
-| `employee` | 290 | `businessentityid` | `businessentityid` → `person.person` |
-| `employeedepartmenthistory` | 296 | `businessentityid`, `startdate`, `departmentid`, `shiftid` | `departmentid` → `department`<br>`businessentityid` → `employee`<br>`shiftid` → `shift` |
-| `employeepayhistory` | 316 | `businessentityid`, `ratechangedate` | `businessentityid` → `employee` |
-| `jobcandidate` | 13 | `jobcandidateid` | `businessentityid` → `employee` |
-| `shift` | 3 | `shiftid` | нет |
-
-### Схема `production`
-
-Товары и категории, модели, спецификации, склады, производственные заказы и складские операции.
-
-| Таблица | Строк | PK | FK |
-|---|---|---|---|
-| `billofmaterials` | 2 679 | `billofmaterialsid` | `productassemblyid` → `product`<br>`componentid` → `product`<br>`unitmeasurecode` → `unitmeasure` |
-| `culture` | 8 | `cultureid` | нет |
-| `document` | 12 | `documentnode` | `owner` → `humanresources.employee` |
-| `illustration` | 5 | `illustrationid` | нет |
-| `location` | 14 | `locationid` | нет |
-| `product` | 504 | `productid` | `productmodelid` → `productmodel`<br>`productsubcategoryid` → `productsubcategory`<br>`sizeunitmeasurecode` → `unitmeasure`<br>`weightunitmeasurecode` → `unitmeasure` |
-| `productcategory` | 4 | `productcategoryid` | нет |
-| `productcosthistory` | 395 | `productid`, `startdate` | `productid` → `product` |
-| `productdescription` | 762 | `productdescriptionid` | нет |
-| `productdocument` | 32 | `productid`, `documentnode` | `documentnode` → `document`<br>`productid` → `product` |
-| `productinventory` | 1 069 | `productid`, `locationid` | `locationid` → `location`<br>`productid` → `product` |
-| `productlistpricehistory` | 395 | `productid`, `startdate` | `productid` → `product` |
-| `productmodel` | 128 | `productmodelid` | нет |
-| `productmodelillustration` | 7 | `productmodelid`, `illustrationid` | `illustrationid` → `illustration`<br>`productmodelid` → `productmodel` |
-| `productmodelproductdescriptionculture` | 762 | `productmodelid`, `productdescriptionid`, `cultureid` | `cultureid` → `culture`<br>`productdescriptionid` → `productdescription`<br>`productmodelid` → `productmodel` |
-| `productphoto` | 101 | `productphotoid` | нет |
-| `productproductphoto` | 504 | `productid`, `productphotoid` | `productid` → `product`<br>`productphotoid` → `productphoto` |
-| `productreview` | 4 | `productreviewid` | `productid` → `product` |
-| `productsubcategory` | 37 | `productsubcategoryid` | `productcategoryid` → `productcategory` |
-| `scrapreason` | 16 | `scrapreasonid` | нет |
-| `transactionhistory` | 113 443 | `transactionid` | `productid` → `product` |
-| `transactionhistoryarchive` | 89 253 | `transactionid` | нет |
-| `unitmeasure` | 38 | `unitmeasurecode` | нет |
-| `workorder` | 72 591 | `workorderid` | `productid` → `product`<br>`scrapreasonid` → `scrapreason` |
-| `workorderrouting` | 67 131 | `workorderid`, `productid`, `operationsequence` | `locationid` → `location`<br>`workorderid` → `workorder` |
-
-### Схема `purchasing`
-
-Поставщики и закупки.
-
-| Таблица | Строк | PK | FK |
-|---|---|---|---|
-| `productvendor` | 460 | `productid`, `businessentityid` | `productid` → `production.product`<br>`unitmeasurecode` → `production.unitmeasure`<br>`businessentityid` → `vendor` |
-| `purchaseorderdetail` | 8 845 | `purchaseorderid`, `purchaseorderdetailid` | `productid` → `production.product`<br>`purchaseorderid` → `purchaseorderheader` |
-| `purchaseorderheader` | 4 012 | `purchaseorderid` | `employeeid` → `humanresources.employee`<br>`shipmethodid` → `shipmethod`<br>`vendorid` → `vendor` |
-| `shipmethod` | 5 | `shipmethodid` | нет |
-| `vendor` | 104 | `businessentityid` | `businessentityid` → `person.businessentity` |
-
-### Схема `sales`
-
-Клиенты, заказы, продавцы, скидки, валюты и территории.
-
-| Таблица | Строк | PK | FK |
-|---|---|---|---|
-| `countryregioncurrency` | 109 | `countryregioncode`, `currencycode` | `countryregioncode` → `person.countryregion`<br>`currencycode` → `currency` |
-| `creditcard` | 19 118 | `creditcardid` | нет |
-| `currency` | 105 | `currencycode` | нет |
-| `currencyrate` | 13 532 | `currencyrateid` | `fromcurrencycode` → `currency`<br>`tocurrencycode` → `currency` |
-| `customer` | 19 820 | `customerid` | `personid` → `person.person`<br>`territoryid` → `salesterritory`<br>`storeid` → `store` |
-| `personcreditcard` | 19 118 | `businessentityid`, `creditcardid` | `creditcardid` → `creditcard`<br>`businessentityid` → `person.person` |
-| `salesorderdetail` | 121 317 | `salesorderid`, `salesorderdetailid` | `salesorderid` → `salesorderheader`<br>`specialofferid + productid` → `specialofferproduct` |
-| `salesorderheader` | 31 465 | `salesorderid` | `billtoaddressid` → `person.address`<br>`shiptoaddressid` → `person.address`<br>`creditcardid` → `creditcard`<br>`currencyrateid` → `currencyrate`<br>`customerid` → `customer`<br>`salespersonid` → `salesperson`<br>`territoryid` → `salesterritory`<br>`shipmethodid` → `purchasing.shipmethod` |
-| `salesorderheadersalesreason` | 27 647 | `salesorderid`, `salesreasonid` | `salesorderid` → `salesorderheader`<br>`salesreasonid` → `salesreason` |
-| `salesperson` | 17 | `businessentityid` | `businessentityid` → `humanresources.employee`<br>`territoryid` → `salesterritory` |
-| `salespersonquotahistory` | 163 | `businessentityid`, `quotadate` | `businessentityid` → `salesperson` |
-| `salesreason` | 10 | `salesreasonid` | нет |
-| `salestaxrate` | 29 | `salestaxrateid` | `stateprovinceid` → `person.stateprovince` |
-| `salesterritory` | 10 | `territoryid` | `countryregioncode` → `person.countryregion` |
-| `salesterritoryhistory` | 17 | `businessentityid`, `startdate`, `territoryid` | `businessentityid` → `salesperson`<br>`territoryid` → `salesterritory` |
-| `shoppingcartitem` | 3 | `shoppingcartitemid` | `productid` → `production.product` |
-| `specialoffer` | 16 | `specialofferid` | нет |
-| `specialofferproduct` | 538 | `specialofferid`, `productid` | `productid` → `production.product`<br>`specialofferid` → `specialoffer` |
-| `store` | 701 | `businessentityid` | `businessentityid` → `person.businessentity`<br>`salespersonid` → `salesperson` |

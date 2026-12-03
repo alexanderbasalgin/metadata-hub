@@ -14,45 +14,49 @@ x-postgres: &postgres
     start_period: 30m
 
 services:
-  airlines:
+  lego:
     <<: *postgres
-    container_name: mh-airlines
+    container_name: mh-lego
     environment:
-      POSTGRES_DB: demo
-      POSTGRES_USER: airlines_admin
-      POSTGRES_PASSWORD: ${AIRLINES_PASSWORD:?нет файла .env}
-      RO_ROLE: airlines_ro
-      RO_PASSWORD: ${AIRLINES_RO_PASSWORD:?нет файла .env}
-      RW_ROLE: airlines_rw
-      RW_PASSWORD: ${AIRLINES_RW_PASSWORD:?нет файла .env}
-      EXPECTED_ROWS: "10702083"
-      EXPECTED_FK: "8"
+      POSTGRES_DB: lego
+      POSTGRES_USER: lego_admin
+      POSTGRES_PASSWORD: ${LEGO_PASSWORD:?нет пароля в .env}
+      RO_ROLE: lego_ro
+      RO_PASSWORD: ${LEGO_RO_PASSWORD:?нет пароля в .env}
+      RW_ROLE: lego_rw
+      RW_PASSWORD: ${LEGO_RW_PASSWORD:?нет пароля в .env}
+      SEED_ARCHIVE: lego.tar.gz
+      SEED_SCHEMA: lego
+      EXPECTED_ROWS: "1920406"
+      EXPECTED_FK: "14"
     ports: ["127.0.0.1:55431:5432"]
     volumes:
-      - airlines_data:/var/lib/postgresql/data
-      - ./sources/airlines:/seed:ro
-      - ./init/load_airlines.sh:/docker-entrypoint-initdb.d/10_load.sh:ro
+      - lego_data:/var/lib/postgresql/data
+      - ./sources/lego:/seed:ro
+      - ./init/load_csv.sh:/docker-entrypoint-initdb.d/10_load.sh:ro
       - ./init/roles.sh:/docker-entrypoint-initdb.d/80_roles.sh:ro
       - ./init/check.sh:/docker-entrypoint-initdb.d/90_check.sh:ro
 
-  adventureworks:
+  f1:
     <<: *postgres
-    container_name: mh-adventureworks
+    container_name: mh-f1
     environment:
-      POSTGRES_DB: adventureworks
-      POSTGRES_USER: adventureworks_admin
-      POSTGRES_PASSWORD: ${ADVENTUREWORKS_PASSWORD:?нет файла .env}
-      RO_ROLE: adventureworks_ro
-      RO_PASSWORD: ${ADVENTUREWORKS_RO_PASSWORD:?нет файла .env}
-      RW_ROLE: adventureworks_rw
-      RW_PASSWORD: ${ADVENTUREWORKS_RW_PASSWORD:?нет файла .env}
-      EXPECTED_ROWS: "759239"
-      EXPECTED_FK: "90"
+      POSTGRES_DB: f1
+      POSTGRES_USER: f1_admin
+      POSTGRES_PASSWORD: ${F1_PASSWORD:?нет пароля в .env}
+      RO_ROLE: f1_ro
+      RO_PASSWORD: ${F1_RO_PASSWORD:?нет пароля в .env}
+      RW_ROLE: f1_rw
+      RW_PASSWORD: ${F1_RW_PASSWORD:?нет пароля в .env}
+      SEED_ARCHIVE: f1.tar.gz
+      SEED_SCHEMA: f1
+      EXPECTED_ROWS: "903085"
+      EXPECTED_FK: "29"
     ports: ["127.0.0.1:55432:5432"]
     volumes:
-      - adventureworks_data:/var/lib/postgresql/data
-      - ./sources/adventureworks:/seed:ro
-      - ./init/load_adventureworks.sh:/docker-entrypoint-initdb.d/10_load.sh:ro
+      - f1_data:/var/lib/postgresql/data
+      - ./sources/f1:/seed:ro
+      - ./init/load_csv.sh:/docker-entrypoint-initdb.d/10_load.sh:ro
       - ./init/roles.sh:/docker-entrypoint-initdb.d/80_roles.sh:ro
       - ./init/check.sh:/docker-entrypoint-initdb.d/90_check.sh:ro
 
@@ -115,8 +119,8 @@ services:
     command: sh -c "pip install --quiet --root-user-action=ignore --disable-pip-version-check psycopg2-binary && python /tools/verify.py"
 
 volumes:
-  airlines_data:
-  adventureworks_data:
+  lego_data:
+  f1_data:
   tpch_data:
   metadata_data:
   templates_data:

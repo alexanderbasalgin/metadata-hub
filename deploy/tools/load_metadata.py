@@ -2,6 +2,7 @@
 
 Подключается к источникам под ролью чтения, к хранилищу под meta_admin.
 Пароли берутся из окружения или из deploy/.env. Повторный запуск заменяет данные источника.
+Источники, которых больше нет в списке SOURCES, удаляются из хранилища вместе с историей сверок.
 Адрес сервиса по умолчанию имя:5432 внутри сети Docker; MH_ADDR_<СЕРВИС>=host:port его заменяет.
 """
 import os
@@ -12,8 +13,8 @@ _env_file = Path(__file__).resolve().parents[1] / "deploy" / ".env"
 ENV = dict(l.strip().split("=", 1) for l in _env_file.read_text().splitlines() if "=" in l and not l.startswith("#")) if _env_file.exists() else {}
 ENV.update(os.environ)
 SOURCES = {  # код: (название, опубликованный порт, БД, роль чтения, префикс паролей)
-    "airlines": ("Авиаперевозки", 55431, "demo", "airlines_ro", "AIRLINES"),
-    "adventureworks": ("AdventureWorks", 55432, "adventureworks", "adventureworks_ro", "ADVENTUREWORKS"),
+    "lego": ("LEGO", 55431, "lego", "lego_ro", "LEGO"),
+    "f1": ("Формула-1", 55432, "f1", "f1_ro", "F1"),
     "tpch": ("TPC-H", 55433, "tpch", "tpch_ro", "TPCH"),
 }
 SKIP = "('pg_catalog','information_schema','pg_toast','public')"
@@ -78,6 +79,9 @@ def load(m, code, cfg):
 def load_all():
     meta = connect("metadata", "metadata", "meta_admin", ENV["META_PASSWORD"])
     with meta, meta.cursor() as m:
+        m.execute("DELETE FROM meta.source WHERE source_code <> ALL(%s) RETURNING source_code", (list(SOURCES),))
+        for (code,) in m.fetchall():
+            print("удалён из хранилища источник, которого больше нет:", code)
         for code, cfg in SOURCES.items():
             load(m, code, cfg)
     return meta

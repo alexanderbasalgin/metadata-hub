@@ -51,29 +51,31 @@ td.n { font-variant-numeric:tabular-nums; }
 
 <section>
   <h2>Выбранные базы</h2>
-  <p>Условие: не меньше 200 тысяч записей в каждой БД. Все три базы взяты целиком и загружены в PostgreSQL 16. Объём посчитан через <code>COUNT(*)</code> по всем таблицам, ключи взяты из <code>pg_constraint</code>. Каждая база нагружает хранилище по-своему.</p>
+  <p>Условие: не меньше 200 тысяч записей в каждой БД. Все три базы взяты целиком и загружены в PostgreSQL. Объём посчитан через <code>COUNT(*)</code> по всем таблицам, ключи взяты из <code>pg_constraint</code>. Каждая база нагружает хранилище по-своему.</p>
   <div class="scroll"><table class="wide">
-    <thead><tr><th></th><th>Авиаперевозки</th><th>AdventureWorks</th><th>TPC-H</th></tr></thead>
+    <thead><tr><th></th><th>LEGO</th><th>Формула-1</th><th>TPC-H</th></tr></thead>
     <tbody>
-      <tr><th>Предметная область</th><td>Бронирования и рейсы</td><td>Производство и продажи</td><td>Заказы и поставки</td></tr>
-      <tr><th>Записей</th><td class="n">10 702 083</td><td class="n">759 239</td><td class="n">432 844</td></tr>
-      <tr><th>Схем / таблиц / колонок</th><td class="n">1 / 9 / 45</td><td class="n">5 / 68 / 456</td><td class="n">1 / 8 / 61</td></tr>
-      <tr><th>Составных PK</th><td class="n">3 из 8</td><td class="n">23 из 68</td><td class="n">2 из 8</td></tr>
-      <tr><th>Составных FK</th><td class="n">1 из 8</td><td class="n">1 из 90</td><td class="n">1 из 10</td></tr>
+      <tr><th>Предметная область</th><td>Наборы, детали и их состав</td><td>Чемпионаты с 1950 года: этапы, сессии, круги</td><td>Заказы и поставки</td></tr>
+      <tr><th>Записей</th><td class="n">1 920 406</td><td class="n">903 085</td><td class="n">432 844</td></tr>
+      <tr><th>Схем / таблиц / колонок</th><td class="n">1 / 12 / 49</td><td class="n">1 / 18 / 169</td><td class="n">1 / 8 / 61</td></tr>
+      <tr><th>Составных PK</th><td class="n">4 из 12</td><td class="n">0 из 18</td><td class="n">2 из 8</td></tr>
+      <tr><th>Составных UNIQUE</th><td class="n">1 из 3</td><td class="n">7 из 31</td><td class="n">0</td></tr>
+      <tr><th>Составных FK</th><td class="n">0 из 14</td><td class="n">0 из 29</td><td class="n">1 из 10</td></tr>
       <tr><th>Колонок сразу в двух FK</th><td class="n">0</td><td class="n">0</td><td class="n">2</td></tr>
       <tr><th>Что проверяет</th>
-        <td>Большой объём и просмотр по страницам; составной FK <code>boarding_passes → segments</code>; таблицу <code>routes</code> без PK</td>
-        <td>Несколько схем, 88 CHECK; составной FK <code>salesorderdetail → specialofferproduct</code></td>
+        <td>Большой объём и просмотр по страницам; PK из четырёх колонок <code>inventory_parts</code>, три из которых одновременно FK; ссылку таблицы на саму себя</td>
+        <td>Суррогатные ключи identity и составные UNIQUE как естественные ключи; правила ON DELETE CASCADE, SET NULL, RESTRICT; типы <code>interval</code> и <code>timestamptz</code>; 36 CHECK</td>
         <td><code>l_partkey</code> и <code>l_suppkey</code> входят и в одиночный, и в составной FK</td></tr>
       <tr><th>Как получить</th>
-        <td>Дамп Postgres Pro <code>demo-20250901-3m</code>, версия PostgreSQL от 15</td>
-        <td>CSV Microsoft и установщик <code>AdventureWorks-for-Postgres</code></td>
+        <td>CSV Rebrickable от 03.12.2026; ключи объявлены в нашем DDL</td>
+        <td>CSV-дамп Jolpica-F1 (преемник Ergast) от 17.11.2026; структура повторяет модели проекта</td>
         <td>Генератор <code>tpch</code> в DuckDB, масштаб 0,05; ключи объявлены в нашем DDL</td></tr>
-      <tr><th>Лицензия</th><td>MIT</td><td>MIT</td><td>Условия TPC</td></tr>
+      <tr><th>Лицензия</th><td>Условия Rebrickable</td><td>CC BY-NC-SA 4.0</td><td>Условия TPC</td></tr>
     </tbody>
   </table></div>
   <h3>Что не вошло</h3>
   <ul>
+    <li><b>Авиаперевозки Postgres Pro и AdventureWorks:</b> были в первой версии и подходят по объёму и ключам, но их используют многие в группе. Заменены 03.12.2026.</li>
     <li><b>employees (test_db):</b> объём подходит, около 3,9 млн записей, но это дамп MySQL на шесть таблиц.</li>
     <li><b>Открытые данные Чикаго и Монтгомери:</b> это плоские выгрузки, поэтому связи пришлось бы придумывать самим.</li>
     <li><b>Lahman:</b> не загружалась. Зеркало на GitHub недоступно, а официальный файл лежит на Box.</li>
@@ -146,7 +148,8 @@ td.n { font-variant-numeric:tabular-nums; }
     <li>Все три базы загружены полностью, схемы хранилища и БД шаблонов применяются без ошибок.</li>
     <li>Метаданные всех трёх баз загружены в хранилище. Число PK, UNIQUE, FK и CHECK, в том числе составных, совпало с <code>pg_constraint</code>.</li>
     <li><code>l_partkey</code> и <code>l_suppkey</code> хранят оба своих FK.</li>
-    <li>Описание полей формы для <code>bookings.segments</code> получено одним запросом к хранилищу.</li>
+    <li>PK <code>lego.inventory_parts</code> хранится четырьмя колонками в исходном порядке.</li>
+    <li>Описание полей формы для <code>tpch.lineitem</code> получено одним запросом к хранилищу.</li>
   </ul>
   <p>Агенты, сервисы и интерфейс пока только спроектированы, это работа следующих этапов.</p>
 </section>

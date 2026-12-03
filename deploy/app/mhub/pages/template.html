@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Шаблон {{ tpl.name }}{% endblock %}
+{% block main %}
+<div class="head">
+  <h1>{{ tpl.name }} <span class="tag">{{ tpl.kind }}</span></h1>
+  <form method="post" action="{{ url_for('template_delete', template_id=tpl.template_id) }}" onsubmit="return confirm('Удалить шаблон? История запусков останется.')">
+    <button class="btn light">Удалить</button>
+  </form>
+</div>
+<p>Цель: <a href="{{ url_for('browse', source=tpl.source_code, schema=tpl.schema, table=tpl.table) }}">{{ tpl.source_code }}: {{ tpl.schema }}.{{ tpl.table }}</a>.
+<span class="muted">Создан {{ tpl.created_at|when }}, изменён {{ tpl.updated_at|when }}.</span></p>
+<pre>{{ tpl.sql_text }}</pre>
+
+<form method="post" class="box">
+  {% if tpl.params %}
+  <table class="form">
+    <thead><tr><th>#</th><th>Параметр</th><th>Колонка и тип</th><th>Значение</th><th>NULL</th></tr></thead>
+    {% for p in tpl.params %}
+    {% set v = entered.get(p.position) %}
+    <tr>
+      <td>{{ p.position }}</td><td><b>{{ p.param_name }}</b>{% if p.is_required %} <span class="req">*</span>{% endif %}</td>
+      <td class="small">{{ p.column_name }}, {{ p.data_type }}</td>
+      <td><input name="p{{ p.position }}" value="{{ v if v is not none else '' }}"></td>
+      <td><input type="checkbox" name="n{{ p.position }}" {{ 'checked' if v is none }}></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="small muted">Значения подставлены из шаблона. Изменённые значения используются только в этом запуске.</p>
+  {% else %}
+  <p class="muted">У шаблона нет параметров.</p>
+  {% endif %}
+  <button class="btn">Запустить</button>
+</form>
+
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+{% if result %}
+<div class="flash ok">Запуск {{ run_id }}: {% if tpl.kind == 'SELECT' %}строк {{ result.rowcount }}{% if result.truncated %}, показаны первые {{ result.rowcount }}{% endif %}{% else %}вставлено строк: {{ result.rowcount }}{% endif %}, {{ result.elapsed_ms }} мс</div>
+<div class="scroll">
+<table class="grid data">
+  <thead><tr>{% for c in result.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in result.rows %}<tr>{% for v in row %}<td>{{ v|cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>История запусков</h2>
+{% include "_history.html" %}
+{% endblock %}
