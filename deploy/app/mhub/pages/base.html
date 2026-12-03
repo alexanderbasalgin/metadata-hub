@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="{{ url_for('browse_home') }}">Каталог метаданных</a>
+  <span class="brand">Каталог метаданных</span>
   <nav>
     {% set ep = request.endpoint or '' %}
     <a href="{{ url_for('browse_home') }}" class="{{ 'on' if ep.startswith('browse') }}">Просмотр таблиц</a>
