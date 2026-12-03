@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Источники</h1>
+<p class="muted">Структура берётся из хранилища метаданных. Выберите таблицу слева, чтобы посмотреть строки или вставить запись.</p>
+<table class="grid">
+  <thead><tr><th>Источник</th><th>Схем</th><th>Таблиц</th><th>Последний запуск каталога</th></tr></thead>
+  <tbody>
+  {% for s in sources %}
+    <tr>
+      <td><b>{{ s.title }}</b> <span class="muted">{{ s.code }}</span></td>
+      <td>{{ s.schemas }}</td><td>{{ s.tables }}</td>
+      <td>{% if s.last_kind %}{{ s.last_kind }}: <span class="st {{ s.last_status }}">{{ s.last_status }}</span> {{ s.last_at|when }}{% else %}<span class="muted">не загружен</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

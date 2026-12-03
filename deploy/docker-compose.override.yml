@@ -1,0 +1,18 @@
+# Приложение каталога: интерфейс, исполнитель, каталог, сервис шаблонов и агенты.
+# Docker Compose подхватывает этот файл вместе с docker-compose.yml автоматически.
+# Запуск: docker compose up -d --build app, затем http://127.0.0.1:55480
+# Проверка: docker compose run --rm app python selftest.py
+services:
+  app:
+    build: ./app
+    image: metadata-hub-app:local
+    container_name: mh-app
+    restart: unless-stopped
+    env_file: .env
+    ports: ["127.0.0.1:55480:8080"]
+    depends_on:
+      airlines: {condition: service_healthy}
+      adventureworks: {condition: service_healthy}
+      tpch: {condition: service_healthy}
+      metadata: {condition: service_healthy}
+      templates: {condition: service_healthy}

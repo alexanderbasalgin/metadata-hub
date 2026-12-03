@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="head">
+  <h1>Запуск {{ run.run_id }}: {{ run.title }}, {{ run.run_kind }} <span class="st {{ run.status }}">{{ run.status }}</span></h1>
+  <a class="btn light" href="{{ url_for('sync_home') }}">Ко всем запускам</a>
+</div>
+<p class="muted">Начат {{ run.started_at|when }}{% if run.finished_at %}, закончен {{ run.finished_at|when }}{% endif %}.</p>
+{% if run.error_text %}<div class="flash error">{{ run.error_text }}</div>{% endif %}
+
+{% if run.run_kind == 'CHECK' %}
+  {% if run.status == 'SAME' %}
+    <div class="flash ok">Структура в хранилище совпадает с источником.</div>
+  {% elif items %}
+    <table class="grid">
+      <thead><tr><th>Объект</th><th>Путь</th><th>Что произошло</th><th>Атрибут</th><th>У нас</th><th>В источнике</th></tr></thead>
+      <tbody>
+      {% for kind, path, change, attr, stored, live in items %}
+        <tr class="ch-{{ change }}">
+          <td>{{ {'SCHEMA': 'схема', 'TABLE': 'таблица', 'COLUMN': 'колонка', 'CONSTRAINT': 'ограничение'}[kind] }}</td>
+          <td><code>{{ path }}</code></td>
+          <td>{{ {'ADDED': 'добавлено в источнике', 'REMOVED': 'удалено в источнике', 'CHANGED': 'изменено'}[change] }}</td>
+          <td>{{ attr or '' }}</td><td>{{ stored if stored is not none else '' }}</td><td>{{ live if live is not none else '' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if run.status == 'DIFF' %}
+      {% if is_latest %}
+      <form method="post" action="{{ url_for('sync_apply', run_id=run.run_id) }}" onsubmit="return confirm('Перенести отличия в хранилище метаданных?')">
+        <button class="btn">Применить отличия к хранилищу</button>
+        <span class="small muted">Перед применением источник читается заново. Если он изменился после сверки, применение будет отменено.</span>
+      </form>
+      {% else %}
+      <p class="muted">После этой сверки были другие запуски. Чтобы применить отличия, выполните сверку заново.</p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

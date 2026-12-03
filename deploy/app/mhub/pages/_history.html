@@ -1,0 +1,18 @@
+<table class="grid small">
+  <thead><tr><th>Запуск</th><th>Шаблон</th><th>Начат</th><th>Итог</th><th>Строк</th><th>Параметры</th><th>Ошибка</th></tr></thead>
+  <tbody>
+  {% for r in history %}
+    <tr>
+      <td>{{ r.run_id }}</td>
+      <td>{% if r.template_id %}<a href="{{ url_for('template_view', template_id=r.template_id) }}">{{ r.name }}</a>{% else %}<span class="muted">удалён</span>{% endif %}</td>
+      <td>{{ r.started_at|when }}</td>
+      <td><span class="st {{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r.rows if r.rows is not none else '' }}</td>
+      <td>{% for k, v in r.param_values.items() %}<code>{{ k }} = {{ 'NULL' if v is none else v }}</code> {% endfor %}</td>
+      <td class="err">{{ r.error_text or '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">Запусков пока нет</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Сверка и diff</h1>
+<p class="muted">Сверка сравнивает структуру в хранилище метаданных со структурой источника, которую читает его агент. Отличия можно применить к хранилищу.</p>
+<table class="grid">
+  <thead><tr><th>Источник</th><th>Таблиц в хранилище</th><th>Последний запуск</th><th></th></tr></thead>
+  <tbody>
+  {% for s in sources %}
+    <tr>
+      <td><b>{{ s.title }}</b> <span class="muted">{{ s.code }}</span></td>
+      <td>{{ s.tables }}</td>
+      <td>{% if s.last_kind %}{{ s.last_kind }}: <span class="st {{ s.last_status }}">{{ s.last_status }}</span> {{ s.last_at|when }}{% else %}<span class="muted">нет</span>{% endif %}</td>
+      <td class="nowrap">
+        {% if s.loaded %}<form method="post" action="{{ url_for('sync_action', source=s.code, action='check') }}" class="inline"><button class="btn">Сверить</button></form>{% endif %}
+        <form method="post" action="{{ url_for('sync_action', source=s.code, action='load') }}" class="inline"
+              onsubmit="return confirm('Заменить структуру {{ s.title }} в хранилище снимком источника?')"><button class="btn light">Загрузить заново</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Запуски</h2>
+<table class="grid small">
+  <thead><tr><th>№</th><th>Источник</th><th>Вид</th><th>Итог</th><th>Начат</th><th>Отличий</th><th>Ошибка</th></tr></thead>
+  <tbody>
+  {% for r in runs %}
+    <tr>
+      <td><a href="{{ url_for('sync_run', run_id=r.run_id) }}">{{ r.run_id }}</a></td>
+      <td>{{ r.title }}</td><td>{{ r.run_kind }}</td>
+      <td><span class="st {{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r.started_at|when }}</td><td>{{ r.diffs }}</td><td class="err">{{ r.error_text or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small muted">SAME: одинаково. DIFF: есть отличия. APPLIED: загружено или отличия применены. FAILED: ошибка.</p>
+{% endblock %}
