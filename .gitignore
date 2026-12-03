@@ -3,3 +3,9 @@ deploy/.env
 deploy/sources/
 __pycache__/
 *.pyc
+
+# временные файлы LaTeX
+*.aux
+*.log
+*.toc
+*.out

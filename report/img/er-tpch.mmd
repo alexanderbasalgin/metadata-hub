@@ -1,0 +1,89 @@
+erDiagram
+  direction LR
+  customer {
+    int c_custkey PK
+    varchar(25) c_name
+    varchar(40) c_address
+    int c_nationkey FK
+    char(15) c_phone
+    numeric(15,2) c_acctbal
+    char(10) c_mktsegment
+    varchar(117) c_comment
+  }
+  lineitem {
+    int l_orderkey PK,FK
+    int l_partkey FK
+    int l_suppkey FK
+    int l_linenumber PK
+    numeric(15,2) l_quantity
+    numeric(15,2) l_extendedprice
+    numeric(15,2) l_discount
+    numeric(15,2) l_tax
+    char(1) l_returnflag
+    char(1) l_linestatus
+    date l_shipdate
+    date l_commitdate
+    date l_receiptdate
+    char(25) l_shipinstruct
+    char(10) l_shipmode
+    varchar(44) l_comment
+  }
+  nation {
+    int n_nationkey PK
+    char(25) n_name
+    int n_regionkey FK
+    varchar(152) n_comment
+  }
+  orders {
+    int o_orderkey PK
+    int o_custkey FK
+    char(1) o_orderstatus
+    numeric(15,2) o_totalprice
+    date o_orderdate
+    char(15) o_orderpriority
+    char(15) o_clerk
+    int o_shippriority
+    varchar(79) o_comment
+  }
+  part {
+    int p_partkey PK
+    varchar(55) p_name
+    char(25) p_mfgr
+    char(10) p_brand
+    varchar(25) p_type
+    int p_size
+    char(10) p_container
+    numeric(15,2) p_retailprice
+    varchar(23) p_comment
+  }
+  partsupp {
+    int ps_partkey PK,FK
+    int ps_suppkey PK,FK
+    int ps_availqty
+    numeric(15,2) ps_supplycost
+    varchar(199) ps_comment
+  }
+  region {
+    int r_regionkey PK
+    char(25) r_name
+    varchar(152) r_comment
+  }
+  supplier {
+    int s_suppkey PK
+    char(25) s_name
+    varchar(40) s_address
+    int s_nationkey FK
+    char(15) s_phone
+    numeric(15,2) s_acctbal
+    varchar(101) s_comment
+  }
+  nation ||--o{ customer : "c_nationkey"
+  orders ||--o{ lineitem : "l_orderkey"
+  part ||--o{ lineitem : "l_partkey"
+  partsupp ||--o{ lineitem : "l_partkey,l_suppkey"
+  supplier ||--o{ lineitem : "l_suppkey"
+  region ||--o{ nation : "n_regionkey"
+  customer ||--o{ orders : "o_custkey"
+  part ||--o{ partsupp : "ps_partkey"
+  supplier ||--o{ partsupp : "ps_suppkey"
+  nation ||--o{ supplier : "s_nationkey"

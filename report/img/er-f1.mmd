@@ -1,0 +1,236 @@
+erDiagram
+  direction LR
+  base_team {
+    bigint id PK
+    varchar(64) api_id UK
+    varchar(255) name UK
+  }
+  championship_adjustment {
+    bigint id PK
+    varchar(64) api_id UK
+    bigint season_id FK
+    bigint driver_id FK
+    bigint team_id FK
+    smallint adjustment
+    float8 points
+  }
+  championship_system {
+    bigint id PK
+    varchar(64) api_id UK
+    varchar(32) reference UK
+    varchar(255) name
+    smallint eligibility
+    smallint driver_season_split
+    smallint driver_best_results
+    smallint team_season_split
+    smallint team_best_results
+    smallint team_points_per_session
+  }
+  circuit {
+    bigint id PK
+    varchar(64) api_id UK
+    varchar(32) reference UK
+    varchar(255) name
+    varchar(255) locality
+    varchar(255) country
+    varchar(3) country_code
+    float8 latitude
+    float8 longitude
+    float8 altitude
+    varchar(255) wikipedia
+  }
+  driver {
+    bigint id PK
+    varchar(64) api_id UK
+    varchar(32) reference UK
+    varchar(255) forename
+    varchar(255) surname
+    varchar(10) abbreviation
+    varchar(255) nationality
+    varchar(3) country_code
+    smallint permanent_car_number
+    date date_of_birth
+    varchar(255) wikipedia
+  }
+  driver_championship {
+    bigint id PK
+    bigint session_id FK
+    bigint driver_id FK
+    smallint year
+    smallint round_number
+    smallint session_number
+    smallint position
+    float8 points
+    smallint win_count
+    smallint highest_finish
+    bool is_eligible
+    smallint adjustment_type
+    bigint season_id FK
+    bigint round_id FK
+  }
+  lap {
+    bigint id PK
+    bigint session_entry_id FK,UK
+    varchar(64) api_id UK
+    smallint number UK
+    smallint position
+    interval time
+    float8 average_speed
+    bool is_entry_fastest_lap
+    bool is_deleted
+  }
+  penalty {
+    bigint id PK
+    bigint earned_id FK
+    bigint served_id FK
+    varchar(64) api_id UK
+    smallint license_points
+    smallint position
+    interval time
+    bool is_time_served_in_pit
+  }
+  pit_stop {
+    bigint id PK
+    bigint session_entry_id FK,UK
+    bigint lap_id FK,UK
+    varchar(64) api_id UK
+    smallint number UK
+    interval duration
+    varchar(16) local_timestamp
+  }
+  point_system {
+    bigint id PK
+    varchar(64) api_id UK
+    varchar(32) reference UK
+    varchar(255) name
+    smallint driver_position_points
+    smallint driver_fastest_lap
+    smallint team_position_points
+    smallint team_fastest_lap
+    smallint partial
+    smallint shared_drive
+    bool is_double_points
+  }
+  round {
+    bigint id PK
+    bigint season_id FK,UK
+    bigint circuit_id FK
+    varchar(64) api_id UK
+    smallint number UK
+    varchar(255) name
+    date date
+    smallint race_number
+    varchar(200) wikipedia
+    bool is_cancelled
+  }
+  round_entry {
+    bigint id PK
+    bigint round_id FK,UK
+    bigint team_driver_id FK,UK
+    varchar(64) api_id UK
+    smallint car_number UK
+  }
+  season {
+    bigint id PK
+    bigint championship_system_id FK
+    varchar(64) api_id UK
+    smallint year UK
+    varchar(255) wikipedia
+  }
+  session {
+    bigint id PK
+    bigint round_id FK,UK
+    smallint number UK
+    bigint point_system_id FK
+    varchar(64) api_id UK
+    varchar(3) type
+    timestamptz timestamp
+    bool has_time_data
+    varchar(63) timezone
+    smallint scheduled_laps
+    smallint completed_laps
+    float8 completed_distance
+    bool is_cancelled
+  }
+  session_entry {
+    bigint id PK
+    bigint session_id FK,UK
+    bigint round_entry_id FK,UK
+    varchar(64) api_id UK
+    smallint position
+    bool is_classified
+    smallint status
+    varchar(255) detail
+    float8 points
+    bool is_eligible_for_points
+    smallint grid
+    interval time
+    smallint fastest_lap_rank
+    smallint laps_completed
+    float8 driver_of_the_day_percentage
+    bool driver_of_the_day_winner
+  }
+  team {
+    bigint id PK
+    bigint base_team_id FK
+    varchar(64) api_id UK
+    varchar(32) reference UK
+    varchar(255) name
+    varchar(255) nationality
+    varchar(3) country_code
+    varchar(255) wikipedia
+    varchar(7) primary_color
+  }
+  team_championship {
+    bigint id PK
+    bigint session_id FK
+    bigint team_id FK
+    smallint year
+    smallint round_number
+    smallint session_number
+    smallint position
+    float8 points
+    smallint win_count
+    smallint highest_finish
+    bool is_eligible
+    smallint adjustment_type
+    bigint season_id FK
+    bigint round_id FK
+  }
+  team_driver {
+    bigint id PK
+    bigint team_id FK,UK
+    bigint driver_id FK,UK
+    bigint season_id FK,UK
+    varchar(64) api_id UK
+    smallint role
+  }
+  driver |o--o{ championship_adjustment : "driver_id"
+  season ||--o{ championship_adjustment : "season_id"
+  team |o--o{ championship_adjustment : "team_id"
+  driver ||--o{ driver_championship : "driver_id"
+  round |o--o{ driver_championship : "round_id"
+  season |o--o{ driver_championship : "season_id"
+  session ||--o{ driver_championship : "session_id"
+  session_entry ||--o{ lap : "session_entry_id"
+  session_entry |o--o{ penalty : "earned_id"
+  session_entry |o--o{ penalty : "served_id"
+  lap |o--o{ pit_stop : "lap_id"
+  session_entry ||--o{ pit_stop : "session_entry_id"
+  circuit ||--o{ round : "circuit_id"
+  season ||--o{ round : "season_id"
+  round ||--o{ round_entry : "round_id"
+  team_driver ||--o{ round_entry : "team_driver_id"
+  championship_system |o--o{ season : "championship_system_id"
+  point_system ||--o{ session : "point_system_id"
+  round ||--o{ session : "round_id"
+  round_entry ||--o{ session_entry : "round_entry_id"
+  session ||--o{ session_entry : "session_id"
+  base_team |o--o{ team : "base_team_id"
+  round |o--o{ team_championship : "round_id"
+  season |o--o{ team_championship : "season_id"
+  session ||--o{ team_championship : "session_id"
+  team ||--o{ team_championship : "team_id"
+  driver ||--o{ team_driver : "driver_id"
+  season ||--o{ team_driver : "season_id"
+  team ||--o{ team_driver : "team_id"

@@ -1,0 +1,88 @@
+erDiagram
+  colors {
+    int id PK
+    varchar(64) name UK
+    char(6) rgb
+    bool is_trans
+    int num_parts
+    int num_sets
+    smallint y1
+    smallint y2
+  }
+  elements {
+    varchar(16) element_id PK
+    varchar(32) part_num FK
+    int color_id FK
+    varchar(16) design_id
+  }
+  inventories {
+    int id PK
+    smallint version UK
+    varchar(32) set_num UK
+  }
+  inventory_minifigs {
+    int inventory_id PK,FK
+    varchar(32) fig_num PK,FK
+    int quantity
+  }
+  inventory_parts {
+    int inventory_id PK,FK
+    varchar(32) part_num PK,FK
+    int color_id PK,FK
+    int quantity
+    bool is_spare PK
+    varchar(256) img_url
+  }
+  inventory_sets {
+    int inventory_id PK,FK
+    varchar(32) set_num PK,FK
+    int quantity
+  }
+  minifigs {
+    varchar(32) fig_num PK
+    varchar(256) name
+    int num_parts
+    varchar(256) img_url
+  }
+  part_categories {
+    int id PK
+    varchar(128) name UK
+  }
+  part_relationships {
+    char(1) rel_type PK
+    varchar(32) child_part_num PK,FK
+    varchar(32) parent_part_num PK,FK
+  }
+  parts {
+    varchar(32) part_num PK
+    varchar(256) name
+    int part_cat_id FK
+    varchar(32) part_material
+  }
+  sets {
+    varchar(32) set_num PK
+    varchar(256) name
+    smallint year
+    int theme_id FK
+    int num_parts
+    varchar(256) img_url
+  }
+  themes {
+    int id PK
+    varchar(64) name
+    int parent_id FK
+  }
+  colors ||--o{ elements : "color_id"
+  parts ||--o{ elements : "part_num"
+  minifigs ||--o{ inventory_minifigs : "fig_num"
+  inventories ||--o{ inventory_minifigs : "inventory_id"
+  colors ||--o{ inventory_parts : "color_id"
+  inventories ||--o{ inventory_parts : "inventory_id"
+  parts ||--o{ inventory_parts : "part_num"
+  inventories ||--o{ inventory_sets : "inventory_id"
+  sets ||--o{ inventory_sets : "set_num"
+  parts ||--o{ part_relationships : "child_part_num"
+  parts ||--o{ part_relationships : "parent_part_num"
+  part_categories ||--o{ parts : "part_cat_id"
+  themes ||--o{ sets : "theme_id"
+  themes |o--o{ themes : "parent_id"
