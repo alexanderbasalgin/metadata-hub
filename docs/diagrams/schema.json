@@ -1,0 +1,508 @@
+{
+ "meta_v2": {
+  "constraint_column": [
+   {
+    "name": "constraint_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK FK UQ"
+   },
+   {
+    "name": "ordinal_position",
+    "type": "integer",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "column_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK UQ"
+   },
+   {
+    "name": "table_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK"
+   },
+   {
+    "name": "ref_constraint_id",
+    "type": "bigint",
+    "null": true,
+    "mark": "FK"
+   },
+   {
+    "name": "ref_column_id",
+    "type": "bigint",
+    "null": true,
+    "mark": "FK UQ"
+   },
+   {
+    "name": "constraint_type",
+    "type": "text",
+    "null": false,
+    "mark": "FK"
+   }
+  ],
+  "db_column": [
+   {
+    "name": "column_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "table_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK UQ"
+   },
+   {
+    "name": "column_name",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "ordinal_position",
+    "type": "integer",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "data_type",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "is_nullable",
+    "type": "boolean",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "writable",
+    "type": "boolean",
+    "null": false,
+    "mark": ""
+   }
+  ],
+  "db_constraint": [
+   {
+    "name": "constraint_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "snapshot_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK"
+   },
+   {
+    "name": "table_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK UQ"
+   },
+   {
+    "name": "constraint_name",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "constraint_type",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "properties",
+    "type": "jsonb",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "ref_constraint_id",
+    "type": "bigint",
+    "null": true,
+    "mark": "FK"
+   },
+   {
+    "name": "key_origin",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   }
+  ],
+  "db_schema": [
+   {
+    "name": "schema_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "snapshot_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK UQ"
+   },
+   {
+    "name": "schema_name",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   }
+  ],
+  "db_table": [
+   {
+    "name": "table_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "snapshot_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK"
+   },
+   {
+    "name": "schema_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK UQ"
+   },
+   {
+    "name": "table_name",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "table_type",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   }
+  ],
+  "diff_change": [
+   {
+    "name": "change_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "run_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK UQ"
+   },
+   {
+    "name": "object_kind",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "object_path",
+    "type": "text[]",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "operation",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "old_value",
+    "type": "jsonb",
+    "null": true,
+    "mark": ""
+   },
+   {
+    "name": "new_value",
+    "type": "jsonb",
+    "null": true,
+    "mark": ""
+   }
+  ],
+  "diff_run": [
+   {
+    "name": "run_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "source_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK"
+   },
+   {
+    "name": "base_snapshot_id",
+    "type": "bigint",
+    "null": true,
+    "mark": "FK"
+   },
+   {
+    "name": "observed_snapshot_id",
+    "type": "bigint",
+    "null": true,
+    "mark": "FK"
+   },
+   {
+    "name": "started_at",
+    "type": "timestamptz",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "finished_at",
+    "type": "timestamptz",
+    "null": true,
+    "mark": ""
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "error_code",
+    "type": "text",
+    "null": true,
+    "mark": ""
+   }
+  ],
+  "schema_snapshot": [
+   {
+    "name": "snapshot_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "source_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "FK"
+   },
+   {
+    "name": "captured_at",
+    "type": "timestamptz",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "accepted_at",
+    "type": "timestamptz",
+    "null": true,
+    "mark": ""
+   },
+   {
+    "name": "scope",
+    "type": "jsonb",
+    "null": false,
+    "mark": ""
+   }
+  ],
+  "source": [
+   {
+    "name": "source_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK FK"
+   },
+   {
+    "name": "source_name",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "host",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "port",
+    "type": "integer",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "db_name",
+    "type": "text",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "api_url",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "current_snapshot_id",
+    "type": "bigint",
+    "null": true,
+    "mark": "FK"
+   }
+  ],
+  "source_credential": [
+   {
+    "name": "source_id",
+    "type": "bigint",
+    "null": false,
+    "mark": "PK FK"
+   },
+   {
+    "name": "db_user",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "db_password_enc",
+    "type": "bytea",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "null": false,
+    "mark": ""
+   }
+  ]
+ },
+ "tpl": {
+  "execution": [
+   {
+    "name": "execution_id",
+    "type": "uuid",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "template_id",
+    "type": "integer",
+    "null": false,
+    "mark": "FK"
+   }
+  ],
+  "template": [
+   {
+    "name": "template_id",
+    "type": "integer",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "template_name",
+    "type": "varchar(120)",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "source_name",
+    "type": "varchar(64)",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "schema_name",
+    "type": "varchar(64)",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "table_name",
+    "type": "varchar(64)",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "sql_text",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "used_count",
+    "type": "integer",
+    "null": false,
+    "mark": ""
+   },
+   {
+    "name": "last_used_at",
+    "type": "timestamptz",
+    "null": true,
+    "mark": ""
+   }
+  ],
+  "template_key_value": [
+   {
+    "name": "template_id",
+    "type": "integer",
+    "null": false,
+    "mark": "PK FK UQ"
+   },
+   {
+    "name": "ordinal_position",
+    "type": "smallint",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "column_name",
+    "type": "varchar(64)",
+    "null": false,
+    "mark": "UQ"
+   },
+   {
+    "name": "key_value",
+    "type": "text",
+    "null": false,
+    "mark": ""
+   }
+  ],
+  "template_set_value": [
+   {
+    "name": "template_id",
+    "type": "integer",
+    "null": false,
+    "mark": "PK FK"
+   },
+   {
+    "name": "column_name",
+    "type": "varchar(64)",
+    "null": false,
+    "mark": "PK"
+   },
+   {
+    "name": "new_value",
+    "type": "text",
+    "null": true,
+    "mark": ""
+   }
+  ]
+ }
+}

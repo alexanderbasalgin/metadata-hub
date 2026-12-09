@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 360" role="img" aria-label="ER-диаграмма базы данных шаблонов">
+<rect width="1080" height="360" fill="#FFFFFF"/>
+<rect x="20" y="58" width="240" height="110" rx="4" stroke-width="1.2" stroke-dasharray="6 4" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="34" y="102.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">База данных метаданных</text>
+<text x="34" y="121.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">другая БД: source.source_name,</text>
+<text x="34" y="137.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">принятый снимок таблицы</text>
+<rect x="380" y="20" width="280" height="208" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
+<rect x="380" y="20" width="280" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
+<text x="390" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">tpl.template</text>
+<text x="388" y="62" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
+<text x="440" y="62" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">template_id</text>
+<text x="652" y="62" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">integer</text>
+<text x="388" y="82" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
+<text x="440" y="82" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">template_name</text>
+<text x="652" y="82" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">varchar(120)</text>
+<text x="440" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">source_name</text>
+<text x="652" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">varchar(64)</text>
+<text x="440" y="122" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">schema_name</text>
+<text x="652" y="122" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">varchar(64)</text>
+<text x="440" y="142" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_name</text>
+<text x="652" y="142" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">varchar(64)</text>
+<text x="440" y="162" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">sql_text</text>
+<text x="652" y="162" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
+<text x="440" y="182" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">created_at</text>
+<text x="652" y="182" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">timestamptz</text>
+<text x="440" y="202" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">used_count</text>
+<text x="652" y="202" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">integer</text>
+<text x="440" y="222" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">last_used_at</text>
+<text x="652" y="222" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">timestamptz</text>
+<rect x="800" y="20" width="260" height="108" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
+<rect x="800" y="20" width="260" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
+<text x="810" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">tpl.template_key_value</text>
+<text x="808" y="62" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK/FK/UQ</text>
+<text x="860" y="62" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">template_id</text>
+<text x="1052" y="62" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">integer</text>
+<text x="808" y="82" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
+<text x="860" y="82" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">ordinal_position</text>
+<text x="1052" y="82" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">smallint</text>
+<text x="808" y="102" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
+<text x="860" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">column_name</text>
+<text x="1052" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">varchar(64)</text>
+<text x="860" y="122" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">key_value</text>
+<text x="1052" y="122" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
+<rect x="800" y="150" width="260" height="88" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
+<rect x="800" y="150" width="260" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
+<text x="810" y="169" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">tpl.template_set_value</text>
+<text x="808" y="192" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK/FK</text>
+<text x="860" y="192" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">template_id</text>
+<text x="1052" y="192" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">integer</text>
+<text x="808" y="212" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
+<text x="860" y="212" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">column_name</text>
+<text x="1052" y="212" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">varchar(64)</text>
+<text x="860" y="232" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">new_value</text>
+<text x="1052" y="232" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
+<rect x="800" y="260" width="260" height="68" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
+<rect x="800" y="260" width="260" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
+<text x="810" y="279" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">tpl.execution</text>
+<text x="808" y="302" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
+<text x="860" y="302" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">execution_id</text>
+<text x="1052" y="302" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">uuid</text>
+<text x="808" y="322" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
+<text x="860" y="322" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">template_id</text>
+<text x="1052" y="322" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">integer</text>
+<polyline points="660,58 730,58 730,58 800,58" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="788" y1="58" x2="800" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="788" y1="58" x2="800" y2="52" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="666" y1="52" x2="666" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="671" y1="52" x2="671" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<polyline points="660,58 730,58 730,188 800,188" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="788" y1="188" x2="800" y2="194" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="788" y1="188" x2="800" y2="182" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="666" y1="52" x2="666" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="671" y1="52" x2="671" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<polyline points="660,58 730,58 730,318 800,318" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="788" y1="318" x2="800" y2="324" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="788" y1="318" x2="800" y2="312" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="666" y1="52" x2="666" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<line x1="671" y1="52" x2="671" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<polyline points="380,98 260,98" fill="none" stroke-width="1.2" stroke-dasharray="6 4" stroke="#7C8D98"/>
+<polygon points="260,98 269.0,93.5 269.0,102.5" fill="#7C8D98"/>
+<rect x="700.4" y="70.0" width="59.2" height="30" fill="#FFFFFF"/>
+<text x="730" y="82.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">значения</text>
+<text x="730" y="96.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">ключа</text>
+<rect x="700.4" y="190.0" width="59.2" height="30" fill="#FFFFFF"/>
+<text x="730" y="202.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">новые</text>
+<text x="730" y="216.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">значения</text>
+<rect x="703.6" y="282.0" width="52.800000000000004" height="16" fill="#FFFFFF"/>
+<text x="730" y="294.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">запуски</text>
+<rect x="261.6" y="61.0" width="116.80000000000001" height="30" fill="#FFFFFF"/>
+<text x="320" y="73.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">сверка по именам,</text>
+<text x="320" y="87.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">без FK</text>
+<text x="20" y="345" font-size="10.5" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">PK первичный ключ  ·  FK внешний ключ  ·  UQ входит в UNIQUE  ·  серым: допускает NULL  ·  CHECK: sql_text начинается с UPDATE</text>
+</svg>

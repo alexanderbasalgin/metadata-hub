@@ -1,0 +1,597 @@
+% Компилировать XeLaTeX: xelatex report.tex (два раза, для содержания)
+\documentclass[areasetadvanced,fontsize=12pt]{scrartcl}
+
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+\usepackage[english,russian]{babel}
+
+\usepackage[footskip=1cm,left=25mm, right=15mm, top=20mm, bottom=20mm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{indentfirst}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{underscore}
+\usepackage[hidelinks]{hyperref}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\setkomafont{sectioning}{\normalfont\bfseries}
+\setkomafont{section}{\normalfont\Large\bfseries}
+\setkomafont{subsection}{\normalfont\large\bfseries}
+\setkomafont{subsubsection}{\normalfont\large\bfseries}
+\setkomafont{caption}{\small}
+\setlist{itemsep=1pt, topsep=2pt}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  stringstyle=\color{red!60!black},
+  commentstyle=\color{green!50!black},
+  numbers=left,
+  numberstyle=\tiny,
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  captionpos=b,
+  morekeywords={RETURNING}
+}
+\renewcommand{\lstlistingname}{Листинг}
+
+% Отдельный горизонтальный лист A3 под схему: #1 - файл, #2 - подпись, #3 - метка
+\newcommand{\athreeschema}[3]{%
+    \clearpage
+    \begingroup
+    \KOMAoptions{paper=a3, paper=landscape, pagesize}
+    \areaset{390mm}{255mm}
+    \begin{figure}[p]
+        \centering
+        \includegraphics[width=\linewidth, height=0.93\textheight, keepaspectratio]{#1}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+    \clearpage
+    \endgroup
+    \KOMAoptions{paper=a4, paper=portrait, pagesize}
+    \restoregeometry
+}
+
+% Скриншот на ширину текста
+\newcommand{\shot}[4][\linewidth]{%
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=#1]{#2}
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+\begin{document}
+\sloppy
+	\thispagestyle{empty}
+	\begin{center}
+		\large{МИНОБРНАУКИ РОССИИ} \par
+		\vspace{0.3cm}
+		\normalsize
+		{ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ} \par
+		\vspace{0.3cm}
+		\textbf{«САНКТ-ПЕТЕРБУРГСКИЙ ПОЛИТЕХНИЧЕСКИЙ}
+		\textbf{УНИВЕРСИТЕТ ПЕТРА ВЕЛИКОГО»} \par
+		\vspace{0.3cm}
+		{Институт компьютерных наук и кибербезопасности}\par
+		{Высшая школа технологий искусственного интеллекта}\par
+	\end{center}
+	\vfill
+	\begin{center}
+		{\large Отчет по дисциплине «Управление знаниями и технологиями баз данных»}\par
+		\vspace{0.3cm}
+		«MetaDesk: хранилище метаданных внешних баз данных, сравнение структуры и обновление записи по ключу»\par
+	\end{center}
+	\vfill
+	\begin{flushleft}
+		Студент: \hspace{1.8cm} \rule[0pt]{2.5cm}{0.5pt}\hfill Донской Д. Д.\par
+		\hfill гр. \rule[0pt]{3cm}{0.5pt}\par
+		\vspace{1.5cm}
+		Преподаватель: \hspace{0.55cm} \rule[0pt]{2.5cm}{0.5pt}\hfill  Попов С. Г.
+	\end{flushleft}
+	\vspace{0.5cm}
+	\begin{flushright}
+		« \rule[0pt]{0.8cm}{0.5pt}» \rule[0pt]{2cm}{0.5pt} 20\rule[0pt]{0.5cm}{0.5pt} г.
+	\end{flushright}
+	\vfill
+	\begin{center}
+		Санкт-Петербург, 2026г.
+	\end{center}
+	\newpage
+	\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Постановка задачи}
+
+\subsection{Общая постановка задачи}
+
+Цель работы - спроектировать систему, которая хранит структуру (метаданные) произвольного числа независимых внешних баз данных
+в собственном хранилище метаданных и по этой структуре дает работать с данными внешних баз.
+
+Система должна:
+\begin{itemize}
+    \item загружать структуру внешних баз в хранилище: схемы, таблицы и представления, колонки, первичные, уникальные и внешние ключи, в том числе составные;
+    \item сравнивать текущую структуру внешней базы с принятой версией в хранилище, показывать отличия (diff), принимать новую версию и хранить историю проверок;
+    \item показывать структуру таблиц и до 50 строк таблицы внешней базы;
+    \item по выбранной таблице запрашивать значения всех частей первичного ключа, находить запись и обновлять в ней выбранные поля (индивидуальное задание - UPDATE по ключу);
+    \item сохранять UPDATE как шаблон в отдельной базе и выполнять его повторно.
+\end{itemize}
+
+Структуру таблиц интерфейс берет только из хранилища метаданных, а не из самих внешних баз.
+
+\subsection{Техническая постановка задачи}
+
+Система состоит из независимых компонентов, каждый в своем контейнере Docker: внешние базы данных (источники), база метаданных,
+база шаблонов, сервис метаданных, сервис шаблонов, агенты источников и интерфейс. Внешних баз может быть сколько угодно: их список задан
+в файле sources.json, и чтобы подключить новую базу, достаточно добавить в него строку и в compose.yaml строку ее агента, код при этом не меняется.
+В работе подключены три внешние базы (Airlines, Employees, AdventureWorks), для проверки добавлялась четвертая (Пример A/B/C).
+
+Внешние базы не знают друг о друге. К каждой базе обращается только ее агент, логин и пароль базы вводит пользователь,
+в базе метаданных пароль хранится зашифрованным.
+
+Условия:
+\begin{itemize}
+    \item СУБД: PostgreSQL 16;
+    \item Контейнеризация: Docker, Docker Compose;
+    \item Количество внешних баз данных: произвольное (список в sources.json), в каждой не менее 200 000 записей;
+    \item База метаданных: нормализованная схема meta\_v2, данные из pg\_catalog и information\_schema источников;
+    \item Составные ключи: хранятся без потерь, с порядком колонок и парами «колонка - колонка целевого ключа»;
+    \item Сравнение структуры с принятой версией, вывод отличий, принятие новой версии, история проверок;
+    \item Запрос: поиск записи по полному первичному ключу и обновление одной записи (UPDATE);
+    \item База шаблонов: хранит только шаблоны UPDATE;
+    \item Разные креды для разных баз данных;
+    \item Язык: Python 3.12, REST-сервисы на FastAPI, интерфейс на Streamlit, драйвер psycopg 3.
+\end{itemize}
+
+Функциональная схема системы представлена на рисунке \ref{fig:task_arch}. Интерфейс не подключается к базам, структура таблиц берется
+только из принятого снимка в базе метаданных, а во внешнюю базу ходит только ее агент.
+
+\athreeschema{../docs/diagrams/functional.png}{Функциональная схема системы}{fig:task_arch}
+
+Подробно две функции показаны на рисунках \ref{fig:flow_diff} и \ref{fig:flow_update}: какой компонент кого вызывает и что передает,
+номера на стрелках задают порядок шагов.
+
+Сравнение структуры (рис. \ref{fig:flow_diff}). Пользователь нажимает «Сравнить выбранный источник» (1), интерфейс вызывает сервис метаданных (2).
+Сервис берет из базы метаданных адрес и зашифрованный пароль источника и записывает запуск в diff\_run со статусом running (3), затем
+вызывает агента (4). Агент в одной транзакции REPEATABLE READ READ ONLY читает схемы, таблицы, колонки и ключи из pg\_catalog и information\_schema (5, 6)
+и возвращает снимок (7). Сервис загружает принятый снимок (8), сравнивает объекты по путям «вид, схема, таблица, объект», сохраняет новый снимок,
+каждое отличие в diff\_change и итог проверки equal или different (9). Отличия выводятся пользователю (10, 11). При «Принять снимок» (12, 13)
+сервис проверяет, что за это время не была принята другая версия, и переносит указатель текущей версии на новый снимок (14-16).
+
+\athreeschema{../docs/diagrams/flow-diff.png}{Схема функции сравнения структуры (diff)}{fig:flow_diff}
+
+Поиск и обновление записи по ключу (рис. \ref{fig:flow_update}). После выбора источника и таблицы (1) интерфейс запрашивает каталог (2),
+сервис читает принятый снимок из базы метаданных (3, 4) и возвращает описание таблицы (5). По нему строятся поля всех частей первичного ключа (6).
+Введенный ключ (7, 8) сервис передает агенту вместе с доступом и описанием таблицы (9). Агент сверяет таблицу с принятым снимком и выполняет SELECT
+по всем частям ключа (10, 11), возвращает строку и ее версию (12-14). Новые значения и подтверждение (15, 16) уходят агенту (17), который выполняет
+UPDATE по ключу и версии строки в одной транзакции (18, 19) и возвращает новую строку или ошибку (20-22).
+Изменение можно сохранить как шаблон UPDATE (23); выбранный шаблон (24) подставляет ключ и новые значения, дальше шаги 8-22,
+успешный запуск увеличивает счетчик шаблона (25).
+
+\athreeschema{../docs/diagrams/flow-update.png}{Схема функции поиска и обновления записи по ключу (UPDATE)}{fig:flow_update}
+
+\newpage
+% =====================================================================
+\section{Описание информационных баз данных}
+
+В системе три внешние базы, в каждой больше 200 000 записей: Airlines - 2 289 506, Employees - 3 919 015, AdventureWorks - 759 239.
+Ниже для каждой таблицы указаны ее назначение и атрибуты, PK - первичный ключ, FK - внешний ключ, UQ - уникальное значение.
+
+\subsection{База данных Airlines}
+
+База данных Airlines предназначена для хранения бронирований и перелетов авиакомпании: самолетов, аэропортов, рейсов, билетов и посадочных талонов.
+Это демонстрационная база Postgres Pro (версия small от 15.08.2017). База данных состоит из восьми таблиц в схеме bookings, ее схема показана на рисунке \ref{fig:airlines}.
+
+\athreeschema{img/er-airlines.png}{Схема базы данных Airlines}{fig:airlines}
+
+\begin{itemize}
+    \item \textbf{aircrafts\_data} - самолеты: aircraft\_code (PK), model, range;
+    \item \textbf{airports\_data} - аэропорты: airport\_code (PK), airport\_name, city, coordinates, timezone;
+    \item \textbf{bookings} - бронирования: book\_ref (PK), book\_date, total\_amount;
+    \item \textbf{tickets} - билеты: ticket\_no (PK), book\_ref (FK на bookings), passenger\_id, passenger\_name, contact\_data;
+    \item \textbf{flights} - рейсы: flight\_id (PK), flight\_no, scheduled\_departure (пара UQ), scheduled\_arrival, departure\_airport и arrival\_airport (FK на airports\_data), status, aircraft\_code (FK на aircrafts\_data), actual\_departure, actual\_arrival;
+    \item \textbf{seats} - места в самолетах: aircraft\_code (FK на aircrafts\_data), seat\_no, fare\_conditions, PK (aircraft\_code, seat\_no);
+    \item \textbf{ticket\_flights} - перелеты по билету (1 045 726 записей): ticket\_no (FK на tickets), flight\_id (FK на flights), fare\_conditions, amount, PK (ticket\_no, flight\_id);
+    \item \textbf{boarding\_passes} - посадочные талоны: ticket\_no, flight\_id, boarding\_no, seat\_no, PK (ticket\_no, flight\_id) и составной FK (ticket\_no, flight\_id) на ticket\_flights, пары (flight\_id, boarding\_no) и (flight\_id, seat\_no) UQ.
+\end{itemize}
+
+\subsection{База данных Employees}
+
+База данных Employees предназначена для хранения сведений о сотрудниках компании: отделов, назначений, руководителей, должностей и зарплат.
+Это учебная база Employees в версии для PostgreSQL. База данных состоит из шести таблиц в схеме employees, ее схема показана на рисунке \ref{fig:employees}.
+
+\athreeschema{img/er-employees.png}{Схема базы данных Employees}{fig:employees}
+
+\begin{itemize}
+    \item \textbf{employee} - сотрудники (300 024 записи): id (PK), birth\_date, first\_name, last\_name, gender, hire\_date;
+    \item \textbf{department} - отделы: id (PK), dept\_name;
+    \item \textbf{department\_employee} - работа сотрудника в отделе: employee\_id (FK на employee), department\_id (FK на department), from\_date, to\_date, PK (employee\_id, department\_id);
+    \item \textbf{department\_manager} - руководители отделов: employee\_id (FK на employee), department\_id (FK на department), from\_date, to\_date, PK (employee\_id, department\_id);
+    \item \textbf{salary} - зарплаты (2 844 047 записей): employee\_id (FK на employee), amount, from\_date, to\_date, PK (employee\_id, from\_date);
+    \item \textbf{title} - должности: employee\_id (FK на employee), title, from\_date, to\_date, PK (employee\_id, title, from\_date).
+\end{itemize}
+
+\subsection{База данных AdventureWorks}
+
+База данных AdventureWorks предназначена для хранения данных производителя велосипедов: сотрудников, клиентов, товаров, производства, закупок и продаж.
+Это учебная база Microsoft в версии для PostgreSQL. База данных состоит из 68 таблиц в пяти схемах, у них 68 первичных, 90 внешних ключей и одно ограничение UNIQUE.
+Схема базы показана на рисунке \ref{fig:aw}, из-за размера на ней только ключевые колонки.
+
+\athreeschema{img/er-adventureworks.png}{Схема базы данных AdventureWorks (ключевые колонки)}{fig:aw}
+
+\begin{itemize}
+    \item \textbf{humanresources} (6 таблиц) - сотрудники, отделы, смены, история назначений и ставок, кандидаты: employee, department, shift, employeedepartmenthistory с PK из четырех колонок (businessentityid, departmentid, shiftid, startdate), employeepayhistory, jobcandidate;
+    \item \textbf{person} (13 таблиц) - люди и организации, адреса, телефоны, почта: businessentity, person, address, stateprovince, countryregion, personphone с PK (businessentityid, phonenumber, phonenumbertypeid) и другие;
+    \item \textbf{production} (25 таблиц) - товары, категории, модели, спецификации, склад и производственные заказы: product, productsubcategory, productcategory, billofmaterials, productinventory с PK (productid, locationid), workorder, workorderrouting с PK (workorderid, productid, operationsequence) и другие;
+    \item \textbf{purchasing} (5 таблиц) - поставщики и заказы на закупку: vendor, productvendor, purchaseorderheader, purchaseorderdetail с PK (purchaseorderid, purchaseorderdetailid), shipmethod;
+    \item \textbf{sales} (19 таблиц) - клиенты, продавцы, территории, валюты, скидки и заказы: customer, salesperson, salesorderheader, salesorderdetail (121 317 записей) с PK (salesorderid, salesorderdetailid) и составным FK (specialofferid, productid) на specialofferproduct и другие.
+\end{itemize}
+
+\newpage
+% =====================================================================
+\section{Проектирование базы данных метаданных}
+
+На рисунке \ref{fig:metadb} представлена схема базы данных метаданных (схема meta\_v2, десять таблиц). Каждое чтение структуры источника
+сохраняется отдельным снимком, а структура внутри снимка повторяет уровни каталога: схема, таблица, колонка, ключ и колонка ключа.
+Один из снимков источника принят как текущая версия, по нему работают каталог и операции с записью.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{../docs/diagrams/er-meta.png}
+    \caption{Схема базы данных метаданных}
+    \label{fig:metadb}
+\end{figure}
+
+Таблица source хранит внешние базы: source\_id - первичный ключ; source\_name - имя источника, уникально; host, port, db\_name - адрес базы,
+тройка уникальна; api\_url - адрес агента этой базы; current\_snapshot\_id - принятая версия структуры.
+
+Таблица source\_credential хранит доступ к источнику, одна строка на источник: source\_id (PK и FK), db\_user, db\_password\_enc - пароль,
+зашифрованный ключом сервиса (Fernet), updated\_at.
+
+Таблица schema\_snapshot хранит снимки структуры: snapshot\_id, source\_id, captured\_at - время чтения, accepted\_at - время принятия, scope - перечень правил сбора.
+
+Таблицы db\_schema, db\_table и db\_column хранят структуру внутри снимка: схему (schema\_name), таблицу или представление (table\_name, table\_type)
+и колонку (column\_name, ordinal\_position, data\_type, is\_nullable, writable - можно ли менять колонку). Имена уникальны внутри родителя.
+
+Таблица db\_constraint хранит ключи таблиц: constraint\_id - первичный ключ, table\_id, constraint\_name, constraint\_type (PRIMARY KEY, UNIQUE, FOREIGN KEY),
+properties - правила ON UPDATE, ON DELETE и отложенность, ref\_constraint\_id - ключ, на который ссылается внешний ключ, key\_origin - ограничение
+или отдельный уникальный индекс.
+
+Таблица constraint\_column хранит колонки ключей. Атрибуты:
+\begin{itemize}
+    \item constraint\_id, ordinal\_position - составной первичный ключ, номер колонки в ключе (1, 2, 3, ...);
+    \item column\_id - колонка, входящая в ключ, table\_id - ее таблица;
+    \item ref\_constraint\_id, ref\_column\_id - для внешнего ключа: целевой ключ и колонка целевого ключа, с которой связана эта позиция (NULL для PK и UNIQUE);
+    \item constraint\_type - вид ключа, по нему CHECK требует ref\_column\_id только у внешнего ключа.
+\end{itemize}
+
+Таблицы diff\_run и diff\_change хранят историю сравнений. В diff\_run одна строка на проверку: источник, исходный и новый снимок, время начала и конца,
+status (running, initial, equal, different, error) и текст ошибки. В diff\_change одна строка на отличие: object\_kind (schema, table, column, key),
+object\_path - путь к объекту по частям, operation (added, removed, changed), old\_value и new\_value - описание объекта до и после.
+
+Внешние ключи между таблицами снимка составные и включают snapshot\_id, поэтому колонка, ключ и целевой ключ всегда относятся к одному снимку.
+
+\subsection{Хранение составных ключей}
+
+Составной ключ хранится в двух таблицах: одна строка в db\_constraint описывает ключ целиком, а в constraint\_column на каждую колонку ключа
+приходится своя строка с номером ordinal\_position. Для внешнего ключа в той же строке лежит ref\_column\_id - колонка целевого ключа, с которой связана эта колонка,
+а целевой ключ указан в db\_constraint.ref\_constraint\_id.
+
+Пример: таблица A имеет составной первичный ключ (a, b), а таблицы B и C ссылаются на него составными внешними ключами (листинг \ref{lis:abc}).
+Эти таблицы созданы в тестовой базе abc, подключенной к системе строкой в sources.json, и загружены в базу метаданных (снимок 7).
+
+\begin{lstlisting}[language=SQL, caption={Таблицы A, B, C}, label={lis:abc}]
+CREATE TABLE demo.a (a INTEGER, b INTEGER, name TEXT, PRIMARY KEY (a, b));
+CREATE TABLE demo.b (id INTEGER PRIMARY KEY, a INTEGER NOT NULL, b INTEGER NOT NULL, note TEXT,
+                     FOREIGN KEY (a, b) REFERENCES demo.a (a, b));
+CREATE TABLE demo.c (id INTEGER PRIMARY KEY, a INTEGER NOT NULL, b INTEGER NOT NULL,
+                     FOREIGN KEY (a, b) REFERENCES demo.a (a, b));
+\end{lstlisting}
+
+После загрузки таблицы получили table\_id 347 (A), 348 (B) и 349 (C), а их колонки column\_id из таблицы \ref{tab:abc_cols}.
+Ключи легли в db\_constraint (табл. \ref{tab:abc_constr}), колонки ключей в constraint\_column (табл. \ref{tab:abc_cc}). Значения взяты из базы метаданных.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Колонки A, B, C в db\_column}
+    \label{tab:abc_cols}
+    \footnotesize
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|}
+        \hline
+        column\_id & 2647 & 2648 & 2649 & 2650 & 2651 & 2652 & 2653 & 2654 & 2655 & 2656 \\ \hline
+        колонка & A.a & A.b & A.name & B.id & B.a & B.b & B.note & C.id & C.a & C.b \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Ключи A, B, C в db\_constraint}
+    \label{tab:abc_constr}
+    \begin{tabular}{|c|c|l|l|c|}
+        \hline
+        constraint\_id & table\_id & constraint\_name & constraint\_type & ref\_constraint\_id \\ \hline
+        381 & 347 (A) & a\_pkey & PRIMARY KEY & NULL \\ \hline
+        382 & 348 (B) & b\_pkey & PRIMARY KEY & NULL \\ \hline
+        383 & 349 (C) & c\_pkey & PRIMARY KEY & NULL \\ \hline
+        384 & 348 (B) & b\_a\_b\_fkey & FOREIGN KEY & 381 (PK A) \\ \hline
+        385 & 349 (C) & c\_a\_b\_fkey & FOREIGN KEY & 381 (PK A) \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Колонки ключей A, B, C в constraint\_column}
+    \label{tab:abc_cc}
+    \begin{tabular}{|c|c|c|c|l|}
+        \hline
+        constraint\_id & ordinal\_position & column\_id & ref\_column\_id & смысл \\ \hline
+        381 & 1 & 2647 (A.a) & NULL & PK A, первая колонка \\ \hline
+        381 & 2 & 2648 (A.b) & NULL & PK A, вторая колонка \\ \hline
+        382 & 1 & 2650 (B.id) & NULL & PK B \\ \hline
+        383 & 1 & 2654 (C.id) & NULL & PK C \\ \hline
+        384 & 1 & 2651 (B.a) & 2647 (A.a) & FK B $\to$ A: B.a ссылается на A.a \\ \hline
+        384 & 2 & 2652 (B.b) & 2648 (A.b) & FK B $\to$ A: B.b ссылается на A.b \\ \hline
+        385 & 1 & 2655 (C.a) & 2647 (A.a) & FK C $\to$ A: C.a ссылается на A.a \\ \hline
+        385 & 2 & 2656 (C.b) & 2648 (A.b) & FK C $\to$ A: C.b ссылается на A.b \\ \hline
+    \end{tabular}
+\end{table}
+
+В строках внешних ключей ref\_constraint\_id равен 381: обе ссылки указывают на ключ (a, b) таблицы A, который записан один раз.
+Порядок колонок задает ordinal\_position, поэтому ключ (a, b) не спутать с ключом (b, a). Обратно ключи собираются одним запросом
+с группировкой по ограничению (листинг \ref{lis:abc_back}).
+
+\begin{lstlisting}[language=SQL, caption={Сборка ключей A, B, C из базы метаданных}, label={lis:abc_back}]
+SELECT t.table_name, k.constraint_name,
+       string_agg(c.column_name, ', ' ORDER BY p.ordinal_position) AS columns,
+       rt.table_name AS ref_table,
+       string_agg(rc.column_name, ', ' ORDER BY p.ordinal_position) AS ref_columns
+FROM meta_v2.db_constraint k
+JOIN meta_v2.db_table t ON t.table_id = k.table_id
+JOIN meta_v2.constraint_column p ON p.constraint_id = k.constraint_id
+JOIN meta_v2.db_column c ON c.column_id = p.column_id
+LEFT JOIN meta_v2.db_constraint rk ON rk.constraint_id = k.ref_constraint_id
+LEFT JOIN meta_v2.db_table rt ON rt.table_id = rk.table_id
+LEFT JOIN meta_v2.db_column rc ON rc.column_id = p.ref_column_id
+WHERE k.snapshot_id = 7
+GROUP BY t.table_name, k.constraint_id, k.constraint_name, rt.table_name
+ORDER BY k.constraint_id;
+--  a | a_pkey     | a, b |   |
+--  b | b_pkey     | id   |   |
+--  c | c_pkey     | id   |   |
+--  b | b_a_b_fkey | a, b | a | a, b
+--  c | c_a_b_fkey | a, b | a | a, b
+\end{lstlisting}
+
+Так же хранится и внешний ключ, у которого порядок колонок отличается от порядка в целевом ключе: каждая позиция хранит свою пару
+«колонка - колонка целевого ключа». Для AdventureWorks в снимке 159 ключей и 191 строка constraint\_column, число ключей каждого вида совпадает с источником.
+
+\newpage
+% =====================================================================
+\section{Проектирование базы данных шаблонов}
+
+База шаблонов хранит только шаблоны UPDATE, набранные в разделе «Запись по ключу», и учет их запусков (рис. \ref{fig:template}).
+Это отдельная база в отдельном контейнере, поэтому внешних ключей на базу метаданных у нее нет: цель шаблона задана именами источника,
+схемы и таблицы, а состав ключа и поля перед каждым запуском сверяются с принятым снимком.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{../docs/diagrams/er-templates.png}
+    \caption{Схема базы данных шаблонов}
+    \label{fig:template}
+\end{figure}
+
+Таблица tpl.template хранит шаблоны. Атрибуты:
+\begin{itemize}
+    \item template\_id - первичный ключ, template\_name - уникальное имя шаблона;
+    \item source\_name, schema\_name, table\_name - источник, схема и таблица, в которой обновляется запись;
+    \item sql\_text - текст UPDATE с местами для параметров \%s;
+    \item created\_at, used\_count, last\_used\_at - время создания, число успешных запусков и время последнего.
+\end{itemize}
+Ограничение CHECK (upper(ltrim(sql\_text)) LIKE 'UPDATE \%') не даст сохранить в базу шаблонов ничего, кроме UPDATE,
+а сервис шаблонов отклоняет шаблон без новых значений полей.
+
+Таблица tpl.template\_key\_value хранит значения ключа по позициям: template\_id и ordinal\_position - составной первичный ключ,
+column\_name (уникально в шаблоне), key\_value. Составной ключ записи - несколько строк.
+
+Таблица tpl.template\_set\_value хранит новые значения полей: template\_id и column\_name - составной первичный ключ, new\_value (NULL - записать NULL).
+
+Таблица tpl.execution хранит учет запусков: execution\_id (uuid события, PK) и template\_id. Повторная доставка того же события не увеличит счетчик дважды.
+
+Для базы, созданной до перехода на шаблоны только UPDATE, есть миграция sql/templates-update-only.sql:
+она удаляет прежние шаблоны поиска (SELECT), колонку template\_type и добавляет ограничение CHECK.
+
+\newpage
+% =====================================================================
+\section{Оконные формы}
+
+Интерфейс - веб-приложение на Streamlit. Слева меню из пяти разделов и выбор источника, справа рабочая область раздела.
+
+\subsection{Форма источников}
+На рисунке \ref{fig:ui_sources} представлена форма источников: таблица подключенных баз с принятой версией и форма «Добавить» или «Изменить доступ».
+Профили подключения в списке берутся из sources.json. Кнопка «Проверить и сохранить» проверяет вход через агента и только потом сохраняет доступ.
+На рисунке подключены четыре источника, четвертый добавлен строкой в sources.json.
+
+\shot[0.85\linewidth]{img/ui-sources.png}{Форма источников}{fig:ui_sources}
+
+\subsection{Форма каталога}
+На рисунке \ref{fig:ui_catalog} представлена структура таблицы bookings.boarding\_passes из принятого снимка: колонки с позицией, типом и допустимостью NULL,
+ключи и связи. Для внешнего ключа показаны все пары «колонка $\to$ целевая колонка». Можно выбрать и прежний снимок, кнопка «Прочитать до 50 строк из источника»
+показывает данные таблицы.
+
+\shot[0.85\linewidth]{img/ui-catalog.png}{Форма каталога}{fig:ui_catalog}
+
+\subsection{Форма сравнения и истории}
+На рисунке \ref{fig:ui_diff} представлена форма сравнения: кнопки «Сравнить выбранный источник» и «Сравнить все источники», таблица проверок
+(номер, время, статус, исходная и новая версия, время принятия), отчет выбранной проверки и кнопка «Принять этот снимок».
+В блоке «Сравнить две сохраненные версии» сравниваются любые два снимка источника. Поля отчета: изменение (добавлено, удалено, изменено),
+вид объекта, путь, описание до и после (см. рис. \ref{fig:res_diff}).
+
+\shot{img/ui-diff.png}{Форма сравнения и истории}{fig:ui_diff}
+
+\subsection{Форма записи по ключу}
+На рисунке \ref{fig:ui_record} представлена форма записи по ключу. Элементы формы:
+\begin{itemize}
+    \item «Шаблон UPDATE» - выбор сохраненного шаблона или ручной ввод;
+    \item схема и таблица, под ними состав первичного ключа;
+    \item по полю ввода на каждую часть первичного ключа, с типом колонки из снимка;
+    \item «Найти запись» и найденная строка;
+    \item «Изменяемые поля» - колонки вне ключа, которые можно менять, и новое значение каждой (флажок «Записать NULL» у колонок, допускающих NULL);
+    \item «Сохранить изменение как шаблон UPDATE», таблица «Было / Стало», подтверждение и «Сохранить изменения в источнике».
+\end{itemize}
+
+\shot[0.8\linewidth]{img/ui-record.png}{Форма записи по ключу}{fig:ui_record}
+
+\subsection{Форма шаблонов}
+На рисунке \ref{fig:ui_templates} представлена форма шаблонов UPDATE: выбор шаблона, его SQL, число успешных запусков и удаление.
+Ниже открывается та же форма записи с ключом и новыми значениями из шаблона (см. рис. \ref{fig:res_tpl}).
+
+\shot[0.85\linewidth]{img/ui-templates.png}{Форма шаблонов UPDATE}{fig:ui_templates}
+
+\newpage
+% =====================================================================
+\section{Результаты работы}
+
+\subsection{Проверки}
+Скрипт checks/integration.py поднимает временный кластер PostgreSQL, три учебных источника, четвертый источник A/B/C, обе служебные базы,
+четыре агента и оба REST-сервиса и проверяет: подключение четвертой базы только строкой в sources.json и строки ее ключей в db\_constraint
+и constraint\_column; составной внешний ключ с обратным порядком колонок; поиск и UPDATE по полному ключу, NULL, конфликт версий, запрет менять ключ
+и неизменность соседней строки; сравнение, историю и защиту от устаревшего принятия; шаблоны только UPDATE (шаблон без новых значений и SQL,
+отличный от UPDATE, отклоняются); все разделы интерфейса через Streamlit AppTest. 09.12.2026 проверка прошла полностью, все восемь групп.
+
+Результаты ниже получены на стенде из того же compose.yaml: три базы-источника и база abc работали в отдельном контейнере postgres:16 в сети проекта.
+
+\subsection{Подключение новой базы}
+Для проверки произвольного числа источников в sources.json добавлена строка тестовой базы abc с таблицами A, B, C (листинг \ref{lis:abc_src}),
+а в compose.yaml строка ее агента. Код не менялся: база появилась в списке профилей и источников (рис. \ref{fig:ui_sources}).
+
+\begin{lstlisting}[caption={Строка новой базы в sources.json и агент в compose.yaml}, label={lis:abc_src}]
+{"code": "abc", "title": "Пример A/B/C", "host": "sources-pg", "port": 5432, "db_name": "abc"}
+agent-abc: *agent
+\end{lstlisting}
+
+Структура таблицы demo.b в интерфейсе собрана из строк базы метаданных, показанных в разделе 3.1: составной внешний ключ (a, b) $\to$ demo.a (a, b)
+(рис. \ref{fig:res_abc}).
+
+\shot[0.85\linewidth]{img/sc-abc.png}{Структура demo.b из базы метаданных}{fig:res_abc}
+
+\subsection{Обновление записи}
+В Airlines найден посадочный талон по составному ключу (ticket\_no = 0005432000987, flight\_id = 28935), место 7A. Попытка пересадить пассажира
+на место 10A, уже занятое на этом рейсе, отклонена базой по ограничению UNIQUE (flight\_id, seat\_no), изменение откачено (рис. \ref{fig:res_unique}).
+Место 10C свободно: запись обновлена, ниже показаны новые значения (рис. \ref{fig:res_update}).
+
+\shot[0.8\linewidth]{img/sc-unique.png}{Отказ: место уже занято}{fig:res_unique}
+\shot[0.8\linewidth]{img/sc-update.png}{Запись обновлена}{fig:res_update}
+
+\subsection{Шаблон UPDATE}
+Изменение места сохранено как шаблон «Пересадка на 10D» (листинг \ref{lis:tpl}): в template\_key\_value две позиции ключа, в template\_set\_value seat\_no = 10D.
+При выборе шаблона форма заполнилась ключом и новым значением, «Было / Стало» показывает 10C $\to$ 10D (рис. \ref{fig:res_tpl}).
+После подтверждения запись обновлена, счетчик запусков шаблона увеличился.
+
+\begin{lstlisting}[language=SQL, caption={SQL шаблона «Пересадка на 10D»}, label={lis:tpl}]
+UPDATE "bookings"."boarding_passes" SET "seat_no" = %s
+WHERE "ticket_no" = %s AND "flight_id" = %s
+\end{lstlisting}
+
+\shot[0.8\linewidth]{img/sc-tpl-run.png}{Запуск шаблона UPDATE}{fig:res_tpl}
+
+\subsection{Сравнение структуры}
+В базе abc в таблицу C добавлена колонка и удален составной внешний ключ (листинг \ref{lis:diff}). Сравнение дало статус «Есть изменения»
+и два отличия (рис. \ref{fig:res_diff}). После «Принять этот снимок» текущей стала версия 9, повторное сравнение дало «Совпадает» (рис. \ref{fig:res_equal}).
+
+\begin{lstlisting}[language=SQL, caption={Изменение структуры источника}, label={lis:diff}]
+ALTER TABLE demo.c ADD COLUMN note varchar(20);
+ALTER TABLE demo.c DROP CONSTRAINT c_a_b_fkey;
+\end{lstlisting}
+
+\shot[0.85\linewidth]{img/sc-diff.png}{Найденные отличия}{fig:res_diff}
+\shot[0.85\linewidth]{img/sc-equal.png}{Снимок принят, повторное сравнение}{fig:res_equal}
+
+\newpage
+% =====================================================================
+\section*{Заключение}
+\addcontentsline{toc}{section}{Заключение}
+
+В ходе работы спроектирована и реализована система, которая хранит метаданные произвольного числа независимых баз данных PostgreSQL
+в собственной базе метаданных. Список внешних баз задан в sources.json, новая база подключается без изменения кода. Подключены три внешние базы
+с реальными данными (Airlines - 2,3 млн записей, Employees - 3,9 млн, AdventureWorks - 759 тыс.), база метаданных и база шаблонов,
+каждая в своем контейнере Docker, к каждой внешней базе обращается только ее агент.
+
+База метаданных нормализована и хранит структуру снимками с историей сравнений. Составные ключи хранятся в двух таблицах:
+ключ целиком в db\_constraint, его колонки с порядком и колонками целевого ключа в constraint\_column.
+
+Разработан веб-интерфейс, который берет структуру таблиц только из принятого снимка: каталог, сравнение структуры с выводом отличий и принятием версии,
+поиск записи по полному первичному ключу и UPDATE с проверкой версии строки, шаблоны UPDATE с учетом запусков.
+
+\newpage
+\section*{Список источников}
+\addcontentsline{toc}{section}{Список источников}
+\begin{enumerate}
+    \item Chapter 35. The Information Schema. PostgreSQL [Электронный ресурс], URL: \url{https://www.postgresql.org/docs/16/information-schema.html}, дата обращения (09.12.2026).
+    \item 51.13. pg\_constraint. PostgreSQL [Электронный ресурс], URL: \url{https://www.postgresql.org/docs/16/catalog-pg-constraint.html}, дата обращения (09.12.2026).
+    \item Docker Compose file reference. Docker [Электронный ресурс], URL: \url{https://docs.docker.com/reference/compose-file/}, дата обращения (09.12.2026).
+    \item FastAPI [Электронный ресурс], URL: \url{https://fastapi.tiangolo.com/}, дата обращения (09.12.2026).
+    \item Streamlit documentation [Электронный ресурс], URL: \url{https://docs.streamlit.io/}, дата обращения (09.12.2026).
+    \item Psycopg 3 documentation [Электронный ресурс], URL: \url{https://www.psycopg.org/psycopg3/docs/}, дата обращения (09.12.2026).
+    \item Демонстрационная база данных «Авиаперевозки». Postgres Professional [Электронный ресурс], URL: \url{https://postgrespro.ru/education/demodb}, дата обращения (09.12.2026).
+    \item Postgres sample databases: employees. Neon [Электронный ресурс], URL: \url{https://github.com/neondatabase/postgres-sample-dbs}, дата обращения (09.12.2026).
+    \item AdventureWorks for Postgres [Электронный ресурс], URL: \url{https://github.com/lorint/AdventureWorks-for-Postgres}, дата обращения (09.12.2026).
+\end{enumerate}
+
+\newpage
+% =====================================================================
+\section*{Приложение А. Исходный код приложения}
+\addcontentsline{toc}{section}{Приложение А. Исходный код приложения}
+\lstset{basicstyle=\ttfamily\scriptsize}
+
+\subsection*{А.1 Список внешних баз и запуск}
+\addcontentsline{toc}{subsection}{А.1 Список внешних баз и запуск}
+\lstinputlisting[caption={sources.json}]{../sources.json}
+\lstinputlisting[caption={compose.yaml}]{../compose.yaml}
+\lstinputlisting[language=Python, caption={app/common.py}]{../app/common.py}
+\lstinputlisting[language=Python, caption={app/contract.py}]{../app/contract.py}
+
+\subsection*{А.2 Агент источника}
+\addcontentsline{toc}{subsection}{А.2 Агент источника}
+\lstinputlisting[language=Python, caption={app/agent.py}]{../app/agent.py}
+\lstinputlisting[language=Python, caption={app/structure.py}]{../app/structure.py}
+
+\subsection*{А.3 Сервис метаданных}
+\addcontentsline{toc}{subsection}{А.3 Сервис метаданных}
+\lstinputlisting[language=Python, caption={app/meta.py}]{../app/meta.py}
+\lstinputlisting[language=Python, caption={app/repository.py}]{../app/repository.py}
+
+\subsection*{А.4 Сервис шаблонов}
+\addcontentsline{toc}{subsection}{А.4 Сервис шаблонов}
+\lstinputlisting[language=Python, caption={app/templates.py}]{../app/templates.py}
+
+\subsection*{А.5 Интерфейс}
+\addcontentsline{toc}{subsection}{А.5 Интерфейс}
+\lstinputlisting[language=Python, caption={ui.py}]{../ui.py}
+
+\subsection*{А.6 Схемы базы метаданных и базы шаблонов}
+\addcontentsline{toc}{subsection}{А.6 Схемы базы метаданных и базы шаблонов}
+\lstinputlisting[language=SQL, caption={sql/meta.sql}]{../sql/meta.sql}
+\lstinputlisting[language=SQL, caption={sql/templates.sql}]{../sql/templates.sql}
+\lstinputlisting[language=SQL, caption={sql/templates-update-only.sql}]{../sql/templates-update-only.sql}
+\end{document}

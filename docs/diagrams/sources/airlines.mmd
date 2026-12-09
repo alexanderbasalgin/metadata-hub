@@ -1,0 +1,63 @@
+erDiagram
+  direction LR
+  aircrafts_data {
+    char(3) aircraft_code PK
+    jsonb model
+    int range
+  }
+  airports_data {
+    char(3) airport_code PK
+    jsonb airport_name
+    jsonb city
+    point coordinates
+    text timezone
+  }
+  boarding_passes {
+    char(13) ticket_no FK,PK
+    int flight_id FK,PK,UK
+    int boarding_no UK
+    varchar(4) seat_no UK
+  }
+  bookings {
+    char(6) book_ref PK
+    timestamptz book_date
+    numeric(10,2) total_amount
+  }
+  flights {
+    int flight_id PK
+    char(6) flight_no UK
+    timestamptz scheduled_departure UK
+    timestamptz scheduled_arrival
+    char(3) departure_airport FK
+    char(3) arrival_airport FK
+    varchar(20) status
+    char(3) aircraft_code FK
+    timestamptz actual_departure
+    timestamptz actual_arrival
+  }
+  seats {
+    char(3) aircraft_code FK,PK
+    varchar(4) seat_no PK
+    varchar(10) fare_conditions
+  }
+  ticket_flights {
+    char(13) ticket_no FK,PK
+    int flight_id FK,PK
+    varchar(10) fare_conditions
+    numeric(10,2) amount
+  }
+  tickets {
+    char(13) ticket_no PK
+    char(6) book_ref FK
+    varchar(20) passenger_id
+    text passenger_name
+    jsonb contact_data
+  }
+  ticket_flights ||--|{ boarding_passes : "boarding_passes_ticket_no_fkey"
+  aircrafts_data ||--|{ flights : "flights_aircraft_code_fkey"
+  airports_data ||--|{ flights : "flights_arrival_airport_fkey"
+  airports_data ||--|{ flights : "flights_departure_airport_fkey"
+  aircrafts_data ||--|{ seats : "seats_aircraft_code_fkey"
+  flights ||--|{ ticket_flights : "ticket_flights_flight_id_fkey"
+  tickets ||--|{ ticket_flights : "ticket_flights_ticket_no_fkey"
+  bookings ||--|{ tickets : "tickets_book_ref_fkey"

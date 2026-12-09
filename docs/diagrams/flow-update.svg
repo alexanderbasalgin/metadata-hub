@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 800" role="img" aria-label="Схема функции поиска и обновления записи по ключу (UPDATE)">
+<rect width="1520" height="800" fill="#FFFFFF"/>
+<circle cx="70.0" cy="278" r="14" fill="none" stroke-width="1.6" stroke="#16242E"/>
+<line x1="70.0" y1="292" x2="70.0" y2="342" fill="none" stroke-width="1.6" stroke="#16242E"/>
+<line x1="44.0" y1="310" x2="96.0" y2="310" fill="none" stroke-width="1.6" stroke="#16242E"/>
+<line x1="70.0" y1="342" x2="48.0" y2="378" fill="none" stroke-width="1.6" stroke="#16242E"/>
+<line x1="70.0" y1="342" x2="92.0" y2="378" fill="none" stroke-width="1.6" stroke="#16242E"/>
+<text x="70.0" y="400" font-size="13" font-weight="700" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Пользователь</text>
+<rect x="200" y="20" width="950" height="480" rx="4" stroke-width="1.2" stroke-dasharray="6 4" fill="none" stroke="#7C8D98"/>
+<text x="216" y="46" font-size="13.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Docker Compose</text>
+<rect x="250" y="210" width="190" height="220" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="264" y="285.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Интерфейс</text>
+<text x="264" y="304.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">раздел «Запись по ключу»</text>
+<text x="264" y="320.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">ui.py: record_screen()</text>
+<text x="264" y="336.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">поля по всем частям PK,</text>
+<text x="264" y="352.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">«Было / Стало»,</text>
+<text x="264" y="368.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">подтверждение</text>
+<rect x="590" y="50" width="270" height="100" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="604" y="89.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Сервис шаблонов</text>
+<text x="604" y="108.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">templates.py:</text>
+<text x="604" y="124.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">create(), get(), used()</text>
+<rect x="590" y="210" width="270" height="220" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="604" y="285.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Сервис метаданных</text>
+<text x="604" y="304.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">meta.py:</text>
+<text x="604" y="320.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">catalog(): принятый снимок</text>
+<text x="604" y="336.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">data(): передаёт агенту</text>
+<text x="604" y="352.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">доступ, описание таблицы,</text>
+<text x="604" y="368.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">ключ и новые значения</text>
+<rect x="590" y="600" width="270" height="100" rx="4" stroke-width="1.8" fill="#E4EBEF" stroke="#7C8D98"/>
+<text x="604" y="639.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">БД метаданных (meta_db)</text>
+<text x="604" y="658.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">db_table, db_column,</text>
+<text x="604" y="674.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">db_constraint, constraint_column</text>
+<rect x="970" y="210" width="160" height="220" rx="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<text x="984" y="277.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Агент источника</text>
+<text x="984" y="296.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">agent.py:</text>
+<text x="984" y="312.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">record_operation()</text>
+<text x="984" y="328.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">сверка таблицы</text>
+<text x="984" y="344.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">со снимком,</text>
+<text x="984" y="360.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">версия строки:</text>
+<text x="984" y="376.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">tableoid, ctid, xmin</text>
+<rect x="1290" y="210" width="210" height="220" rx="4" stroke-width="1.8" fill="#E4EBEF" stroke="#7C8D98"/>
+<text x="1304" y="317.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Внешняя БД</text>
+<text x="1304" y="336.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">таблица источника</text>
+<rect x="1290" y="50" width="210" height="100" rx="4" stroke-width="1.8" fill="#E4EBEF" stroke="#7C8D98"/>
+<text x="1304" y="89.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">БД шаблонов</text>
+<text x="1304" y="108.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">template, template_key_value,</text>
+<text x="1304" y="124.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">template_set_value, execution</text>
+<polyline points="120,280 250,280" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="250,280 241.0,284.5 241.0,275.5" fill="#16242E"/>
+<polyline points="250,400 120,400" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="120,400 129.0,395.5 129.0,404.5" fill="#16242E"/>
+<polyline points="440,250 590,250" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="590,250 581.0,254.5 581.0,245.5" fill="#16242E"/>
+<polyline points="590,400 440,400" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="440,400 449.0,395.5 449.0,404.5" fill="#16242E"/>
+<polyline points="660,430 660,600" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="660,600 655.5,591.0 664.5,591.0" fill="#16242E"/>
+<polyline points="790,600 790,430" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="790,430 794.5,439.0 785.5,439.0" fill="#16242E"/>
+<polyline points="860,250 970,250" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="970,250 961.0,254.5 961.0,245.5" fill="#16242E"/>
+<polyline points="970,400 860,400" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="860,400 869.0,395.5 869.0,404.5" fill="#16242E"/>
+<polyline points="1130,250 1290,250" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="1290,250 1281.0,254.5 1281.0,245.5" fill="#16242E"/>
+<polyline points="1290,400 1130,400" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="1130,400 1139.0,395.5 1139.0,404.5" fill="#16242E"/>
+<polyline points="300,210 300,80 590,80" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="590,80 581.0,84.5 581.0,75.5" fill="#16242E"/>
+<polyline points="590,125 390,125 390,210" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="390,210 385.5,201.0 394.5,201.0" fill="#16242E"/>
+<polyline points="860,100 1290,100" fill="none" stroke-width="1.2" stroke="#16242E"/>
+<polygon points="1290,100 1281.0,104.5 1281.0,95.5" fill="#16242E"/>
+<rect x="117.0" y="209.0" width="136.0" height="58" fill="#FFFFFF"/>
+<text x="185" y="221.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">1. источник, таблица</text>
+<text x="185" y="235.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">7. значения ключа</text>
+<text x="185" y="249.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">15. новые значения,</text>
+<text x="185" y="263.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">подтверждение</text>
+<rect x="139.4" y="346.0" width="91.2" height="44" fill="#FFFFFF"/>
+<text x="185" y="358.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">6. поля ключа</text>
+<text x="185" y="372.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">14. запись</text>
+<text x="185" y="386.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">22. результат</text>
+<rect x="443.8" y="200.0" width="142.4" height="44" fill="#FFFFFF"/>
+<text x="515" y="212.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">2. GET /catalog</text>
+<text x="515" y="226.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">8. POST /data/record</text>
+<text x="515" y="240.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">16. POST /data/update</text>
+<rect x="450.2" y="327.0" width="129.60000000000002" height="58" fill="#FFFFFF"/>
+<text x="515" y="339.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">5. описание таблицы</text>
+<text x="515" y="353.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">13. строка, версия</text>
+<text x="515" y="367.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">21. новая строка</text>
+<text x="515" y="381.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">или ошибка</text>
+<rect x="577.2" y="513.0" width="65.6" height="44" fill="#FFFFFF"/>
+<text x="610" y="525.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">3. SELECT</text>
+<text x="610" y="539.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">принятого</text>
+<text x="610" y="553.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">снимка</text>
+<rect x="805.8" y="513.0" width="78.4" height="44" fill="#FFFFFF"/>
+<text x="845" y="525.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">4. колонки,</text>
+<text x="845" y="539.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">ключи по</text>
+<text x="845" y="553.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">позициям</text>
+<rect x="866.2" y="200.0" width="97.60000000000001" height="44" fill="#FFFFFF"/>
+<text x="915" y="212.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">9, 17. доступ,</text>
+<text x="915" y="226.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">описание,</text>
+<text x="915" y="240.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">ключ, значения</text>
+<rect x="866.2" y="344.0" width="97.60000000000001" height="44" fill="#FFFFFF"/>
+<text x="915" y="356.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">12, 20. строка</text>
+<text x="915" y="370.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">и версия</text>
+<text x="915" y="384.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">или ошибка</text>
+<rect x="1148.4" y="181.0" width="123.2" height="58" fill="#FFFFFF"/>
+<text x="1210" y="193.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">10. SELECT … WHERE</text>
+<text x="1210" y="207.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">все части PK</text>
+<text x="1210" y="221.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">18. UPDATE … SET …</text>
+<text x="1210" y="235.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">WHERE PK и версия</text>
+<rect x="1164.4" y="344.0" width="91.2" height="44" fill="#FFFFFF"/>
+<text x="1210" y="356.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">11. строка</text>
+<text x="1210" y="370.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">19. RETURNING</text>
+<text x="1210" y="384.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">или SQLSTATE</text>
+<rect x="402.0" y="34.0" width="136.0" height="44" fill="#FFFFFF"/>
+<text x="470" y="46.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">23. сохранить шаблон</text>
+<text x="470" y="60.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">24. выбрать шаблон</text>
+<text x="470" y="74.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">25. учёт запуска</text>
+<rect x="421.2" y="143.0" width="97.60000000000001" height="30" fill="#FFFFFF"/>
+<text x="470" y="155.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">24. ключ и</text>
+<text x="470" y="169.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">новые значения</text>
+<rect x="965.4" y="40.0" width="219.20000000000002" height="44" fill="#FFFFFF"/>
+<text x="1075" y="52.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">23. template, template_key_value,</text>
+<text x="1075" y="66.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">template_set_value</text>
+<text x="1075" y="80.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">25. execution, used_count + 1</text>
+<text x="20" y="765" font-size="10.5" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">1-6 форма ключа строится только по принятому снимку. 7-14 поиск по всем частям первичного ключа. 15-22 обновление: агент сверяет описание таблицы со снимком и меняет строку только при той же версии, иначе отказ 409.</text>
+<text x="20" y="785" font-size="10.5" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">18 выполняется в одной транзакции: при нарушении ограничения базы изменение откатывается. 23-25 шаблон UPDATE хранит ключ и новые значения; выбранный шаблон подставляет их в форму, дальше шаги 8-22.</text>
+</svg>

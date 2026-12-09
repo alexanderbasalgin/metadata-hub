@@ -1,0 +1,44 @@
+erDiagram
+  direction LR
+  department {
+    char(4) id PK
+    varchar(40) dept_name
+  }
+  department_employee {
+    bigint employee_id FK,PK
+    char(4) department_id FK,PK
+    date from_date
+    date to_date
+  }
+  department_manager {
+    bigint employee_id FK,PK
+    char(4) department_id FK,PK
+    date from_date
+    date to_date
+  }
+  employee {
+    bigint id PK
+    date birth_date
+    varchar(14) first_name
+    varchar(16) last_name
+    employees.employee_gender gender
+    date hire_date
+  }
+  salary {
+    bigint employee_id FK,PK
+    bigint amount
+    date from_date PK
+    date to_date
+  }
+  title {
+    bigint employee_id FK,PK
+    varchar(50) title PK
+    date from_date PK
+    date to_date
+  }
+  employee ||--|{ department_employee : "dept_emp_ibfk_1"
+  department ||--|{ department_employee : "dept_emp_ibfk_2"
+  employee ||--|{ department_manager : "dept_manager_ibfk_1"
+  department ||--|{ department_manager : "dept_manager_ibfk_2"
+  employee ||--|{ salary : "salaries_ibfk_1"
+  employee ||--|{ title : "titles_ibfk_1"

@@ -1,0 +1,371 @@
+erDiagram
+  direction LR
+  department {
+    int departmentid PK
+  }
+  employee {
+    int businessentityid FK,PK
+  }
+  employeedepartmenthistory {
+    int businessentityid FK,PK
+    smallint departmentid FK,PK
+    smallint shiftid FK,PK
+    date startdate PK
+  }
+  employeepayhistory {
+    int businessentityid FK,PK
+    timestamp ratechangedate PK
+  }
+  jobcandidate {
+    int jobcandidateid PK
+    int businessentityid FK
+  }
+  shift {
+    int shiftid PK
+  }
+  address {
+    int addressid PK
+    int stateprovinceid FK
+  }
+  addresstype {
+    int addresstypeid PK
+  }
+  businessentity {
+    int businessentityid PK
+  }
+  businessentityaddress {
+    int businessentityid FK,PK
+    int addressid FK,PK
+    int addresstypeid FK,PK
+  }
+  businessentitycontact {
+    int businessentityid FK,PK
+    int personid FK,PK
+    int contacttypeid FK,PK
+  }
+  contacttype {
+    int contacttypeid PK
+  }
+  countryregion {
+    varchar(3) countryregioncode PK
+  }
+  emailaddress {
+    int businessentityid FK,PK
+    int emailaddressid PK
+  }
+  password {
+    int businessentityid FK,PK
+  }
+  person {
+    int businessentityid FK,PK
+  }
+  personphone {
+    int businessentityid FK,PK
+    Phone phonenumber PK
+    int phonenumbertypeid FK,PK
+  }
+  phonenumbertype {
+    int phonenumbertypeid PK
+  }
+  stateprovince {
+    int stateprovinceid PK
+    varchar(3) countryregioncode FK
+    int territoryid FK
+  }
+  billofmaterials {
+    int billofmaterialsid PK
+    int productassemblyid FK
+    int componentid FK
+    char(3) unitmeasurecode FK
+  }
+  culture {
+    char(6) cultureid PK
+  }
+  document {
+    int owner FK
+    uuid rowguid UK
+    varchar documentnode PK
+  }
+  illustration {
+    int illustrationid PK
+  }
+  location {
+    int locationid PK
+  }
+  product {
+    int productid PK
+    char(3) sizeunitmeasurecode FK
+    char(3) weightunitmeasurecode FK
+    int productsubcategoryid FK
+    int productmodelid FK
+  }
+  productcategory {
+    int productcategoryid PK
+  }
+  productcosthistory {
+    int productid FK,PK
+    timestamp startdate PK
+  }
+  productdescription {
+    int productdescriptionid PK
+  }
+  productdocument {
+    int productid FK,PK
+    varchar documentnode FK,PK
+  }
+  productinventory {
+    int productid FK,PK
+    smallint locationid FK,PK
+  }
+  productlistpricehistory {
+    int productid FK,PK
+    timestamp startdate PK
+  }
+  productmodel {
+    int productmodelid PK
+  }
+  productmodelillustration {
+    int productmodelid FK,PK
+    int illustrationid FK,PK
+  }
+  productmodelproductdescriptionculture {
+    int productmodelid FK,PK
+    int productdescriptionid FK,PK
+    char(6) cultureid FK,PK
+  }
+  productphoto {
+    int productphotoid PK
+  }
+  productproductphoto {
+    int productid FK,PK
+    int productphotoid FK,PK
+  }
+  productreview {
+    int productreviewid PK
+    int productid FK
+  }
+  productsubcategory {
+    int productsubcategoryid PK
+    int productcategoryid FK
+  }
+  scrapreason {
+    int scrapreasonid PK
+  }
+  transactionhistory {
+    int transactionid PK
+    int productid FK
+  }
+  transactionhistoryarchive {
+    int transactionid PK
+  }
+  unitmeasure {
+    char(3) unitmeasurecode PK
+  }
+  workorder {
+    int workorderid PK
+    int productid FK
+    smallint scrapreasonid FK
+  }
+  workorderrouting {
+    int workorderid FK,PK
+    int productid PK
+    smallint operationsequence PK
+    smallint locationid FK
+  }
+  productvendor {
+    int productid FK,PK
+    int businessentityid FK,PK
+    char(3) unitmeasurecode FK
+  }
+  purchaseorderdetail {
+    int purchaseorderid FK,PK
+    int purchaseorderdetailid PK
+    int productid FK
+  }
+  purchaseorderheader {
+    int purchaseorderid PK
+    int employeeid FK
+    int vendorid FK
+    int shipmethodid FK
+  }
+  shipmethod {
+    int shipmethodid PK
+  }
+  vendor {
+    int businessentityid FK,PK
+  }
+  countryregioncurrency {
+    varchar(3) countryregioncode FK,PK
+    char(3) currencycode FK,PK
+  }
+  creditcard {
+    int creditcardid PK
+  }
+  currency {
+    char(3) currencycode PK
+  }
+  currencyrate {
+    int currencyrateid PK
+    char(3) fromcurrencycode FK
+    char(3) tocurrencycode FK
+  }
+  customer {
+    int customerid PK
+    int personid FK
+    int storeid FK
+    int territoryid FK
+  }
+  personcreditcard {
+    int businessentityid FK,PK
+    int creditcardid FK,PK
+  }
+  salesorderdetail {
+    int salesorderid FK,PK
+    int salesorderdetailid PK
+    int productid FK
+    int specialofferid FK
+  }
+  salesorderheader {
+    int salesorderid PK
+    int customerid FK
+    int salespersonid FK
+    int territoryid FK
+    int billtoaddressid FK
+    int shiptoaddressid FK
+    int shipmethodid FK
+    int creditcardid FK
+    int currencyrateid FK
+  }
+  salesorderheadersalesreason {
+    int salesorderid FK,PK
+    int salesreasonid FK,PK
+  }
+  salesperson {
+    int businessentityid FK,PK
+    int territoryid FK
+  }
+  salespersonquotahistory {
+    int businessentityid FK,PK
+    timestamp quotadate PK
+  }
+  salesreason {
+    int salesreasonid PK
+  }
+  salestaxrate {
+    int salestaxrateid PK
+    int stateprovinceid FK
+  }
+  salesterritory {
+    int territoryid PK
+    varchar(3) countryregioncode FK
+  }
+  salesterritoryhistory {
+    int businessentityid FK,PK
+    int territoryid FK,PK
+    timestamp startdate PK
+  }
+  shoppingcartitem {
+    int shoppingcartitemid PK
+    int productid FK
+  }
+  specialoffer {
+    int specialofferid PK
+  }
+  specialofferproduct {
+    int specialofferid FK,PK
+    int productid FK,PK
+  }
+  store {
+    int businessentityid FK,PK
+    int salespersonid FK
+  }
+  person ||--|{ employee : ""
+  department ||--|{ employeedepartmenthistory : ""
+  employee ||--|{ employeedepartmenthistory : ""
+  shift ||--|{ employeedepartmenthistory : ""
+  employee ||--|{ employeepayhistory : ""
+  employee ||--o{ jobcandidate : ""
+  stateprovince ||--|{ address : ""
+  addresstype ||--|{ businessentityaddress : ""
+  address ||--|{ businessentityaddress : ""
+  businessentity ||--|{ businessentityaddress : ""
+  businessentity ||--|{ businessentitycontact : ""
+  contacttype ||--|{ businessentitycontact : ""
+  person ||--|{ businessentitycontact : ""
+  person ||--|{ emailaddress : ""
+  person ||--|{ password : ""
+  businessentity ||--|{ person : ""
+  person ||--|{ personphone : ""
+  phonenumbertype ||--|{ personphone : ""
+  countryregion ||--|{ stateprovince : ""
+  salesterritory ||--|{ stateprovince : ""
+  product ||--|{ billofmaterials : ""
+  product ||--o{ billofmaterials : ""
+  unitmeasure ||--|{ billofmaterials : ""
+  employee ||--|{ document : ""
+  productmodel ||--o{ product : ""
+  productsubcategory ||--o{ product : ""
+  unitmeasure ||--o{ product : ""
+  unitmeasure ||--o{ product : ""
+  product ||--|{ productcosthistory : ""
+  document ||--|{ productdocument : ""
+  product ||--|{ productdocument : ""
+  location ||--|{ productinventory : ""
+  product ||--|{ productinventory : ""
+  product ||--|{ productlistpricehistory : ""
+  illustration ||--|{ productmodelillustration : ""
+  productmodel ||--|{ productmodelillustration : ""
+  culture ||--|{ productmodelproductdescriptionculture : ""
+  productdescription ||--|{ productmodelproductdescriptionculture : ""
+  productmodel ||--|{ productmodelproductdescriptionculture : ""
+  productphoto ||--|{ productproductphoto : ""
+  product ||--|{ productproductphoto : ""
+  product ||--|{ productreview : ""
+  productcategory ||--|{ productsubcategory : ""
+  product ||--|{ transactionhistory : ""
+  product ||--|{ workorder : ""
+  scrapreason ||--o{ workorder : ""
+  location ||--|{ workorderrouting : ""
+  workorder ||--|{ workorderrouting : ""
+  product ||--|{ productvendor : ""
+  unitmeasure ||--|{ productvendor : ""
+  vendor ||--|{ productvendor : ""
+  product ||--|{ purchaseorderdetail : ""
+  purchaseorderheader ||--|{ purchaseorderdetail : ""
+  employee ||--|{ purchaseorderheader : ""
+  shipmethod ||--|{ purchaseorderheader : ""
+  vendor ||--|{ purchaseorderheader : ""
+  businessentity ||--|{ vendor : ""
+  countryregion ||--|{ countryregioncurrency : ""
+  currency ||--|{ countryregioncurrency : ""
+  currency ||--|{ currencyrate : ""
+  currency ||--|{ currencyrate : ""
+  person ||--o{ customer : ""
+  salesterritory ||--o{ customer : ""
+  store ||--o{ customer : ""
+  creditcard ||--|{ personcreditcard : ""
+  person ||--|{ personcreditcard : ""
+  salesorderheader ||--|{ salesorderdetail : ""
+  specialofferproduct ||--|{ salesorderdetail : ""
+  address ||--|{ salesorderheader : ""
+  address ||--|{ salesorderheader : ""
+  creditcard ||--o{ salesorderheader : ""
+  currencyrate ||--o{ salesorderheader : ""
+  customer ||--|{ salesorderheader : ""
+  salesperson ||--o{ salesorderheader : ""
+  salesterritory ||--o{ salesorderheader : ""
+  shipmethod ||--|{ salesorderheader : ""
+  salesorderheader ||--|{ salesorderheadersalesreason : ""
+  salesreason ||--|{ salesorderheadersalesreason : ""
+  employee ||--|{ salesperson : ""
+  salesterritory ||--o{ salesperson : ""
+  salesperson ||--|{ salespersonquotahistory : ""
+  stateprovince ||--|{ salestaxrate : ""
+  countryregion ||--|{ salesterritory : ""
+  salesperson ||--|{ salesterritoryhistory : ""
+  salesterritory ||--|{ salesterritoryhistory : ""
+  product ||--|{ shoppingcartitem : ""
+  product ||--|{ specialofferproduct : ""
+  specialoffer ||--|{ specialofferproduct : ""
+  businessentity ||--|{ store : ""
+  salesperson ||--o{ store : ""

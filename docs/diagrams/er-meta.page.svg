@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1790 600" role="img" aria-label="ER-диаграмма базы данных метаданных">
+<rect x="20" y="20" width="270" height="168" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="20" y="20" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="30" y="39" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.source</text>
+<text x="28" y="62" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK/FK</text>
+<text x="80" y="62" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">source_id</text>
+<text x="282" y="62" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="28" y="82" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="80" y="82" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">source_name</text>
+<text x="282" y="82" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="28" y="102" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="80" y="102" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">host</text>
+<text x="282" y="102" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="28" y="122" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="80" y="122" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">port</text>
+<text x="282" y="122" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">integer</text>
+<text x="28" y="142" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="80" y="142" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">db_name</text>
+<text x="282" y="142" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="80" y="162" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">api_url</text>
+<text x="282" y="162" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="28" y="182" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="80" y="182" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">current_snapshot_id</text>
+<text x="282" y="182" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<rect x="400" y="20" width="270" height="128" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="400" y="20" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="410" y="39" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.schema_snapshot</text>
+<text x="408" y="62" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK</text>
+<text x="460" y="62" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">snapshot_id</text>
+<text x="662" y="62" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="408" y="82" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="460" y="82" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">source_id</text>
+<text x="662" y="82" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="460" y="102" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">captured_at</text>
+<text x="662" y="102" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">timestamptz</text>
+<text x="460" y="122" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">accepted_at</text>
+<text x="662" y="122" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">timestamptz</text>
+<text x="460" y="142" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">scope</text>
+<text x="662" y="142" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">jsonb</text>
+<rect x="730" y="20" width="270" height="88" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="730" y="20" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="740" y="39" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.db_schema</text>
+<text x="738" y="62" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK</text>
+<text x="790" y="62" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">schema_id</text>
+<text x="992" y="62" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="738" y="82" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK/UQ</text>
+<text x="790" y="82" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">snapshot_id</text>
+<text x="992" y="82" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="738" y="102" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="790" y="102" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">schema_name</text>
+<text x="992" y="102" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<rect x="1060" y="20" width="270" height="128" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="1060" y="20" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="1070" y="39" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.db_table</text>
+<text x="1068" y="62" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK</text>
+<text x="1120" y="62" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">table_id</text>
+<text x="1322" y="62" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1068" y="82" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="1120" y="82" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">snapshot_id</text>
+<text x="1322" y="82" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1068" y="102" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK/UQ</text>
+<text x="1120" y="102" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">schema_id</text>
+<text x="1322" y="102" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1068" y="122" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="1120" y="122" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">table_name</text>
+<text x="1322" y="122" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="1120" y="142" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">table_type</text>
+<text x="1322" y="142" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<rect x="1390" y="20" width="270" height="168" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="1390" y="20" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="1400" y="39" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.db_column</text>
+<text x="1398" y="62" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK</text>
+<text x="1450" y="62" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">column_id</text>
+<text x="1652" y="62" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1398" y="82" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK/UQ</text>
+<text x="1450" y="82" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">table_id</text>
+<text x="1652" y="82" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1398" y="102" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="1450" y="102" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">column_name</text>
+<text x="1652" y="102" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="1398" y="122" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="1450" y="122" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">ordinal_position</text>
+<text x="1652" y="122" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">integer</text>
+<text x="1450" y="142" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">data_type</text>
+<text x="1652" y="142" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="1450" y="162" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">is_nullable</text>
+<text x="1652" y="162" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">boolean</text>
+<text x="1450" y="182" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">writable</text>
+<text x="1652" y="182" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">boolean</text>
+<rect x="20" y="340" width="270" height="108" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="20" y="340" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="30" y="359" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.source_credential</text>
+<text x="28" y="382" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK/FK</text>
+<text x="80" y="382" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">source_id</text>
+<text x="282" y="382" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="80" y="402" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">db_user</text>
+<text x="282" y="402" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="80" y="422" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">db_password_enc</text>
+<text x="282" y="422" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bytea</text>
+<text x="80" y="442" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">updated_at</text>
+<text x="282" y="442" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">timestamptz</text>
+<rect x="400" y="340" width="270" height="188" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="400" y="340" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="410" y="359" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.diff_run</text>
+<text x="408" y="382" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK</text>
+<text x="460" y="382" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">run_id</text>
+<text x="662" y="382" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="408" y="402" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="460" y="402" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">source_id</text>
+<text x="662" y="402" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="408" y="422" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="460" y="422" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">base_snapshot_id</text>
+<text x="662" y="422" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="408" y="442" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="460" y="442" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">observed_snapshot_id</text>
+<text x="662" y="442" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="460" y="462" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">started_at</text>
+<text x="662" y="462" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">timestamptz</text>
+<text x="460" y="482" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">finished_at</text>
+<text x="662" y="482" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">timestamptz</text>
+<text x="460" y="502" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">status</text>
+<text x="662" y="502" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="460" y="522" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">error_code</text>
+<text x="662" y="522" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<rect x="730" y="340" width="270" height="168" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="730" y="340" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="740" y="359" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.diff_change</text>
+<text x="738" y="382" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK</text>
+<text x="790" y="382" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">change_id</text>
+<text x="992" y="382" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="738" y="402" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK/UQ</text>
+<text x="790" y="402" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">run_id</text>
+<text x="992" y="402" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="738" y="422" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="790" y="422" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">object_kind</text>
+<text x="992" y="422" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="738" y="442" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="790" y="442" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">object_path</text>
+<text x="992" y="442" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text[]</text>
+<text x="790" y="462" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">operation</text>
+<text x="992" y="462" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="790" y="482" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">old_value</text>
+<text x="992" y="482" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">jsonb</text>
+<text x="790" y="502" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">new_value</text>
+<text x="992" y="502" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">jsonb</text>
+<rect x="1060" y="340" width="270" height="188" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<rect x="1060" y="340" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="1070" y="359" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.db_constraint</text>
+<text x="1068" y="382" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK</text>
+<text x="1120" y="382" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">constraint_id</text>
+<text x="1322" y="382" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1068" y="402" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="1120" y="402" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">snapshot_id</text>
+<text x="1322" y="402" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1068" y="422" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK/UQ</text>
+<text x="1120" y="422" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">table_id</text>
+<text x="1322" y="422" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1068" y="442" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="1120" y="442" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">constraint_name</text>
+<text x="1322" y="442" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="1120" y="462" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">constraint_type</text>
+<text x="1322" y="462" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<text x="1120" y="482" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">properties</text>
+<text x="1322" y="482" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">jsonb</text>
+<text x="1068" y="502" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="1120" y="502" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">ref_constraint_id</text>
+<text x="1322" y="502" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1068" y="522" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">UQ</text>
+<text x="1120" y="522" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">key_origin</text>
+<text x="1322" y="522" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<rect x="1390" y="340" width="270" height="168" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-accent)"/>
+<rect x="1390" y="340" width="270" height="28" rx="3" stroke-width="1.3" style="fill:var(--d-accentband);stroke:var(--d-accent)"/>
+<text x="1400" y="359" font-size="12.5" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">meta_v2.constraint_column</text>
+<text x="1398" y="382" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK/FK/UQ</text>
+<text x="1450" y="382" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">constraint_id</text>
+<text x="1652" y="382" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1398" y="402" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">PK</text>
+<text x="1450" y="402" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">ordinal_position</text>
+<text x="1652" y="402" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">integer</text>
+<text x="1398" y="422" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK/UQ</text>
+<text x="1450" y="422" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">column_id</text>
+<text x="1652" y="422" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1398" y="442" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="1450" y="442" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">table_id</text>
+<text x="1652" y="442" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1398" y="462" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="1450" y="462" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">ref_constraint_id</text>
+<text x="1652" y="462" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1398" y="482" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK/UQ</text>
+<text x="1450" y="482" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-muted)">ref_column_id</text>
+<text x="1652" y="482" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">bigint</text>
+<text x="1398" y="502" font-size="9" font-weight="700" text-anchor="start" style="font-family:var(--mono);fill:var(--d-accent)">FK</text>
+<text x="1450" y="502" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--mono);fill:var(--d-ink)">constraint_type</text>
+<text x="1652" y="502" font-size="9.5" font-weight="400" text-anchor="end" style="font-family:var(--mono);fill:var(--d-muted)">text</text>
+<polyline points="290,58 330,58 330,78 400,78" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="388" y1="78" x2="400" y2="84" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="388" y1="78" x2="400" y2="72" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="296" y1="52" x2="296" y2="64" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="301" y1="52" x2="301" y2="64" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="290,178 450,178 450,148" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="456" y1="154" x2="444" y2="154" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<circle cx="450" cy="162" r="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<line x1="296" y1="172" x2="296" y2="184" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<circle cx="304" cy="178" r="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<polyline points="670,58 700,58 700,78 730,78" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="718" y1="78" x2="730" y2="84" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="718" y1="78" x2="730" y2="72" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="676" y1="52" x2="676" y2="64" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="681" y1="52" x2="681" y2="64" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="1000,58 1030,58 1030,98 1060,98" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1048" y1="98" x2="1060" y2="104" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1048" y1="98" x2="1060" y2="92" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1006" y1="52" x2="1006" y2="64" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1011" y1="52" x2="1011" y2="64" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="1330,58 1360,58 1360,78 1390,78" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1378" y1="78" x2="1390" y2="84" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1378" y1="78" x2="1390" y2="72" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1336" y1="52" x2="1336" y2="64" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1341" y1="52" x2="1341" y2="64" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="1130,148 1130,340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1130" y1="328" x2="1124" y2="340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1130" y1="328" x2="1136" y2="340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1136" y1="154" x2="1124" y2="154" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1136" y1="159" x2="1124" y2="159" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="1060,498 1035,498 1035,378 1060,378" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1054" y1="384" x2="1054" y2="372" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<circle cx="1046" cy="378" r="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<line x1="1048" y1="498" x2="1060" y2="504" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1048" y1="498" x2="1060" y2="492" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="1330,378 1360,378 1360,378 1390,378" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1378" y1="378" x2="1390" y2="384" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1378" y1="378" x2="1390" y2="372" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1336" y1="372" x2="1336" y2="384" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1341" y1="372" x2="1341" y2="384" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="1460,188 1460,340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1460" y1="328" x2="1454" y2="340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1460" y1="328" x2="1466" y2="340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1466" y1="194" x2="1454" y2="194" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1466" y1="199" x2="1454" y2="199" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="1660,478 1690,478 1690,418 1660,418" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1666" y1="412" x2="1666" y2="424" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<circle cx="1674" cy="418" r="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<line x1="1672" y1="478" x2="1660" y2="472" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="1672" y1="478" x2="1660" y2="484" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="100,188 100,340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="94" y1="334" x2="106" y2="334" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<circle cx="100" cy="326" r="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<line x1="106" y1="194" x2="94" y2="194" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="106" y1="199" x2="94" y2="199" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="230,188 230,290 350,290 350,398 400,398" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="388" y1="398" x2="400" y2="404" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="388" y1="398" x2="400" y2="392" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="236" y1="194" x2="224" y2="194" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="236" y1="199" x2="224" y2="199" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<polyline points="560,148 560,340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="560" y1="328" x2="554" y2="340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="560" y1="328" x2="566" y2="340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="566" y1="154" x2="554" y2="154" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<circle cx="560" cy="162" r="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<polyline points="630,148 630,340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="630" y1="328" x2="624" y2="340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="630" y1="328" x2="636" y2="340" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="636" y1="154" x2="624" y2="154" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<circle cx="630" cy="162" r="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<polyline points="670,378 700,378 700,398 730,398" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="718" y1="398" x2="730" y2="404" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="718" y1="398" x2="730" y2="392" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="676" y1="372" x2="676" y2="384" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<line x1="681" y1="372" x2="681" y2="384" fill="none" stroke-width="1.2" style="stroke:var(--d-line)"/>
+<rect x="311.8" y="32.0" width="46.400000000000006" height="16" style="fill:var(--d-ground)"/>
+<text x="335" y="44.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">снимки</text>
+<rect x="311.2" y="156.0" width="97.60000000000001" height="16" style="fill:var(--d-ground)"/>
+<text x="360" y="168.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">текущая версия</text>
+<rect x="680.0" y="35.0" width="40.0" height="16" style="fill:var(--d-ground)"/>
+<text x="700" y="47.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">схемы</text>
+<rect x="1003.6" y="35.0" width="52.800000000000004" height="16" style="fill:var(--d-ground)"/>
+<text x="1030" y="47.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">таблицы</text>
+<rect x="1333.6" y="35.0" width="52.800000000000004" height="16" style="fill:var(--d-ground)"/>
+<text x="1360" y="47.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">колонки</text>
+<rect x="1103.6" y="229.0" width="52.800000000000004" height="30" style="fill:var(--d-ground)"/>
+<text x="1130" y="241.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">ключи</text>
+<text x="1130" y="255.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">таблицы</text>
+<rect x="1023.2" y="423.0" width="33.6" height="30" style="fill:var(--d-ground)"/>
+<text x="1040" y="435.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">цель</text>
+<text x="1040" y="449.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">FK</text>
+<rect x="1336.8" y="363.0" width="46.400000000000006" height="30" style="fill:var(--d-ground)"/>
+<text x="1360" y="375.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">состав</text>
+<text x="1360" y="389.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">ключа</text>
+<rect x="1433.6" y="249.0" width="52.800000000000004" height="30" style="fill:var(--d-ground)"/>
+<text x="1460" y="261.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">колонка</text>
+<text x="1460" y="275.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">ключа</text>
+<rect x="1660.4" y="426.0" width="59.2" height="44" style="fill:var(--d-ground)"/>
+<text x="1690" y="438.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">колонка</text>
+<text x="1690" y="452.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">целевого</text>
+<text x="1690" y="466.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">ключа</text>
+<rect x="57.599999999999994" y="249.0" width="84.80000000000001" height="30" style="fill:var(--d-ground)"/>
+<text x="100" y="261.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">пароль</text>
+<text x="100" y="275.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">(зашифрован)</text>
+<rect x="260.4" y="282.0" width="59.2" height="16" style="fill:var(--d-ground)"/>
+<text x="290" y="294.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">проверки</text>
+<rect x="530.4" y="236.0" width="59.2" height="16" style="fill:var(--d-ground)"/>
+<text x="560" y="248.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">исходный</text>
+<rect x="625.0" y="272.0" width="40.0" height="16" style="fill:var(--d-ground)"/>
+<text x="645" y="284.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">новый</text>
+<rect x="673.6" y="355.0" width="52.800000000000004" height="16" style="fill:var(--d-ground)"/>
+<text x="700" y="367.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">отличия</text>
+<text x="20" y="585" font-size="10.5" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">PK первичный ключ  ·  FK внешний ключ  ·  UQ входит в UNIQUE  ·  серым: допускает NULL  ·  две черты: ровно один  ·  кольцо с чертой: ноль или один  ·  вилка: много</text>
+</svg>
