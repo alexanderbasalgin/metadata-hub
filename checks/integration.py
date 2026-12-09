@@ -11,6 +11,8 @@ from contextlib import ExitStack
 from pathlib import Path
 from uuid import uuid4
 
+import json
+
 import httpx
 import psycopg
 from cryptography.fernet import Fernet
@@ -19,6 +21,13 @@ from psycopg import sql
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 names = ["fixture_air", "fixture_employees", "fixture_aw"]
+# Четвёртая база подключается только строкой в sources.json.
+abc_ddl = """
+CREATE SCHEMA demo;
+CREATE TABLE demo.a(a int, b int, name text, PRIMARY KEY(a,b));
+CREATE TABLE demo.b(id int PRIMARY KEY, a int NOT NULL, b int NOT NULL, FOREIGN KEY(a,b) REFERENCES demo.a(a,b));
+CREATE TABLE demo.c(id int PRIMARY KEY, a int NOT NULL, b int NOT NULL, FOREIGN KEY(a,b) REFERENCES demo.a(a,b));
+"""
 ddl = """
 CREATE SCHEMA bookings;
 CREATE TABLE bookings.trip(ticket_no text, flight_id int, PRIMARY KEY(ticket_no,flight_id));
@@ -79,7 +88,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="metadesk-check-") as wd, ExitStack() as stack:
         root = Path(wd)
         with ExitStack() as ports:
-            sockets = [ports.enter_context(socket.socket()) for _ in range(7)]
+            sockets = [ports.enter_context(socket.socket()) for _ in range(8)]
             for s in sockets:
                 s.bind(("127.0.0.1", 0))
             dbport, *appports = [s.getsockname()[1] for s in sockets]
@@ -101,6 +110,12 @@ def main():
         for slot, url in zip(profile, urls):
             env[slot.upper() + "_AGENT"] = url
         meta, tpl = urls[3:5]
+        abc_agent = urls[6]
+        # Копия sources.json с четвёртой базой; код сервисов не меняется.
+        listed = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
+        listed["sources"].append({"code": "abc", "title": "Пример A/B/C", "agent_url": abc_agent})
+        (root / "sources.json").write_text(json.dumps(listed, ensure_ascii=False), encoding="utf-8")
+        env["SOURCES_FILE"] = str(root / "sources.json")
         env["META_URL"] = meta
         env["TEMPLATE_URL"] = tpl
         (root / "db_password").write_text("fixture-only")
@@ -141,7 +156,7 @@ def main():
 
         ready(lambda: conn("postgres").close())
         with conn("postgres") as c:
-            for name in ["meta_db", "templates_db", *names]:
+            for name in ["meta_db", "templates_db", *names, "fixture_abc"]:
                 c.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
         for name, path in [("meta_db", "meta.sql"), ("templates_db", "templates.sql")]:
             with conn(name) as c:
@@ -149,7 +164,11 @@ def main():
         for name in names:
             with conn(name) as c:
                 c.execute(ddl)
-        for module, port in zip(["agent", "agent", "agent", "meta", "templates"], appports):
+        with conn("fixture_abc") as c:
+            c.execute(abc_ddl)
+        for module, port in zip(["agent", "agent", "agent", "meta", "templates", None, "agent"], appports):
+            if module is None:
+                continue
             launch(
                 stack,
                 [sys.executable, "-m", "uvicorn", f"app.{module}:app", "--port", str(port)],
@@ -183,7 +202,7 @@ def main():
                 raise AssertionError(f"{method} {url}: {res.status_code}, {res.text[:400]}\n{logs}")
             return res.json()
 
-        for url in urls[:5]:
+        for url in urls[:5] + [abc_agent]:
             ready(lambda: client.get(url + "/health").raise_for_status())
         ready(lambda: client.get(urls[5] + "/_stcore/health").raise_for_status())
         print("OK  PostgreSQL, пять REST-сервисов и веб-интерфейс", flush=True)
@@ -213,6 +232,31 @@ def main():
             post(f"/sources/{i}/accept/{run['run_id']}")
             assert post(f"/sources/{i}/diff")["status"] == "equal"
         print("OK  Три подключения, начальные снимки, принятие и повторное сравнение", flush=True)
+        # Четвёртая база из sources.json и составные ключи A, B, C в хранилище.
+        r = post("/sources", dict(name="abc", agent="abc", db_name="fixture_abc", db_user="app",
+                                  password="fixture-only", host="127.0.0.1", port=dbport))
+        run = post(f"/sources/{r['source_id']}/diff")
+        post(f"/sources/{r['source_id']}/accept/{run['run_id']}")
+        with psycopg.connect(host="127.0.0.1", port=dbport, user="app", dbname="meta_db") as c:
+            rows = c.execute("""
+                SELECT t.table_name, k.constraint_type, p.ordinal_position, a.column_name,
+                       rt.table_name || '.' || ra.column_name
+                FROM meta_v2.constraint_column p
+                JOIN meta_v2.db_constraint k USING (constraint_id)
+                JOIN meta_v2.db_table t ON t.table_id = k.table_id
+                JOIN meta_v2.db_column a ON a.column_id = p.column_id
+                LEFT JOIN meta_v2.db_column ra ON ra.column_id = p.ref_column_id
+                LEFT JOIN meta_v2.db_table rt ON rt.table_id = ra.table_id
+                WHERE k.snapshot_id = %s AND k.constraint_type <> 'UNIQUE'
+                ORDER BY 1, 2 DESC, 3""", (run["snapshot_id"],)).fetchall()
+        assert rows == [
+            ("a", "PRIMARY KEY", 1, "a", None), ("a", "PRIMARY KEY", 2, "b", None),
+            ("b", "PRIMARY KEY", 1, "id", None),
+            ("b", "FOREIGN KEY", 1, "a", "a.a"), ("b", "FOREIGN KEY", 2, "b", "a.b"),
+            ("c", "PRIMARY KEY", 1, "id", None),
+            ("c", "FOREIGN KEY", 1, "a", "a.a"), ("c", "FOREIGN KEY", 2, "b", "a.b"),
+        ], rows
+        print("OK  Четвёртая база из sources.json, ключи A, B, C в db_constraint и constraint_column", flush=True)
         # Проверяем порядок колонок составного внешнего ключа.
         assert "password" not in str(get("/sources"))
         cat = get("/sources/1/catalog")["bookings"]
@@ -277,8 +321,17 @@ def main():
         tid = request(
             "POST",
             tpl + "/templates",
-            dict(**target, name="Место", source="airlines", operation="UPDATE", changes={"seat_no": "15A"}),
+            dict(**target, name="Место", source="airlines", changes={"seat_no": "15A"}),
         )["template_id"]
+        # Шаблон без новых значений (поиск) не сохраняется, в базе шаблонов только UPDATE.
+        request("POST", tpl + "/templates", dict(**target, name="Поиск", source="airlines"), code=422)
+        with psycopg.connect(host="127.0.0.1", port=dbport, user="app", dbname="templates_db") as c:
+            try:
+                c.execute("""INSERT INTO tpl.template(template_name,source_name,schema_name,table_name,sql_text)
+                             VALUES ('x','airlines','bookings','seats','SELECT * FROM bookings.seats')""")
+                raise AssertionError("SELECT сохранён в базе шаблонов")
+            except psycopg.errors.CheckViolation:
+                pass
         saved = request("GET", tpl + f"/templates/{tid}")
         assert list(saved["keys"]) == list(target["keys"])
         row = post(endpoint + "record", target)
@@ -309,12 +362,13 @@ def main():
         assert request("GET", tpl + f"/templates/{tid}")["used_count"] == 2
         seats = dict(schema_name="bookings", table="seats", keys={"aircraft_code": "320", "seat_no": "1A"})
         t2 = request(
-            "POST", tpl + "/templates", dict(**seats, name="Поиск", source="airlines", operation="SELECT")
+            "POST", tpl + "/templates",
+            dict(**seats, name="Класс места", source="airlines", changes={"fare_conditions": "Economy"}),
         )["template_id"]
-        assert request("GET", tpl + f"/templates/{t2}")["changes"] == {}
+        assert request("GET", tpl + f"/templates/{t2}")["changes"] == {"fare_conditions": "Economy"}
         # Выбор шаблона прямо из раздела работы с записью.
         at.sidebar.radio[0].set_value("Запись по ключу").run()
-        picker = next(x for x in at.selectbox if x.label == "Шаблон операции")
+        picker = next(x for x in at.selectbox if x.label == "Шаблон UPDATE")
         assert len(picker.options) == 3 and picker.value == 0
         picker.set_value(t2).run()
         assert not at.error and not at.exception
@@ -323,8 +377,7 @@ def main():
         next(b for b in at.button if b.label == "Найти запись").click().run()
         assert any(x.value == "Найденная запись" for x in at.subheader)
         field = next(x for x in at.text_input if x.label == "Новое значение · fare_conditions")
-        assert field.value == "Business"
-        field.set_value("Economy").run()
+        assert field.value == "Economy"
         assert next(b for b in at.button if b.label == "Сохранить изменения в источнике").disabled
         next(x for x in at.checkbox if x.label == "Подтверждаю изменение этой записи").check().run()
         next(b for b in at.button if b.label == "Сохранить изменения в источнике").click().run()
@@ -336,7 +389,7 @@ def main():
         assert search_template["used_count"] == 1 and search_template["keys"] == seats["keys"]
         next(x for x in at.text_input if x.label.startswith("seat_no ·")).set_value("1A").run()
         assert not any(b.label == "Сохранить изменения в источнике" for b in at.button)
-        next(x for x in at.selectbox if x.label == "Шаблон операции").set_value(tid).run()
+        next(x for x in at.selectbox if x.label == "Шаблон UPDATE").set_value(tid).run()
         next(b for b in at.button if b.label == "Найти запись").click().run()
         next(x for x in at.text_input if x.label == "Новое значение · seat_no").set_value("16B").run()
         assert next(b for b in at.button if b.label == "Сохранить изменения в источнике").disabled
@@ -345,7 +398,7 @@ def main():
         assert not at.exception and not at.error
         assert post(endpoint+"record", target)["row"]["seat_no"] == "16B"
         assert request("GET", tpl + f"/templates/{tid}")["used_count"] == 3
-        next(x for x in at.selectbox if x.label == "Шаблон операции").set_value(0).run()
+        next(x for x in at.selectbox if x.label == "Шаблон UPDATE").set_value(0).run()
         assert any(x.label == "Таблица или представление" for x in at.selectbox)
         request("DELETE", tpl + f"/templates/{t2}")
         print("OK  Шаблоны и пять разделов интерфейса; открытие шаблона и поиск через UI", flush=True)

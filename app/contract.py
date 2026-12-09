@@ -30,8 +30,7 @@ class AgentRequest(Target):
     definition: dict
 
 
-# Сохранённая операция привязана к источнику по имени.
+# Шаблон UPDATE привязан к источнику по имени.
 class Template(Target):
     name: str = Field(min_length=1, max_length=120)
     source: str = Field(min_length=1, max_length=63)
-    operation: str = Field(pattern="^(SELECT|UPDATE)$")

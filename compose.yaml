@@ -47,6 +47,8 @@ services:
       - template-data:/var/lib/postgresql/data
       - dbsecret:/dbsecret:ro
       - ./sql/templates.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+  # По агенту на каждую базу из sources.json: имя сервиса agent-<code>.
+  # Новая база: строка в sources.json и строка agent-<code>: *agent здесь.
   agent-airlines: *agent
   agent-employees: *agent
   agent-adventureworks: *agent
@@ -55,12 +57,9 @@ services:
     <<: *app
     command: ["uvicorn", "app.meta:app", "--host", "0.0.0.0", "--port", "8000"]
     environment: {META_HOST: meta-db}
-    volumes: ["dbsecret:/dbsecret:ro", "cipher:/cipher:ro"]
+    volumes: ["dbsecret:/dbsecret:ro", "cipher:/cipher:ro", "./sources.json:/srv/sources.json:ro"]
     depends_on:
       meta-db: {condition: service_healthy}
-      agent-airlines: {condition: service_started}
-      agent-employees: {condition: service_started}
-      agent-adventureworks: {condition: service_started}
     healthcheck: *api-health
   # Чтение и сохранение шаблонов.
   templates:
@@ -76,6 +75,7 @@ services:
     <<: *app
     command: ["streamlit", "run", "ui.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.gatherUsageStats=false"]
     environment: {META_URL: "http://metadata:8000", TEMPLATE_URL: "http://templates:8000"}
+    volumes: ["./sources.json:/srv/sources.json:ro"]
     depends_on:
       metadata: {condition: service_healthy}
       templates: {condition: service_healthy}

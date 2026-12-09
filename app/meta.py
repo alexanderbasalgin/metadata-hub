@@ -1,20 +1,17 @@
-import os
 from datetime import datetime, timezone
 
 from cryptography.fernet import Fernet
 from fastapi import HTTPException
 from psycopg.types.json import Jsonb
 
-from .common import application, db, remote, secret
+from .common import application, db, load_sources, remote, secret
 from .contract import Access, Source, Target
 from .repository import insert_id, load_snapshot, save_snapshot
 from .structure import compare
 
 app = application("MetaDesk · каталог и операции")
-AGENTS = {
-    k: os.getenv(k.upper() + "_AGENT", "http://agent-" + k + ":8000")
-    for k in ("airlines", "employees", "adventureworks")
-}
+# Агенты всех баз из sources.json: их может быть сколько угодно.
+AGENTS = {code: item["agent_url"] for code, item in load_sources().items()}
 
 
 def required(row, detail="Объект не найден"):

@@ -38,25 +38,20 @@ def get(tid: int):
         return row
 
 
-# Поиск хранит ключ, обновление — ещё и новые значения.
+# Шаблон хранит ключ записи и новые значения полей, только UPDATE.
 @app.post("/templates")
 def create(r: Template):
-    if not r.keys or (r.operation == "UPDATE") != bool(r.changes) or set(r.keys) & set(r.changes):
-        raise HTTPException(422, "Проверьте ключ и поля изменения.")
+    if not r.keys or not r.changes or set(r.keys) & set(r.changes):
+        raise HTTPException(422, "Шаблон UPDATE: нужны значения ключа и хотя бы одно изменяемое поле вне ключа.")
     with db("TEMPLATES") as c:
         table = sql.Identifier(r.schema_name, r.table)
         where = sql.SQL(" AND ").join(sql.SQL("{} = %s").format(sql.Identifier(n)) for n in r.keys)
-        if r.operation == "SELECT":
-            display = sql.SQL("SELECT * FROM {} WHERE {}").format(table, where)
-        else:
-            assignments = sql.SQL(", ").join(
-                sql.SQL("{} = %s").format(sql.Identifier(n)) for n in r.changes
-            )
-            display = sql.SQL("UPDATE {} SET {} WHERE {}").format(table, assignments, where)
+        assignments = sql.SQL(", ").join(sql.SQL("{} = %s").format(sql.Identifier(n)) for n in r.changes)
+        display = sql.SQL("UPDATE {} SET {} WHERE {}").format(table, assignments, where)
         tid = c.execute(
-            """INSERT INTO template(template_name,template_type,source_name,schema_name,table_name,sql_text)
-            VALUES (%s,%s,%s,%s,%s,%s) RETURNING template_id""",
-            (r.name, r.operation, r.source, r.schema_name, r.table, display.as_string(c)),
+            """INSERT INTO template(template_name,source_name,schema_name,table_name,sql_text)
+            VALUES (%s,%s,%s,%s,%s) RETURNING template_id""",
+            (r.name, r.source, r.schema_name, r.table, display.as_string(c)),
         ).fetchone()["template_id"]
         with c.cursor() as cur:
             cur.executemany(

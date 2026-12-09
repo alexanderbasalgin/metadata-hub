@@ -6,4 +6,4 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 # Общий код для интерфейса и сервисов.
 COPY app app
-COPY ui.py .
+COPY ui.py sources.json ./

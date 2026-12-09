@@ -6,14 +6,15 @@ from uuid import uuid4
 import httpx
 import streamlit as st
 
+from app.common import load_sources
 from app.structure import primary
 
 META = os.getenv("META_URL", "http://metadata:8000")
 TPL = os.getenv("TEMPLATE_URL", "http://templates:8000")
+# Профили подключения берутся из sources.json, по одному на базу-источник.
 PRESETS = {
-    "Airlines": ("airlines", 5433, "demo"),
-    "Employees": ("employees", 5434, "employees"),
-    "AdventureWorks": ("adventureworks", 5435, "Adventureworks"),
+    item["title"]: (code, item.get("port", 5432), item.get("db_name", code), item.get("host", "host.docker.internal"))
+    for code, item in load_sources().items()
 }
 STATUS = {
     "initial": "Первая загрузка",
@@ -62,7 +63,7 @@ def rerun(message):
     st.rerun()
 
 
-# Настройки доступа к трём источникам.
+# Настройки доступа к базам-источникам из sources.json.
 def sources_screen(items):
     st.header("Источники и подключения")
     if items:
@@ -94,8 +95,8 @@ def sources_screen(items):
             st.success(f"Подключение установлено: {info['database']}, пользователь {info['username']}.")
     else:
         name = st.selectbox("Профиль подключения", list(PRESETS))
-        agent, port, database = PRESETS[name]
-        old = {}
+        agent, port, database, default_host = PRESETS[name]
+        old = {"host": default_host}
     with st.form("configure_" + action + name):
         label = st.text_input("Название источника", name, disabled=editing, max_chars=63)
         host = st.text_input(
@@ -261,11 +262,11 @@ def catalog_screen(s):
         )
 
 
-# Сохранение шаблона не изменяет строку в источнике.
-def save_template(source, sch, t, keys, changes, op, uid):
-    with st.expander("Сохранить " + ("поиск" if op == "SELECT" else "изменение") + " как шаблон"):
-        with st.form("save" + uid + op):
-            name = st.text_input("Название шаблона", key="name" + uid + op, max_chars=120)
+# Шаблон хранит только UPDATE; его сохранение не изменяет строку в источнике.
+def save_template(source, sch, t, keys, changes, uid):
+    with st.expander("Сохранить изменение как шаблон UPDATE"):
+        with st.form("save" + uid):
+            name = st.text_input("Название шаблона", key="name" + uid, max_chars=120)
             save = st.form_submit_button("Сохранить шаблон")
         if save:
             if not name.strip():
@@ -278,7 +279,6 @@ def save_template(source, sch, t, keys, changes, op, uid):
                     source=source,
                     schema_name=sch,
                     table=t,
-                    operation=op,
                     keys=keys,
                     changes=changes,
                 ),
@@ -308,11 +308,10 @@ def record_screen(s, template=None):
         labels = {0: "Ввести вручную"}
         for item in available:
             if item["source_name"] == s["source_name"]:
-                operation = "поиск" if item["template_type"] == "SELECT" else "обновление"
                 labels[item["template_id"]] = (
-                    f"{item['template_name']} · {operation} · {item['schema_name']}.{item['table_name']}"
+                    f"{item['template_name']} · UPDATE · {item['schema_name']}.{item['table_name']}"
                 )
-        selected = st.selectbox("Шаблон операции", list(labels), format_func=labels.get,
+        selected = st.selectbox("Шаблон UPDATE", list(labels), format_func=labels.get,
                                 key=f"record_template_{sid}")
         if selected:
             template = api(f"/templates/{selected}", service=TPL)
@@ -348,8 +347,6 @@ def record_screen(s, template=None):
         st.session_state.pop("found", None)
         row = api(base + "/data/record", "POST", target)
         st.session_state["found"] = (lookup, row)
-        if template and template["template_type"] == "SELECT":
-            account_use(template)
     # Показываем только результат для введённого сейчас ключа.
     found = st.session_state.get("found")
     if not found or found[0] != lookup:
@@ -357,8 +354,6 @@ def record_screen(s, template=None):
     record = found[1]
     st.subheader("Найденная запись")
     st.dataframe([record["row"]], hide_index=True, width="stretch")
-    if not template:
-        save_template(s["source_name"], sch, t, keys, {}, "SELECT", uid)
     if not editable:
         st.info("В этой таблице нет доступных для изменения полей вне первичного ключа.")
         return
@@ -384,8 +379,8 @@ def record_screen(s, template=None):
         )
     if not changes:
         return
-    if not template or template["template_type"] == "SELECT":
-        save_template(s["source_name"], sch, t, keys, changes, "UPDATE", uid)
+    if not template:
+        save_template(s["source_name"], sch, t, keys, changes, uid)
     st.dataframe(
         [{"Поле": n, "Было": record["row"][n], "Стало": v} for n, v in changes.items()], hide_index=True
     )
@@ -396,22 +391,22 @@ def record_screen(s, template=None):
             base + "/data/update", "POST", {**target, "changes": changes, "version": record["version"]}
         )
         st.session_state["found"] = (lookup, updated)
-        if template and template["template_type"] == "UPDATE":
+        if template:
             account_use(template)
         rerun("Обновлена одна запись. Ниже показаны новые значения.")
 
 
 # Здесь можно открыть операцию или удалить шаблон.
 def templates_screen(items):
-    st.header("Шаблоны")
+    st.header("Шаблоны UPDATE")
     options = api("/templates", service=TPL)
     if not options:
-        st.info("Шаблоны сохраняются из раздела «Запись по ключу» после успешного поиска.")
+        st.info("Шаблон UPDATE сохраняется в разделе «Запись по ключу» после поиска записи и выбора новых значений.")
         return
     chosen = st.selectbox(
-        "Сохранённая операция",
+        "Сохранённый шаблон",
         options,
-        format_func=lambda t: f"{t['template_name']} · {t['template_type']}",
+        format_func=lambda t: f"{t['template_name']} · {t['schema_name']}.{t['table_name']}",
     )
     tid = chosen["template_id"]
     t = api(f"/templates/{tid}", service=TPL)

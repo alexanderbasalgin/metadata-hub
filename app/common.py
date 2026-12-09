@@ -1,4 +1,6 @@
+import json
 import os
+import re
 from pathlib import Path
 
 import httpx
@@ -70,3 +72,26 @@ def remote(url, method="GET", **kwargs):
             detail = "Внутренний сервис отклонил запрос."
         raise HTTPException(response.status_code, detail)
     return response.json()
+
+
+# Список баз-источников задан в sources.json: одна запись на базу, код не меняется.
+def sources_file():
+    if os.getenv("SOURCES_FILE"):
+        return Path(os.environ["SOURCES_FILE"])
+    return Path(__file__).resolve().parents[1] / "sources.json"
+
+
+def load_sources(path=None):
+    items = json.loads(Path(path or sources_file()).read_text(encoding="utf-8"))["sources"]
+    result = {}
+    for item in items:
+        code = item["code"]
+        if not re.fullmatch(r"[a-z][a-z0-9_]{0,31}", code) or code in result:
+            raise ValueError("Неверный или повторный код источника в sources.json: " + code)
+        # Агент базы: из sources.json, из переменной <КОД>_AGENT или по имени контейнера.
+        item["agent_url"] = os.getenv(
+            code.upper() + "_AGENT", item.get("agent_url") or f"http://agent-{code}:8000"
+        )
+        item.setdefault("title", code)
+        result[code] = item
+    return result

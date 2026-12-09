@@ -1,0 +1,7 @@
+{
+  "sources": [
+    {"code": "airlines", "title": "Airlines", "host": "host.docker.internal", "port": 5433, "db_name": "demo"},
+    {"code": "employees", "title": "Employees", "host": "host.docker.internal", "port": 5434, "db_name": "employees"},
+    {"code": "adventureworks", "title": "AdventureWorks", "host": "host.docker.internal", "port": 5435, "db_name": "Adventureworks"}
+  ]
+}
