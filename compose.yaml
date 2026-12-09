@@ -1,0 +1,93 @@
+name: metadesk
+x-app: &app
+  image: metadesk-local:1
+  pull_policy: never
+  restart: unless-stopped
+# Один образ для трёх агентов.
+x-agent: &agent
+  <<: *app
+  command: ["uvicorn", "app.agent:app", "--host", "0.0.0.0", "--port", "8000"]
+  depends_on:
+    bootstrap: {condition: service_completed_successfully}
+x-postgres: &postgres
+  image: postgres:16
+  restart: unless-stopped
+  depends_on:
+    bootstrap: {condition: service_completed_successfully}
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U app -d $$POSTGRES_DB"]
+    interval: 5s
+    timeout: 5s
+    retries: 24
+x-api-health: &api-health
+  test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=3)"]
+  interval: 10s
+  timeout: 5s
+  retries: 18
+services:
+  # Один раз создаёт секреты и завершается.
+  bootstrap:
+    image: metadesk-local:1
+    build: .
+    command: ["python", "-m", "app.init_secrets"]
+    volumes: ["dbsecret:/dbsecret", "cipher:/cipher"]
+  # Снимки, подключения и история сравнений.
+  meta-db:
+    <<: *postgres
+    environment: {POSTGRES_USER: app, POSTGRES_DB: meta_db, POSTGRES_PASSWORD_FILE: /dbsecret/db_password}
+    volumes:
+      - meta-data:/var/lib/postgresql/data
+      - dbsecret:/dbsecret:ro
+      - ./sql/meta.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+  # Сохранённые поиски и обновления.
+  template-db:
+    <<: *postgres
+    environment: {POSTGRES_USER: app, POSTGRES_DB: templates_db, POSTGRES_PASSWORD_FILE: /dbsecret/db_password}
+    volumes:
+      - template-data:/var/lib/postgresql/data
+      - dbsecret:/dbsecret:ro
+      - ./sql/templates.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+  agent-airlines: *agent
+  agent-employees: *agent
+  agent-adventureworks: *agent
+  # Каталог и обращения к агентам.
+  metadata:
+    <<: *app
+    command: ["uvicorn", "app.meta:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: {META_HOST: meta-db}
+    volumes: ["dbsecret:/dbsecret:ro", "cipher:/cipher:ro"]
+    depends_on:
+      meta-db: {condition: service_healthy}
+      agent-airlines: {condition: service_started}
+      agent-employees: {condition: service_started}
+      agent-adventureworks: {condition: service_started}
+    healthcheck: *api-health
+  # Чтение и сохранение шаблонов.
+  templates:
+    <<: *app
+    command: ["uvicorn", "app.templates:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: {TEMPLATES_HOST: template-db}
+    volumes: ["dbsecret:/dbsecret:ro"]
+    depends_on:
+      template-db: {condition: service_healthy}
+    healthcheck: *api-health
+  # Веб-интерфейс на порту 8501.
+  ui:
+    <<: *app
+    command: ["streamlit", "run", "ui.py", "--server.address=0.0.0.0", "--server.port=8501", "--browser.gatherUsageStats=false"]
+    environment: {META_URL: "http://metadata:8000", TEMPLATE_URL: "http://templates:8000"}
+    depends_on:
+      metadata: {condition: service_healthy}
+      templates: {condition: service_healthy}
+    ports: ["127.0.0.1:8501:8501"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+# Данные сохраняются между запусками.
+volumes:
+  dbsecret:
+  cipher:
+  meta-data:
+  template-data:
