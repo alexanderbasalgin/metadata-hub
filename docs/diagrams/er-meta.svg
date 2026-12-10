@@ -1,309 +1,427 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1790 600" role="img" aria-label="ER-диаграмма базы данных метаданных">
-<rect width="1790" height="600" fill="#FFFFFF"/>
-<rect x="20" y="20" width="270" height="168" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="20" y="20" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="30" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.source</text>
-<text x="28" y="62" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK/FK</text>
-<text x="80" y="62" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">source_id</text>
-<text x="282" y="62" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="28" y="82" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="80" y="82" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">source_name</text>
-<text x="282" y="82" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="28" y="102" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="80" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">host</text>
-<text x="282" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="28" y="122" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="80" y="122" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">port</text>
-<text x="282" y="122" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">integer</text>
-<text x="28" y="142" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="80" y="142" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">db_name</text>
-<text x="282" y="142" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="80" y="162" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">api_url</text>
-<text x="282" y="162" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="28" y="182" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="80" y="182" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">current_snapshot_id</text>
-<text x="282" y="182" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<rect x="400" y="20" width="270" height="128" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="400" y="20" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="410" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.schema_snapshot</text>
-<text x="408" y="62" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
-<text x="460" y="62" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">snapshot_id</text>
-<text x="662" y="62" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="408" y="82" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="460" y="82" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">source_id</text>
-<text x="662" y="82" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="460" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">captured_at</text>
-<text x="662" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">timestamptz</text>
-<text x="460" y="122" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">accepted_at</text>
-<text x="662" y="122" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">timestamptz</text>
-<text x="460" y="142" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">scope</text>
-<text x="662" y="142" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">jsonb</text>
-<rect x="730" y="20" width="270" height="88" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="730" y="20" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="740" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.db_schema</text>
-<text x="738" y="62" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
-<text x="790" y="62" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">schema_id</text>
-<text x="992" y="62" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="738" y="82" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK/UQ</text>
-<text x="790" y="82" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">snapshot_id</text>
-<text x="992" y="82" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="738" y="102" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="790" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">schema_name</text>
-<text x="992" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<rect x="1060" y="20" width="270" height="128" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="1060" y="20" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="1070" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.db_table</text>
-<text x="1068" y="62" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
-<text x="1120" y="62" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_id</text>
-<text x="1322" y="62" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1068" y="82" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="1120" y="82" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">snapshot_id</text>
-<text x="1322" y="82" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1068" y="102" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK/UQ</text>
-<text x="1120" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">schema_id</text>
-<text x="1322" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1068" y="122" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="1120" y="122" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_name</text>
-<text x="1322" y="122" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="1120" y="142" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_type</text>
-<text x="1322" y="142" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<rect x="1390" y="20" width="270" height="168" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="1390" y="20" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="1400" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.db_column</text>
-<text x="1398" y="62" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
-<text x="1450" y="62" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">column_id</text>
-<text x="1652" y="62" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1398" y="82" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK/UQ</text>
-<text x="1450" y="82" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_id</text>
-<text x="1652" y="82" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1398" y="102" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="1450" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">column_name</text>
-<text x="1652" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="1398" y="122" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="1450" y="122" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">ordinal_position</text>
-<text x="1652" y="122" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">integer</text>
-<text x="1450" y="142" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">data_type</text>
-<text x="1652" y="142" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="1450" y="162" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">is_nullable</text>
-<text x="1652" y="162" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">boolean</text>
-<text x="1450" y="182" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">writable</text>
-<text x="1652" y="182" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">boolean</text>
-<rect x="20" y="340" width="270" height="108" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="20" y="340" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="30" y="359" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.source_credential</text>
-<text x="28" y="382" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK/FK</text>
-<text x="80" y="382" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">source_id</text>
-<text x="282" y="382" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="80" y="402" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">db_user</text>
-<text x="282" y="402" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="80" y="422" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">db_password_enc</text>
-<text x="282" y="422" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bytea</text>
-<text x="80" y="442" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">updated_at</text>
-<text x="282" y="442" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">timestamptz</text>
-<rect x="400" y="340" width="270" height="188" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="400" y="340" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="410" y="359" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.diff_run</text>
-<text x="408" y="382" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
-<text x="460" y="382" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">run_id</text>
-<text x="662" y="382" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="408" y="402" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="460" y="402" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">source_id</text>
-<text x="662" y="402" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="408" y="422" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="460" y="422" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">base_snapshot_id</text>
-<text x="662" y="422" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="408" y="442" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="460" y="442" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">observed_snapshot_id</text>
-<text x="662" y="442" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="460" y="462" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">started_at</text>
-<text x="662" y="462" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">timestamptz</text>
-<text x="460" y="482" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">finished_at</text>
-<text x="662" y="482" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">timestamptz</text>
-<text x="460" y="502" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">status</text>
-<text x="662" y="502" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="460" y="522" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">error_code</text>
-<text x="662" y="522" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<rect x="730" y="340" width="270" height="168" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="730" y="340" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="740" y="359" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.diff_change</text>
-<text x="738" y="382" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
-<text x="790" y="382" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">change_id</text>
-<text x="992" y="382" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="738" y="402" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK/UQ</text>
-<text x="790" y="402" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">run_id</text>
-<text x="992" y="402" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="738" y="422" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="790" y="422" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">object_kind</text>
-<text x="992" y="422" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="738" y="442" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="790" y="442" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">object_path</text>
-<text x="992" y="442" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text[]</text>
-<text x="790" y="462" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">operation</text>
-<text x="992" y="462" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="790" y="482" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">old_value</text>
-<text x="992" y="482" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">jsonb</text>
-<text x="790" y="502" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">new_value</text>
-<text x="992" y="502" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">jsonb</text>
-<rect x="1060" y="340" width="270" height="188" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
-<rect x="1060" y="340" width="270" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
-<text x="1070" y="359" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.db_constraint</text>
-<text x="1068" y="382" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
-<text x="1120" y="382" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">constraint_id</text>
-<text x="1322" y="382" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1068" y="402" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="1120" y="402" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">snapshot_id</text>
-<text x="1322" y="402" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1068" y="422" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK/UQ</text>
-<text x="1120" y="422" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_id</text>
-<text x="1322" y="422" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1068" y="442" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="1120" y="442" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">constraint_name</text>
-<text x="1322" y="442" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="1120" y="462" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">constraint_type</text>
-<text x="1322" y="462" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<text x="1120" y="482" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">properties</text>
-<text x="1322" y="482" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">jsonb</text>
-<text x="1068" y="502" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="1120" y="502" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">ref_constraint_id</text>
-<text x="1322" y="502" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1068" y="522" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
-<text x="1120" y="522" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">key_origin</text>
-<text x="1322" y="522" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<rect x="1390" y="340" width="270" height="168" rx="3" fill="#FFFFFF" stroke="#0B6E8A" stroke-width="1.3"/>
-<rect x="1390" y="340" width="270" height="28" rx="3" fill="#CFE7EE" stroke="#0B6E8A" stroke-width="1.3"/>
-<text x="1400" y="359" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">meta_v2.constraint_column</text>
-<text x="1398" y="382" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK/FK/UQ</text>
-<text x="1450" y="382" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">constraint_id</text>
-<text x="1652" y="382" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1398" y="402" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
-<text x="1450" y="402" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">ordinal_position</text>
-<text x="1652" y="402" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">integer</text>
-<text x="1398" y="422" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK/UQ</text>
-<text x="1450" y="422" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">column_id</text>
-<text x="1652" y="422" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1398" y="442" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="1450" y="442" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_id</text>
-<text x="1652" y="442" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1398" y="462" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="1450" y="462" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">ref_constraint_id</text>
-<text x="1652" y="462" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1398" y="482" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK/UQ</text>
-<text x="1450" y="482" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">ref_column_id</text>
-<text x="1652" y="482" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">bigint</text>
-<text x="1398" y="502" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">FK</text>
-<text x="1450" y="502" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">constraint_type</text>
-<text x="1652" y="502" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">text</text>
-<polyline points="290,58 330,58 330,78 400,78" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="388" y1="78" x2="400" y2="84" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="388" y1="78" x2="400" y2="72" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="296" y1="52" x2="296" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="301" y1="52" x2="301" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="290,178 450,178 450,148" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="456" y1="154" x2="444" y2="154" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<circle cx="450" cy="162" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
-<line x1="296" y1="172" x2="296" y2="184" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<circle cx="304" cy="178" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
-<polyline points="670,58 700,58 700,78 730,78" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="718" y1="78" x2="730" y2="84" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="718" y1="78" x2="730" y2="72" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="676" y1="52" x2="676" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="681" y1="52" x2="681" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="1000,58 1030,58 1030,98 1060,98" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1048" y1="98" x2="1060" y2="104" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1048" y1="98" x2="1060" y2="92" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1006" y1="52" x2="1006" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1011" y1="52" x2="1011" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="1330,58 1360,58 1360,78 1390,78" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1378" y1="78" x2="1390" y2="84" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1378" y1="78" x2="1390" y2="72" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1336" y1="52" x2="1336" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1341" y1="52" x2="1341" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="1130,148 1130,340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1130" y1="328" x2="1124" y2="340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1130" y1="328" x2="1136" y2="340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1136" y1="154" x2="1124" y2="154" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1136" y1="159" x2="1124" y2="159" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="1060,498 1035,498 1035,378 1060,378" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1054" y1="384" x2="1054" y2="372" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<circle cx="1046" cy="378" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
-<line x1="1048" y1="498" x2="1060" y2="504" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1048" y1="498" x2="1060" y2="492" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="1330,378 1360,378 1360,378 1390,378" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1378" y1="378" x2="1390" y2="384" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1378" y1="378" x2="1390" y2="372" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1336" y1="372" x2="1336" y2="384" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1341" y1="372" x2="1341" y2="384" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="1460,188 1460,340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1460" y1="328" x2="1454" y2="340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1460" y1="328" x2="1466" y2="340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1466" y1="194" x2="1454" y2="194" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1466" y1="199" x2="1454" y2="199" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="1660,478 1690,478 1690,418 1660,418" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1666" y1="412" x2="1666" y2="424" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<circle cx="1674" cy="418" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
-<line x1="1672" y1="478" x2="1660" y2="472" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="1672" y1="478" x2="1660" y2="484" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="100,188 100,340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="94" y1="334" x2="106" y2="334" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<circle cx="100" cy="326" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
-<line x1="106" y1="194" x2="94" y2="194" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="106" y1="199" x2="94" y2="199" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="230,188 230,290 350,290 350,398 400,398" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="388" y1="398" x2="400" y2="404" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="388" y1="398" x2="400" y2="392" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="236" y1="194" x2="224" y2="194" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="236" y1="199" x2="224" y2="199" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="560,148 560,340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="560" y1="328" x2="554" y2="340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="560" y1="328" x2="566" y2="340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="566" y1="154" x2="554" y2="154" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<circle cx="560" cy="162" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
-<polyline points="630,148 630,340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="630" y1="328" x2="624" y2="340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="630" y1="328" x2="636" y2="340" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="636" y1="154" x2="624" y2="154" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<circle cx="630" cy="162" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
-<polyline points="670,378 700,378 700,398 730,398" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="718" y1="398" x2="730" y2="404" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="718" y1="398" x2="730" y2="392" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="676" y1="372" x2="676" y2="384" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="681" y1="372" x2="681" y2="384" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<rect x="311.8" y="32.0" width="46.400000000000006" height="16" fill="#FFFFFF"/>
-<text x="335" y="44.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">снимки</text>
-<rect x="311.2" y="156.0" width="97.60000000000001" height="16" fill="#FFFFFF"/>
-<text x="360" y="168.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">текущая версия</text>
-<rect x="680.0" y="35.0" width="40.0" height="16" fill="#FFFFFF"/>
-<text x="700" y="47.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">схемы</text>
-<rect x="1003.6" y="35.0" width="52.800000000000004" height="16" fill="#FFFFFF"/>
-<text x="1030" y="47.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">таблицы</text>
-<rect x="1333.6" y="35.0" width="52.800000000000004" height="16" fill="#FFFFFF"/>
-<text x="1360" y="47.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">колонки</text>
-<rect x="1103.6" y="229.0" width="52.800000000000004" height="30" fill="#FFFFFF"/>
-<text x="1130" y="241.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">ключи</text>
-<text x="1130" y="255.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">таблицы</text>
-<rect x="1023.2" y="423.0" width="33.6" height="30" fill="#FFFFFF"/>
-<text x="1040" y="435.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">цель</text>
-<text x="1040" y="449.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">FK</text>
-<rect x="1336.8" y="363.0" width="46.400000000000006" height="30" fill="#FFFFFF"/>
-<text x="1360" y="375.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">состав</text>
-<text x="1360" y="389.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">ключа</text>
-<rect x="1433.6" y="249.0" width="52.800000000000004" height="30" fill="#FFFFFF"/>
-<text x="1460" y="261.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">колонка</text>
-<text x="1460" y="275.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">ключа</text>
-<rect x="1660.4" y="426.0" width="59.2" height="44" fill="#FFFFFF"/>
-<text x="1690" y="438.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">колонка</text>
-<text x="1690" y="452.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">целевого</text>
-<text x="1690" y="466.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">ключа</text>
-<rect x="57.599999999999994" y="249.0" width="84.80000000000001" height="30" fill="#FFFFFF"/>
-<text x="100" y="261.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">пароль</text>
-<text x="100" y="275.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">(зашифрован)</text>
-<rect x="260.4" y="282.0" width="59.2" height="16" fill="#FFFFFF"/>
-<text x="290" y="294.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">проверки</text>
-<rect x="530.4" y="236.0" width="59.2" height="16" fill="#FFFFFF"/>
-<text x="560" y="248.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">исходный</text>
-<rect x="625.0" y="272.0" width="40.0" height="16" fill="#FFFFFF"/>
-<text x="645" y="284.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">новый</text>
-<rect x="673.6" y="355.0" width="52.800000000000004" height="16" fill="#FFFFFF"/>
-<text x="700" y="367.0" font-size="11" font-weight="400" text-anchor="middle" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">отличия</text>
-<text x="20" y="585" font-size="10.5" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">PK первичный ключ  ·  FK внешний ключ  ·  UQ входит в UNIQUE  ·  серым: допускает NULL  ·  две черты: ровно один  ·  кольцо с чертой: ноль или один  ·  вилка: много</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 600" role="img" aria-label="ER-диаграмма базы данных метаданных">
+<rect width="1840" height="600" fill="#FFFFFF"/>
+<rect x="23" y="23" width="270" height="168" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="20" y="20" width="270" height="168" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="20" y="68" width="270" height="20" fill="#F2F6FC"/>
+<line x1="20" y1="68" x2="290" y2="68" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="20" y1="88" x2="290" y2="88" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="20" y="108" width="270" height="20" fill="#F2F6FC"/>
+<line x1="20" y1="108" x2="290" y2="108" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="20" y1="128" x2="290" y2="128" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="20" y="148" width="270" height="20" fill="#F2F6FC"/>
+<line x1="20" y1="148" x2="290" y2="148" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="20" y1="168" x2="290" y2="168" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="80" y1="48" x2="80" y2="188" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="212" y1="48" x2="212" y2="188" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="20" y="20" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="20" y="20" width="270" height="168" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="155.0" y="39" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.source</text>
+<text x="50.0" y="62" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK/FK</text>
+<text x="88" y="62" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">source_id</text>
+<text x="220" y="62" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="50.0" y="82" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="88" y="82" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">source_name</text>
+<text x="220" y="82" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="50.0" y="102" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="88" y="102" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">host</text>
+<text x="220" y="102" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="50.0" y="122" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="88" y="122" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">port</text>
+<text x="220" y="122" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">integer</text>
+<text x="50.0" y="142" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="88" y="142" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">db_name</text>
+<text x="220" y="142" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="88" y="162" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">api_url</text>
+<text x="220" y="162" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="50.0" y="182" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="88" y="182" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">current_snapshot_id</text>
+<text x="220" y="182" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<rect x="403" y="23" width="270" height="128" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="400" y="20" width="270" height="128" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="400" y="68" width="270" height="20" fill="#F2F6FC"/>
+<line x1="400" y1="68" x2="670" y2="68" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="400" y1="88" x2="670" y2="88" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="400" y="108" width="270" height="20" fill="#F2F6FC"/>
+<line x1="400" y1="108" x2="670" y2="108" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="400" y1="128" x2="670" y2="128" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="460" y1="48" x2="460" y2="148" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="592" y1="48" x2="592" y2="148" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="400" y="20" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="400" y="20" width="270" height="128" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="535.0" y="39" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.schema_snapshot</text>
+<text x="430.0" y="62" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK</text>
+<text x="468" y="62" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">snapshot_id</text>
+<text x="600" y="62" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="430.0" y="82" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="468" y="82" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">source_id</text>
+<text x="600" y="82" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="468" y="102" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">captured_at</text>
+<text x="600" y="102" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">timestamptz</text>
+<text x="468" y="122" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">accepted_at</text>
+<text x="600" y="122" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">timestamptz</text>
+<text x="468" y="142" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">scope</text>
+<text x="600" y="142" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">jsonb</text>
+<rect x="733" y="23" width="270" height="88" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="730" y="20" width="270" height="88" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="730" y="68" width="270" height="20" fill="#F2F6FC"/>
+<line x1="730" y1="68" x2="1000" y2="68" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="730" y1="88" x2="1000" y2="88" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="790" y1="48" x2="790" y2="108" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="922" y1="48" x2="922" y2="108" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="730" y="20" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="730" y="20" width="270" height="88" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="865.0" y="39" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.db_schema</text>
+<text x="760.0" y="62" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK</text>
+<text x="798" y="62" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">schema_id</text>
+<text x="930" y="62" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="760.0" y="82" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK/UQ</text>
+<text x="798" y="82" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">snapshot_id</text>
+<text x="930" y="82" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="760.0" y="102" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="798" y="102" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">schema_name</text>
+<text x="930" y="102" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<rect x="1093" y="23" width="270" height="128" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="1090" y="20" width="270" height="128" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="1090" y="68" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1090" y1="68" x2="1360" y2="68" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1090" y1="88" x2="1360" y2="88" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1090" y="108" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1090" y1="108" x2="1360" y2="108" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1090" y1="128" x2="1360" y2="128" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1150" y1="48" x2="1150" y2="148" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1282" y1="48" x2="1282" y2="148" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1090" y="20" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="1090" y="20" width="270" height="128" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="1225.0" y="39" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.db_table</text>
+<text x="1120.0" y="62" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK</text>
+<text x="1158" y="62" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">table_id</text>
+<text x="1290" y="62" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1120.0" y="82" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="1158" y="82" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">snapshot_id</text>
+<text x="1290" y="82" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1120.0" y="102" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK/UQ</text>
+<text x="1158" y="102" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">schema_id</text>
+<text x="1290" y="102" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1120.0" y="122" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="1158" y="122" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">table_name</text>
+<text x="1290" y="122" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="1158" y="142" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">table_type</text>
+<text x="1290" y="142" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<rect x="1443" y="23" width="270" height="168" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="1440" y="20" width="270" height="168" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="1440" y="68" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1440" y1="68" x2="1710" y2="68" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1440" y1="88" x2="1710" y2="88" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1440" y="108" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1440" y1="108" x2="1710" y2="108" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1440" y1="128" x2="1710" y2="128" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1440" y="148" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1440" y1="148" x2="1710" y2="148" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1440" y1="168" x2="1710" y2="168" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1500" y1="48" x2="1500" y2="188" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1632" y1="48" x2="1632" y2="188" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1440" y="20" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="1440" y="20" width="270" height="168" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="1575.0" y="39" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.db_column</text>
+<text x="1470.0" y="62" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK</text>
+<text x="1508" y="62" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">column_id</text>
+<text x="1640" y="62" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1470.0" y="82" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK/UQ</text>
+<text x="1508" y="82" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">table_id</text>
+<text x="1640" y="82" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1470.0" y="102" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="1508" y="102" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">column_name</text>
+<text x="1640" y="102" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="1470.0" y="122" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="1508" y="122" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">ordinal_position</text>
+<text x="1640" y="122" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">integer</text>
+<text x="1508" y="142" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">data_type</text>
+<text x="1640" y="142" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="1508" y="162" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">is_nullable</text>
+<text x="1640" y="162" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">boolean</text>
+<text x="1508" y="182" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">writable</text>
+<text x="1640" y="182" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">boolean</text>
+<rect x="23" y="343" width="270" height="108" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="20" y="340" width="270" height="108" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="20" y="388" width="270" height="20" fill="#F2F6FC"/>
+<line x1="20" y1="388" x2="290" y2="388" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="20" y1="408" x2="290" y2="408" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="20" y="428" width="270" height="20" fill="#F2F6FC"/>
+<line x1="20" y1="428" x2="290" y2="428" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="80" y1="368" x2="80" y2="448" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="212" y1="368" x2="212" y2="448" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="20" y="340" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="20" y="340" width="270" height="108" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="155.0" y="359" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.source_credential</text>
+<text x="50.0" y="382" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK/FK</text>
+<text x="88" y="382" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">source_id</text>
+<text x="220" y="382" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="88" y="402" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">db_user</text>
+<text x="220" y="402" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="88" y="422" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">db_password_enc</text>
+<text x="220" y="422" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bytea</text>
+<text x="88" y="442" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">updated_at</text>
+<text x="220" y="442" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">timestamptz</text>
+<rect x="403" y="343" width="270" height="188" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="400" y="340" width="270" height="188" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="400" y="388" width="270" height="20" fill="#F2F6FC"/>
+<line x1="400" y1="388" x2="670" y2="388" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="400" y1="408" x2="670" y2="408" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="400" y="428" width="270" height="20" fill="#F2F6FC"/>
+<line x1="400" y1="428" x2="670" y2="428" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="400" y1="448" x2="670" y2="448" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="400" y="468" width="270" height="20" fill="#F2F6FC"/>
+<line x1="400" y1="468" x2="670" y2="468" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="400" y1="488" x2="670" y2="488" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="400" y="508" width="270" height="20" fill="#F2F6FC"/>
+<line x1="400" y1="508" x2="670" y2="508" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="460" y1="368" x2="460" y2="528" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="592" y1="368" x2="592" y2="528" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="400" y="340" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="400" y="340" width="270" height="188" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="535.0" y="359" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.diff_run</text>
+<text x="430.0" y="382" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK</text>
+<text x="468" y="382" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">run_id</text>
+<text x="600" y="382" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="430.0" y="402" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="468" y="402" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">source_id</text>
+<text x="600" y="402" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="430.0" y="422" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="468" y="422" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">base_snapshot_id</text>
+<text x="600" y="422" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="430.0" y="442" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="468" y="442" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">observed_snapshot_id</text>
+<text x="600" y="442" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="468" y="462" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">started_at</text>
+<text x="600" y="462" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">timestamptz</text>
+<text x="468" y="482" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">finished_at</text>
+<text x="600" y="482" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">timestamptz</text>
+<text x="468" y="502" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">status</text>
+<text x="600" y="502" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="468" y="522" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">error_code</text>
+<text x="600" y="522" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<rect x="733" y="343" width="270" height="168" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="730" y="340" width="270" height="168" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="730" y="388" width="270" height="20" fill="#F2F6FC"/>
+<line x1="730" y1="388" x2="1000" y2="388" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="730" y1="408" x2="1000" y2="408" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="730" y="428" width="270" height="20" fill="#F2F6FC"/>
+<line x1="730" y1="428" x2="1000" y2="428" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="730" y1="448" x2="1000" y2="448" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="730" y="468" width="270" height="20" fill="#F2F6FC"/>
+<line x1="730" y1="468" x2="1000" y2="468" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="730" y1="488" x2="1000" y2="488" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="790" y1="368" x2="790" y2="508" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="922" y1="368" x2="922" y2="508" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="730" y="340" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="730" y="340" width="270" height="168" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="865.0" y="359" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.diff_change</text>
+<text x="760.0" y="382" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK</text>
+<text x="798" y="382" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">change_id</text>
+<text x="930" y="382" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="760.0" y="402" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK/UQ</text>
+<text x="798" y="402" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">run_id</text>
+<text x="930" y="402" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="760.0" y="422" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="798" y="422" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">object_kind</text>
+<text x="930" y="422" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="760.0" y="442" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="798" y="442" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">object_path</text>
+<text x="930" y="442" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text[]</text>
+<text x="798" y="462" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">operation</text>
+<text x="930" y="462" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="798" y="482" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">old_value</text>
+<text x="930" y="482" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">jsonb</text>
+<text x="798" y="502" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">new_value</text>
+<text x="930" y="502" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">jsonb</text>
+<rect x="1093" y="343" width="270" height="188" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="1090" y="340" width="270" height="188" rx="0" fill="#FFFFFF" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="1090" y="388" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1090" y1="388" x2="1360" y2="388" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1090" y1="408" x2="1360" y2="408" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1090" y="428" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1090" y1="428" x2="1360" y2="428" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1090" y1="448" x2="1360" y2="448" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1090" y="468" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1090" y1="468" x2="1360" y2="468" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1090" y1="488" x2="1360" y2="488" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1090" y="508" width="270" height="20" fill="#F2F6FC"/>
+<line x1="1090" y1="508" x2="1360" y2="508" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1150" y1="368" x2="1150" y2="528" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1282" y1="368" x2="1282" y2="528" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1090" y="340" width="270" height="28" rx="0" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.3"/>
+<rect x="1090" y="340" width="270" height="188" rx="0" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
+<text x="1225.0" y="359" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.db_constraint</text>
+<text x="1120.0" y="382" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK</text>
+<text x="1158" y="382" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">constraint_id</text>
+<text x="1290" y="382" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1120.0" y="402" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="1158" y="402" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">snapshot_id</text>
+<text x="1290" y="402" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1120.0" y="422" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK/UQ</text>
+<text x="1158" y="422" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">table_id</text>
+<text x="1290" y="422" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1120.0" y="442" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="1158" y="442" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">constraint_name</text>
+<text x="1290" y="442" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="1158" y="462" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">constraint_type</text>
+<text x="1290" y="462" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<text x="1158" y="482" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">properties</text>
+<text x="1290" y="482" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">jsonb</text>
+<text x="1120.0" y="502" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="1158" y="502" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">ref_constraint_id</text>
+<text x="1290" y="502" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1120.0" y="522" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">UQ</text>
+<text x="1158" y="522" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">key_origin</text>
+<text x="1290" y="522" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<rect x="1443" y="343" width="270" height="168" rx="0" fill="#000000" fill-opacity="0.12"/>
+<rect x="1440" y="340" width="270" height="168" rx="0" fill="#FFFFFF" stroke="#D79B00" stroke-width="1.3"/>
+<rect x="1440" y="388" width="270" height="20" fill="#FFF7EC"/>
+<line x1="1440" y1="388" x2="1710" y2="388" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1440" y1="408" x2="1710" y2="408" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1440" y="428" width="270" height="20" fill="#FFF7EC"/>
+<line x1="1440" y1="428" x2="1710" y2="428" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1440" y1="448" x2="1710" y2="448" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1440" y="468" width="270" height="20" fill="#FFF7EC"/>
+<line x1="1440" y1="468" x2="1710" y2="468" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1440" y1="488" x2="1710" y2="488" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1500" y1="368" x2="1500" y2="508" stroke="#C5D3E8" stroke-width="0.8"/>
+<line x1="1632" y1="368" x2="1632" y2="508" stroke="#C5D3E8" stroke-width="0.8"/>
+<rect x="1440" y="340" width="270" height="28" rx="0" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.3"/>
+<rect x="1440" y="340" width="270" height="168" rx="0" fill="none" stroke="#D79B00" stroke-width="1.3"/>
+<text x="1575.0" y="359" font-size="13" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">meta_v2.constraint_column</text>
+<text x="1470.0" y="382" font-size="9" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK/FK/UQ</text>
+<text x="1508" y="382" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">constraint_id</text>
+<text x="1640" y="382" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1470.0" y="402" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">PK</text>
+<text x="1508" y="402" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">ordinal_position</text>
+<text x="1640" y="402" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">integer</text>
+<text x="1470.0" y="422" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK/UQ</text>
+<text x="1508" y="422" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">column_id</text>
+<text x="1640" y="422" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1470.0" y="442" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="1508" y="442" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">table_id</text>
+<text x="1640" y="442" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1470.0" y="462" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="1508" y="462" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">ref_constraint_id</text>
+<text x="1640" y="462" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1470.0" y="482" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK/UQ</text>
+<text x="1508" y="482" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#8C8C8C">ref_column_id</text>
+<text x="1640" y="482" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">bigint</text>
+<text x="1470.0" y="502" font-size="9.5" font-weight="700" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#23446F">FK</text>
+<text x="1508" y="502" font-size="11.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">constraint_type</text>
+<text x="1640" y="502" font-size="10.5" font-weight="400" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">text</text>
+<polyline points="290,58 330,58 330,78 400,78" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="387" y1="78" x2="400" y2="85" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="387" y1="78" x2="400" y2="71" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="296" y1="51" x2="296" y2="65" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="301" y1="51" x2="301" y2="65" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="290,178 450,178 450,148" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="457" y1="154" x2="443" y2="154" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<circle cx="450" cy="163" r="4.5" stroke-width="1.3" fill="#FFFFFF" stroke="#333333"/>
+<line x1="296" y1="171" x2="296" y2="185" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<circle cx="305" cy="178" r="4.5" stroke-width="1.3" fill="#FFFFFF" stroke="#333333"/>
+<polyline points="670,58 700,58 700,78 730,78" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="717" y1="78" x2="730" y2="85" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="717" y1="78" x2="730" y2="71" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="676" y1="51" x2="676" y2="65" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="681" y1="51" x2="681" y2="65" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="1000,58 1045,58 1045,98 1090,98" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1077" y1="98" x2="1090" y2="105" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1077" y1="98" x2="1090" y2="91" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1006" y1="51" x2="1006" y2="65" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1011" y1="51" x2="1011" y2="65" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="1360,58 1400,58 1400,78 1440,78" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1427" y1="78" x2="1440" y2="85" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1427" y1="78" x2="1440" y2="71" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1366" y1="51" x2="1366" y2="65" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1371" y1="51" x2="1371" y2="65" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="1160,148 1160,340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1160" y1="327" x2="1153" y2="340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1160" y1="327" x2="1167" y2="340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1167" y1="154" x2="1153" y2="154" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1167" y1="159" x2="1153" y2="159" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="1090,498 1045,498 1045,378 1090,378" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1084" y1="385" x2="1084" y2="371" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<circle cx="1075" cy="378" r="4.5" stroke-width="1.3" fill="#FFFFFF" stroke="#333333"/>
+<line x1="1077" y1="498" x2="1090" y2="505" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1077" y1="498" x2="1090" y2="491" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="1360,378 1400,378 1400,378 1440,378" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1427" y1="378" x2="1440" y2="385" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1427" y1="378" x2="1440" y2="371" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1366" y1="371" x2="1366" y2="385" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1371" y1="371" x2="1371" y2="385" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="1510,188 1510,340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1510" y1="327" x2="1503" y2="340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1510" y1="327" x2="1517" y2="340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1517" y1="194" x2="1503" y2="194" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1517" y1="199" x2="1503" y2="199" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="1710,478 1760,478 1760,418 1710,418" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1716" y1="411" x2="1716" y2="425" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<circle cx="1725" cy="418" r="4.5" stroke-width="1.3" fill="#FFFFFF" stroke="#333333"/>
+<line x1="1723" y1="478" x2="1710" y2="471" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="1723" y1="478" x2="1710" y2="485" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="100,188 100,340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="93" y1="334" x2="107" y2="334" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<circle cx="100" cy="325" r="4.5" stroke-width="1.3" fill="#FFFFFF" stroke="#333333"/>
+<line x1="107" y1="194" x2="93" y2="194" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="107" y1="199" x2="93" y2="199" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="230,188 230,290 350,290 350,398 400,398" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="387" y1="398" x2="400" y2="405" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="387" y1="398" x2="400" y2="391" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="237" y1="194" x2="223" y2="194" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="237" y1="199" x2="223" y2="199" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<polyline points="560,148 560,340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="560" y1="327" x2="553" y2="340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="560" y1="327" x2="567" y2="340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="567" y1="154" x2="553" y2="154" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<circle cx="560" cy="163" r="4.5" stroke-width="1.3" fill="#FFFFFF" stroke="#333333"/>
+<polyline points="630,148 630,340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="630" y1="327" x2="623" y2="340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="630" y1="327" x2="637" y2="340" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="637" y1="154" x2="623" y2="154" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<circle cx="630" cy="163" r="4.5" stroke-width="1.3" fill="#FFFFFF" stroke="#333333"/>
+<polyline points="670,378 700,378 700,398 730,398" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="717" y1="398" x2="730" y2="405" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="717" y1="398" x2="730" y2="391" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="676" y1="371" x2="676" y2="385" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<line x1="681" y1="371" x2="681" y2="385" fill="none" stroke-width="1.3" stroke="#333333" stroke-linejoin="round"/>
+<rect x="311.4" y="32.0" width="47.2" height="16" fill="#FFFFFF"/>
+<text x="335" y="44.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">снимки</text>
+<rect x="311.6" y="156.0" width="96.8" height="16" fill="#FFFFFF"/>
+<text x="360" y="168.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">текущая версия</text>
+<rect x="679.5" y="35.0" width="41.0" height="16" fill="#FFFFFF"/>
+<text x="700" y="47.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">схемы</text>
+<rect x="1018.3" y="35.0" width="53.4" height="16" fill="#FFFFFF"/>
+<text x="1045" y="47.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">таблицы</text>
+<rect x="1373.3" y="35.0" width="53.4" height="16" fill="#FFFFFF"/>
+<text x="1400" y="47.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">колонки</text>
+<rect x="1133.3" y="229.0" width="53.4" height="30" fill="#FFFFFF"/>
+<text x="1160" y="241.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">ключи</text>
+<text x="1160" y="255.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">таблицы</text>
+<rect x="1027.6" y="423.0" width="34.8" height="30" fill="#FFFFFF"/>
+<text x="1045" y="435.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">цель</text>
+<text x="1045" y="449.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">FK</text>
+<rect x="1376.4" y="363.0" width="47.2" height="30" fill="#FFFFFF"/>
+<text x="1400" y="375.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">состав</text>
+<text x="1400" y="389.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">ключа</text>
+<rect x="1483.3" y="249.0" width="53.4" height="30" fill="#FFFFFF"/>
+<text x="1510" y="261.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">колонка</text>
+<text x="1510" y="275.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">ключа</text>
+<rect x="1730.2" y="426.0" width="59.6" height="44" fill="#FFFFFF"/>
+<text x="1760" y="438.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">колонка</text>
+<text x="1760" y="452.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">целевого</text>
+<text x="1760" y="466.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">ключа</text>
+<rect x="57.8" y="249.0" width="84.4" height="30" fill="#FFFFFF"/>
+<text x="100" y="261.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">пароль</text>
+<text x="100" y="275.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">(зашифрован)</text>
+<rect x="260.2" y="282.0" width="59.6" height="16" fill="#FFFFFF"/>
+<text x="290" y="294.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">проверки</text>
+<rect x="530.2" y="236.0" width="59.6" height="16" fill="#FFFFFF"/>
+<text x="560" y="248.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">исходный</text>
+<rect x="624.5" y="272.0" width="41.0" height="16" fill="#FFFFFF"/>
+<text x="645" y="284.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">новый</text>
+<rect x="673.3" y="355.0" width="53.4" height="16" fill="#FFFFFF"/>
+<text x="700" y="367.0" font-size="11.5" font-weight="400" font-style="italic" text-anchor="middle" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#1A1A1A">отличия</text>
+<text x="20" y="585" font-size="11" font-weight="400" font-style="italic" text-anchor="start" font-family="'Liberation Sans', Arial, Helvetica, sans-serif" fill="#555555">PK первичный ключ  ·  FK внешний ключ  ·  UQ входит в UNIQUE  ·  серым: допускает NULL  ·  две черты: ровно один  ·  кольцо с чертой: ноль или один  ·  вилка: много</text>
 </svg>

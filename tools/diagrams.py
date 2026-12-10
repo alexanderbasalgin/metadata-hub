@@ -1,5 +1,5 @@
 """Строит ER-диаграммы хранилища и базы шаблонов, функциональную схему и схемы двух функций
-(сравнение структуры и UPDATE по ключу) в SVG, PNG и .drawio.
+(сравнение структуры и UPDATE по ключу) в SVG, PNG и .drawio (оформление в стиле draw.io: цветные блоки, БД цилиндрами, таблицы с сеткой).
 
 Таблицы и колонки берутся из docs/diagrams/schema.json (каталог PostgreSQL после sql/meta.sql
 и sql/templates.sql), координаты и связи заданы здесь.
@@ -14,8 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "diagrams"
 SCHEMA = json.loads((OUT / "schema.json").read_text(encoding="utf-8"))
 HEAD, ROW = 28, 20
-LIGHT = dict(ink="#16242E", muted="#62727D", line="#7C8D98", panel="#FFFFFF", band="#E4EBEF",
-             accent="#0B6E8A", accentband="#CFE7EE", ground="#FFFFFF")
+ST = dict(ink="#1A1A1A", muted="#555555", nullable="#8C8C8C", key="#23446F", line="#333333", panel="#FFFFFF",
+          ground="#FFFFFF", none="none", shadow="#000000", grid="#C5D3E8",
+          tbl_head="#DAE8FC", tbl_edge="#6C8EBF", tbl_row="#F2F6FC",
+          acc_head="#FFE6CC", acc_edge="#D79B00", acc_row="#FFF7EC", accent="#C25E00",
+          module_fill="#DAE8FC", module_edge="#6C8EBF", agent_fill="#D5E8D4", agent_edge="#82B366",
+          store_fill="#FFF2CC", store_edge="#D6B656", ghost_edge="#999999",
+          group_fill="#F8F8F8", group_edge="#9E9E9E", group_ink="#333333")
 
 class Fig:
     def __init__(self, name, w, h, label):
@@ -47,8 +52,8 @@ def links(f):
 
 # ---------- описание диаграмм
 def er_meta():
-    f = Fig("er-meta", 1790, 600, "ER-диаграмма базы данных метаданных")
-    X = (20, 400, 730, 1060, 1390)
+    f = Fig("er-meta", 1840, 600, "ER-диаграмма базы данных метаданных")
+    X = (20, 400, 730, 1090, 1440)
     W = 270
     so = f.table("meta_v2", "source", X[0], 20, W)
     ss = f.table("meta_v2", "schema_snapshot", X[1], 20, W)
@@ -65,14 +70,14 @@ def er_meta():
     f.edge("source", "schema_snapshot", [(X[0] + W, rowy(so, 6)), (450, rowy(so, 6)), (450, ss["y"] + ss["h"])],
            "текущая версия", (360, rowy(so, 6) - 14), "opt", "opt")
     h(ss, 0, sc, 1, "схемы"); h(sc, 0, tb, 2, "таблицы"); h(tb, 0, co, 1, "колонки")
-    v(tb, cn, 1130, "ключи\nтаблицы")
-    f.edge("db_constraint", "db_constraint", [(X[3], rowy(cn, 6)), (1035, rowy(cn, 6)), (1035, rowy(cn, 0)), (X[3], rowy(cn, 0))],
-           "цель\nFK", (1040, rowy(cn, 3)), "many", "opt")
+    v(tb, cn, X[3] + 70, "ключи\nтаблицы")
+    f.edge("db_constraint", "db_constraint", [(X[3], rowy(cn, 6)), (X[3] - 45, rowy(cn, 6)), (X[3] - 45, rowy(cn, 0)), (X[3], rowy(cn, 0))],
+           "цель\nFK", (X[3] - 45, rowy(cn, 3)), "many", "opt")
     h(cn, 0, cc, 0, "состав\nключа")
-    v(co, cc, 1460, "колонка\nключа")
+    v(co, cc, X[4] + 70, "колонка\nключа")
     r = X[4] + W
-    f.edge("constraint_column", "constraint_column", [(r, rowy(cc, 5)), (r + 30, rowy(cc, 5)), (r + 30, rowy(cc, 2)), (r, rowy(cc, 2))],
-           "колонка\nцелевого\nключа", (r + 30, rowy(cc, 3) + 10), "many", "opt")
+    f.edge("constraint_column", "constraint_column", [(r, rowy(cc, 5)), (r + 50, rowy(cc, 5)), (r + 50, rowy(cc, 2)), (r, rowy(cc, 2))],
+           "колонка\nцелевого\nключа", (r + 50, rowy(cc, 3) + 10), "many", "opt")
     v(so, cr, 100, "пароль\n(зашифрован)", "one", "opt")
     f.edge("source", "diff_run", [(230, so["y"] + so["h"]), (230, 290), (350, 290), (350, rowy(dr, 1)), (X[1], rowy(dr, 1))],
            "проверки", (290, 290), "one", "many")
@@ -157,7 +162,7 @@ def flow_diff():
     f.edge("agent", "meta", [(970, 330), (860, 330)], "7. снимок\nструктуры", (915, 304), **A)
     f.edge("agent", "ext", [(1130, 220), (1290, 220)], "5. SELECT схем,\nтаблиц, колонок,\nключей", (1210, 186), **A)
     f.edge("ext", "agent", [(1290, 330), (1130, 330)], "6. строки\nкаталога", (1210, 304), **A)
-    f.edge("meta", "meta_db", [(640, 390), (640, 580)], "3. diff_run: running\n9. новый снимок,\ndiff_change, итог\nequal или different\n14. accepted_at,\ncurrent_snapshot_id", (560, 490), **A)
+    f.edge("meta", "meta_db", [(640, 390), (640, 580)], "3. diff_run: running\n9. новый снимок,\ndiff_change, итог\nequal или different\n14. accepted_at,\ncurrent_snapshot_id", (560, 505), **A)
     f.edge("meta_db", "meta", [(800, 580), (800, 390)], "3. адрес и пароль\nисточника\n8. принятый снимок", (890, 490), **A)
     f.notes.append((20, 725, "1-11 сравнение, 12-16 принятие. Снимок источника читается в одной транзакции REPEATABLE READ. Каждая проверка сохраняется с новым снимком и списком отличий (история)."))
     f.notes.append((20, 745, "Принятие (14) меняет только указатель текущей версии; если за это время другой пользователь принял иную версию, принятие отклоняется и нужно сравнить заново."))
@@ -194,105 +199,123 @@ def flow_update():
     return f
 
 # ---------- SVG
-def c(mode, key):
-    return LIGHT[key] if mode == "file" else f"var(--d-{key})"
+SANS = "'Liberation Sans', Arial, Helvetica, sans-serif"
+BOX = {  # заливка, обводка, толщина, пунктир, скругление
+    "module": ("module_fill", "module_edge", 1.4, False, 8),
+    "screen": ("panel", "module_edge", 1.4, False, 8),
+    "agent": ("agent_fill", "agent_edge", 1.4, False, 8),
+    "ghost": ("panel", "ghost_edge", 1.3, True, 8),
+}
+COLW_KEY, COLW_TYPE = 60, 78
 
-def paint(mode, attr, key):
-    return f'{attr}="{LIGHT[key]}"' if mode == "file" else f'style="{attr}:var(--d-{key})"'
-
-def svg(f, mode):
-    SANS = "'DejaVu Sans', Arial, sans-serif" if mode == "file" else "var(--sans)"
-    MONO = "'DejaVu Sans Mono', monospace" if mode == "file" else "var(--mono)"
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {f.w} {f.h}" role="img" aria-label={quoteattr(f.label)}>']
-    if mode == "file":
-        o.append(f'<rect width="{f.w}" height="{f.h}" fill="{LIGHT["ground"]}"/>')
-    P = lambda a, k: paint(mode, a, k)
-    def text(x, y, s, size, key="ink", anchor="start", weight=400, font=SANS):
-        look = (f'font-family="{font}" fill="{LIGHT[key]}"' if mode == "file"
-                else f'style="font-family:{font};fill:var(--d-{key})"')
-        return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" {look}>{escape(s)}</text>'
-    def stroke(key, w=1.2, dash=False):
-        d = ' stroke-dasharray="6 4"' if dash else ""
-        return f'fill="none" stroke-width="{w}"{d} ' + P("stroke", key)
+def svg(f):
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {f.w} {f.h}" role="img" aria-label={quoteattr(f.label)}>',
+         f'<rect width="{f.w}" height="{f.h}" fill="{ST["ground"]}"/>']
+    def text(x, y, s, size, key="ink", anchor="start", weight=400, italic=False):
+        it = ' font-style="italic"' if italic else ""
+        return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}"{it} text-anchor="{anchor}" '
+                f'font-family="{SANS}" fill="{ST[key]}">{escape(s)}</text>')
+    def rect(x, y, w, h, fill, edge, wid=1.3, dash=False, rx=0):
+        d = ' stroke-dasharray="7 4"' if dash else ""
+        return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{ST[fill]}" stroke="{ST[edge]}" stroke-width="{wid}"{d}/>'
+    def shadow(x, y, w, h, rx=0):
+        return f'<rect x="{x + 3}" y="{y + 3}" width="{w}" height="{h}" rx="{rx}" fill="{ST["shadow"]}" fill-opacity="0.12"/>'
+    def stroke(key, w=1.3, dash=False):
+        d = ' stroke-dasharray="7 4"' if dash else ""
+        return f'fill="none" stroke-width="{w}"{d} stroke="{ST[key]}" stroke-linejoin="round"'
+    def body_text(b, top=0):
+        x, y, w, h = b["x"], b["y"] + top, b["w"], b["h"] - top
+        total = 18 + 16 * len(b["lines"]); ty = y + (h - total) / 2 + 14
+        r = [text(x + 14, ty, b["title"], 13.5, weight=700)]
+        for i, l in enumerate(b["lines"]):
+            r.append(text(x + 14, ty + 19 + 16 * i, l, 11.5, "muted"))
+        return r
     for b in f.boxes:
         x, y, w, h, k = b["x"], b["y"], b["w"], b["h"], b["kind"]
         if k == "actor":
-            cx = x + w / 2; st = stroke("ink", 1.6)
-            o.append(f'<circle cx="{cx}" cy="{y + 18}" r="14" {st}/>')
+            cx = x + w / 2; st = stroke("line", 1.8)
+            o.append(f'<circle cx="{cx}" cy="{y + 18}" r="14" fill="{ST["module_fill"]}" stroke="{ST["line"]}" stroke-width="1.8"/>')
             for p1, p2 in (((cx, y + 32), (cx, y + 82)), ((cx - 26, y + 50), (cx + 26, y + 50)),
-                         ((cx, y + 82), (cx - 22, y + 118)), ((cx, y + 82), (cx + 22, y + 118))):
-                o.append(f'<line x1="{p1[0]}" y1="{p1[1]}" x2="{p2[0]}" y2="{p2[1]}" {st}/>')
-            o.append(text(cx, y + 140, b["title"], 13, anchor="middle", weight=700))
+                           ((cx, y + 82), (cx - 22, y + 118)), ((cx, y + 82), (cx + 22, y + 118))):
+                o.append(f'<line x1="{p1[0]}" y1="{p1[1]}" x2="{p2[0]}" y2="{p2[1]}" {st} stroke-linecap="round"/>')
+            o.append(text(cx, y + 140, b["title"], 13.5, anchor="middle", weight=700))
             continue
         if k == "group":
-            o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" stroke-width="1.2" stroke-dasharray="6 4" fill="none" {P("stroke", "line")}/>')
-            o.append(text(x + 16, y + 26, b["title"], 13.5, weight=700))
-            if b["lines"]: o.append(text(x + 16, y + 44, b["lines"][0], 11, "muted"))
+            o.append(rect(x, y, w, h, "group_fill", "group_edge", 1.3, True, 10))
+            o.append(text(x + 16, y + 26, b["title"], 14, "group_ink", weight=700))
+            if b["lines"]: o.append(text(x + 16, y + 44, b["lines"][0], 11.5, "muted"))
             continue
-        fillk = {"store": "band", "ghost": "panel"}.get(k, "panel")
-        dash = ' stroke-dasharray="6 4"' if k == "ghost" else ""
-        wid = 1.8 if k == "store" else 1.2
-        o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" stroke-width="{wid}"{dash} '
-                 f'style="fill:{c(mode, fillk)};stroke:{c(mode, "line")}"/>' if mode != "file" else
-                 f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" stroke-width="{wid}"{dash} fill="{LIGHT[fillk]}" stroke="{LIGHT["line"]}"/>')
-        total = 18 + 16 * len(b["lines"]); ty = y + (h - total) / 2 + 14
-        o.append(text(x + 14, ty, b["title"], 13, weight=700))
-        for i, l in enumerate(b["lines"]):
-            o.append(text(x + 14, ty + 19 + 16 * i, l, 11, "muted"))
+        if k == "store":
+            ry = min(12, h * 0.12)
+            o.append(f'<path d="M{x + 3},{y + ry + 3} v{h - 2 * ry} a{w / 2},{ry} 0 0 0 {w},0 v{-(h - 2 * ry)} z" fill="{ST["shadow"]}" fill-opacity="0.12"/>')
+            o.append(f'<path d="M{x},{y + ry} v{h - 2 * ry} a{w / 2},{ry} 0 0 0 {w},0 v{-(h - 2 * ry)} a{w / 2},{ry} 0 0 0 {-w},0 z" '
+                     f'fill="{ST["store_fill"]}" stroke="{ST["store_edge"]}" stroke-width="1.5"/>')
+            o.append(f'<path d="M{x},{y + ry} a{w / 2},{ry} 0 0 0 {w},0" fill="none" stroke="{ST["store_edge"]}" stroke-width="1.5"/>')
+            o += body_text(b, int(ry))
+            continue
+        fill, edge, wid, dash, rx = BOX.get(k, BOX["module"])
+        if not dash: o.append(shadow(x, y, w, h, rx))
+        o.append(rect(x, y, w, h, fill, edge, wid, dash, rx))
+        o += body_text(b)
     for t in f.tables:
         x, y, w, h = t["x"], t["y"], t["w"], t["h"]
-        band = "accentband" if t["accent"] else "band"
-        edge = "accent" if t["accent"] else "line"
-        if mode == "file":
-            o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{LIGHT["panel"]}" stroke="{LIGHT[edge]}" stroke-width="1.3"/>')
-            o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{HEAD}" rx="3" fill="{LIGHT[band]}" stroke="{LIGHT[edge]}" stroke-width="1.3"/>')
-        else:
-            o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" stroke-width="1.3" style="fill:var(--d-panel);stroke:var(--d-{edge})"/>')
-            o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{HEAD}" rx="3" stroke-width="1.3" style="fill:var(--d-{band});stroke:var(--d-{edge})"/>')
-        o.append(text(x + 10, y + 19, t["title"], 12.5, weight=700, font=MONO))
+        a = t["accent"]
+        head, edge, alt = ("acc_head", "acc_edge", "acc_row") if a else ("tbl_head", "tbl_edge", "tbl_row")
+        o.append(shadow(x, y, w, h))
+        o.append(rect(x, y, w, h, "panel", edge))
+        for i in range(len(t["rows"])):
+            if i % 2: o.append(f'<rect x="{x}" y="{y + HEAD + ROW * i}" width="{w}" height="{ROW}" fill="{ST[alt]}"/>')
+            if i: o.append(f'<line x1="{x}" y1="{y + HEAD + ROW * i}" x2="{x + w}" y2="{y + HEAD + ROW * i}" stroke="{ST["grid"]}" stroke-width="0.8"/>')
+        for cx in (x + COLW_KEY, x + w - COLW_TYPE):
+            o.append(f'<line x1="{cx}" y1="{y + HEAD}" x2="{cx}" y2="{y + h}" stroke="{ST["grid"]}" stroke-width="0.8"/>')
+        o.append(rect(x, y, w, HEAD, head, edge))
+        o.append(rect(x, y, w, h, "none", edge))
+        o.append(text(x + w / 2, y + 19, t["title"], 13, weight=700, anchor="middle"))
         for i, r in enumerate(t["rows"]):
             ry = y + HEAD + ROW * i + 14
-            key = "muted" if r["null"] else "ink"
             if r["mark"]:
-                o.append(text(x + 8, ry, r["mark"].strip().replace(" ", "/"), 9, "accent", weight=700, font=MONO))
-            o.append(text(x + 60, ry, r["name"], 11, key, font=MONO))
-            o.append(text(x + w - 8, ry, r["type"], 9.5, "muted", "end", font=MONO))
+                o.append(text(x + COLW_KEY / 2, ry, r["mark"].strip().replace(" ", "/"), 9 if len(r["mark"].strip()) > 5 else 9.5, "key", "middle", weight=700))
+            o.append(text(x + COLW_KEY + 8, ry, r["name"], 11.5, "nullable" if r["null"] else "ink"))
+            o.append(text(x + w - COLW_TYPE + 8, ry, r["type"], 10.5, "muted"))
     def ends(p, q, kind, key):
         """q лежит на границе сущности, p на линии перед ней."""
         dx = (q[0] > p[0]) - (q[0] < p[0]); dy = (q[1] > p[1]) - (q[1] < p[1])
         nx, ny = -dy, dx; x, y = q; s = []
         def seg(a, b): s.append(f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" {stroke(key)}/>')
-        def tick(d): seg((x - dx * d + nx * 6, y - dy * d + ny * 6), (x - dx * d - nx * 6, y - dy * d - ny * 6))
+        def tick(d): seg((x - dx * d + nx * 7, y - dy * d + ny * 7), (x - dx * d - nx * 7, y - dy * d - ny * 7))
         if kind == "many":
-            b = (x - dx * 12, y - dy * 12)
-            seg(b, (x + nx * 6, y + ny * 6)); seg(b, (x - nx * 6, y - ny * 6))
+            b = (x - dx * 13, y - dy * 13)
+            seg(b, (x + nx * 7, y + ny * 7)); seg(b, (x - nx * 7, y - ny * 7))
         elif kind == "one":
             tick(6); tick(11)
         elif kind == "opt":
             tick(6)
-            s.append(f'<circle cx="{x - dx * 14}" cy="{y - dy * 14}" r="4" stroke-width="1.2" ' +
-                     (f'fill="{LIGHT["panel"]}" stroke="{LIGHT[key]}"/>' if mode == "file" else f'style="fill:var(--d-panel);stroke:var(--d-{key})"/>'))
+            s.append(f'<circle cx="{x - dx * 15}" cy="{y - dy * 15}" r="4.5" stroke-width="1.3" fill="{ST["panel"]}" stroke="{ST[key]}"/>')
         elif kind == "arrow":
-            pts = f"{x},{y} {x - dx * 9 + nx * 4.5},{y - dy * 9 + ny * 4.5} {x - dx * 9 - nx * 4.5},{y - dy * 9 - ny * 4.5}"
-            s.append(f'<polygon points="{pts}" {P("fill", key)}/>')
+            pts = f"{x},{y} {x - dx * 11 + nx * 5},{y - dy * 11 + ny * 5} {x - dx * 11 - nx * 5},{y - dy * 11 - ny * 5}"
+            s.append(f'<polygon points="{pts}" fill="{ST[key]}"/>')
         return s
+    er = f.name.startswith("er-")
     for e in f.edges:
-        key = "accent" if e["accent"] else "line" if f.name.startswith("er-") else "ink"
+        key = "accent" if e["accent"] else "line"
         pts = " ".join(f"{x},{y}" for x, y in e["pts"])
-        o.append(f'<polyline points="{pts}" {stroke(key, 1.8 if e["accent"] else 1.2, e["dashed"])}/>')
+        o.append(f'<polyline points="{pts}" {stroke(key, 2.2 if e["accent"] else 1.3, e["dashed"])}/>')
         o += ends(e["pts"][-2], e["pts"][-1], e["end"], key)
         if e["start"]: o += ends(e["pts"][1], e["pts"][0], e["start"], key)
+    groups = [g for g in f.boxes if g["kind"] == "group"]
     for e in f.edges:
         if not e["label"]: continue
         lines = e["label"].split("\n"); x, y = e["at"]
-        wide = max(len(l) for l in lines) * 6.4 + 8; hh = 14 * len(lines) + 2
-        ground = "ground"
-        o.append(f'<rect x="{x - wide / 2}" y="{y - hh / 2}" width="{wide}" height="{hh}" ' +
-                 (f'fill="{LIGHT[ground]}"/>' if mode == "file" else 'style="fill:var(--d-ground)"/>'))
+        wide = max(len(l) for l in lines) * 6.2 + 10; hh = 14 * len(lines) + 2
+        inside = any(g["x"] < x < g["x"] + g["w"] and g["y"] < y < g["y"] + g["h"] for g in groups)
+        o.append(f'<rect x="{x - wide / 2}" y="{y - hh / 2}" width="{wide}" height="{hh}" fill="{ST["group_fill" if inside else "ground"]}"/>')
         for i, l in enumerate(lines):
-            o.append(text(x, y - hh / 2 + 12 + 14 * i, l, 11, "accent" if e["accent"] else "ink", "middle", 700 if e["accent"] else 400))
+            o.append(text(x, y - hh / 2 + 12 + 14 * i, l, 11.5, "accent" if e["accent"] else "ink", "middle",
+                          700 if e["accent"] else 400, italic=er))
+    for g in groups:  # рамка группы поверх подложек подписей
+        o.append(rect(g["x"], g["y"], g["w"], g["h"], "none", "group_edge", 1.3, True, 10))
     for x, y, s in f.notes:
-        o.append(text(x, y, s, 10.5, "muted"))
+        o.append(text(x, y, s, 11, "muted", italic=True))
     o.append("</svg>")
     return "\n".join(o)
 
@@ -301,39 +324,46 @@ def drawio(f):
     cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
     geo = {}
     A = quoteattr
+    FONT = "fontFamily=Liberation Sans;"
     for t in f.tables:
-        fill = LIGHT["accentband"] if t["accent"] else LIGHT["band"]
-        cells.append(f'<mxCell id={A(t["id"])} value={A(t["title"])} style="swimlane;fontStyle=1;startSize={HEAD};fillColor={fill};swimlaneFillColor=#FFFFFF;fontFamily=Courier New;align=left;spacingLeft=8;collapsible=0;" vertex="1" parent="1"><mxGeometry x="{t["x"]}" y="{t["y"]}" width="{t["w"]}" height="{t["h"]}" as="geometry"/></mxCell>')
+        head, edge = (ST["acc_head"], ST["acc_edge"]) if t["accent"] else (ST["tbl_head"], ST["tbl_edge"])
+        cells.append(f'<mxCell id={A(t["id"])} value={A(t["title"])} style="swimlane;fontStyle=1;startSize={HEAD};fillColor={head};strokeColor={edge};swimlaneFillColor=#FFFFFF;{FONT}shadow=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="{t["x"]}" y="{t["y"]}" width="{t["w"]}" height="{t["h"]}" as="geometry"/></mxCell>')
         geo[t["id"]] = t
         for i, r in enumerate(t["rows"]):
             mark = r["mark"].strip().replace(" ", "/")
             val = f'{mark + " " if mark else ""}{r["name"]} : {r["type"]}'
-            colr = LIGHT["muted"] if r["null"] else LIGHT["ink"]
-            cells.append(f'<mxCell id={A(t["id"] + "_" + r["name"])} value={A(val)} style="text;fontFamily=Courier New;fontSize=11;align=left;spacingLeft=8;fontColor={colr};" vertex="1" parent={A(t["id"])}><mxGeometry y="{HEAD + ROW * i}" width="{t["w"]}" height="{ROW}" as="geometry"/></mxCell>')
+            colr = ST["nullable"] if r["null"] else ST["ink"]
+            cells.append(f'<mxCell id={A(t["id"] + "_" + r["name"])} value={A(val)} style="text;{FONT}fontSize=11;align=left;spacingLeft=8;fontColor={colr};" vertex="1" parent={A(t["id"])}><mxGeometry y="{HEAD + ROW * i}" width="{t["w"]}" height="{ROW}" as="geometry"/></mxCell>')
     for b in f.boxes:
         geo[b["id"]] = b
         val = f'<b>{escape(b["title"])}</b>' + "".join(f"<br>{escape(l)}" for l in b["lines"])
         k = b["kind"]
         if k == "actor":
-            cells.append(f'<mxCell id={A(b["id"])} value={A(b["title"])} style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="{b["x"] + b["w"] / 2 - 15}" y="{b["y"]}" width="30" height="118" as="geometry"/></mxCell>')
+            cells.append(f'<mxCell id={A(b["id"])} value={A(b["title"])} style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontStyle=1;{FONT}fillColor={ST["module_fill"]};" vertex="1" parent="1"><mxGeometry x="{b["x"] + b["w"] / 2 - 15}" y="{b["y"]}" width="30" height="118" as="geometry"/></mxCell>')
             continue
-        st = {"group": "dashed=1;fillColor=none;verticalAlign=top;", "ghost": "dashed=1;fillColor=#FFFFFF;",
-              "store": f'fillColor={LIGHT["band"]};strokeWidth=2;'}.get(k, "fillColor=#FFFFFF;")
-        cells.append(f'<mxCell id={A(b["id"])} value={A(val)} style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=10;{st}" vertex="1" parent="1"><mxGeometry x="{b["x"]}" y="{b["y"]}" width="{b["w"]}" height="{b["h"]}" as="geometry"/></mxCell>')
+        if k == "store":
+            st = f'shape=cylinder3;size=12;boundedLbl=1;fillColor={ST["store_fill"]};strokeColor={ST["store_edge"]};shadow=1;'
+        elif k == "group":
+            st = f'rounded=1;arcSize=3;dashed=1;fillColor={ST["group_fill"]};strokeColor={ST["group_edge"]};verticalAlign=top;'
+        else:
+            fill, edge, _, dash, _ = BOX.get(k, BOX["module"])
+            st = f'rounded=1;arcSize=6;fillColor={ST[fill]};strokeColor={ST[edge]};' + ("dashed=1;" if dash else "shadow=1;")
+        cells.append(f'<mxCell id={A(b["id"])} value={A(val)} style="{st}html=1;whiteSpace=wrap;align=left;spacingLeft=10;{FONT}" vertex="1" parent="1"><mxGeometry x="{b["x"]}" y="{b["y"]}" width="{b["w"]}" height="{b["h"]}" as="geometry"/></mxCell>')
     arrow = {"many": "ERmany", "one": "ERmandOne", "opt": "ERzeroToOne", "arrow": "block", None: "none"}
     for i, e in enumerate(f.edges):
         a, b = geo[e["a"]], geo[e["b"]]
         (sx, sy), (tx, ty) = e["pts"][0], e["pts"][-1]
-        st = (f'edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow={arrow[e["start"]]};endArrow={arrow[e["end"]]};'
+        st = (f'edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;{FONT}startArrow={arrow[e["start"]]};endArrow={arrow[e["end"]]};'
               f'exitX={(sx - a["x"]) / a["w"]:.4f};exitY={(sy - a["y"]) / a["h"]:.4f};exitPerimeter=0;'
               f'entryX={(tx - b["x"]) / b["w"]:.4f};entryY={(ty - b["y"]) / b["h"]:.4f};entryPerimeter=0;'
-              + ("dashed=1;" if e["dashed"] else "") + (f'strokeColor={LIGHT["accent"]};strokeWidth=2;' if e["accent"] else ""))
+              + ("dashed=1;" if e["dashed"] else "")
+              + (f'strokeColor={ST["accent"]};strokeWidth=2;fontColor={ST["accent"]};fontStyle=1;' if e["accent"] else f'strokeColor={ST["line"]};'))
         pts = "".join(f'<mxPoint x="{x}" y="{y}"/>' for x, y in e["pts"][1:-1])
         val = (e["label"] or "").replace("\n", "<br>")
         cells.append(f'<mxCell id="e{i}" value={A(val)} style={A(st)} edge="1" parent="1" source={A(e["a"])} target={A(e["b"])}><mxGeometry relative="1" as="geometry">' +
                      (f'<Array as="points">{pts}</Array>' if pts else "") + '</mxGeometry></mxCell>')
     for i, (x, y, s) in enumerate(f.notes):
-        cells.append(f'<mxCell id="n{i}" value={A(s)} style="text;align=left;fontSize=10;fontColor={LIGHT["muted"]};" vertex="1" parent="1"><mxGeometry x="{x}" y="{y - 14}" width="{f.w - 40}" height="20" as="geometry"/></mxCell>')
+        cells.append(f'<mxCell id="n{i}" value={A(s)} style="text;align=left;{FONT}fontSize=10;fontStyle=2;fontColor={ST["muted"]};" vertex="1" parent="1"><mxGeometry x="{x}" y="{y - 14}" width="{f.w - 40}" height="20" as="geometry"/></mxCell>')
     return (f'<mxfile host="app.diagrams.net"><diagram name={A(f.label)}><mxGraphModel dx="{f.w}" dy="{f.h}" grid="1" gridSize="10" page="1" pageWidth="{f.w}" pageHeight="{f.h}"><root>'
             + "".join(cells) + "</root></mxGraphModel></diagram></mxfile>\n")
 
@@ -342,10 +372,9 @@ if __name__ == "__main__":
     import cairosvg, xml.dom.minidom as md
     for build in FIGS:
         f = build()
-        s = svg(f, "file")
+        s = svg(f)
         (OUT / f"{f.name}.svg").write_text(s, encoding="utf-8")
         cairosvg.svg2png(bytestring=s.encode(), write_to=str(OUT / f"{f.name}.png"), output_width=f.w * 2)
         d = drawio(f); md.parseString(d)
         (OUT / f"{f.name}.drawio").write_text(d, encoding="utf-8")
-        (OUT / f"{f.name}.page.svg").write_text(svg(f, "page"), encoding="utf-8")
         print(f.name, "ok")
