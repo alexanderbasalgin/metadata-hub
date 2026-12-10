@@ -2,7 +2,7 @@
 {% block title %}Шаблон {{ tpl.name }}{% endblock %}
 {% block main %}
 <div class="head">
-  <h1>{{ tpl.name }} <span class="tag">{{ tpl.kind }}</span></h1>
+  <h1>{{ tpl.name }} <span class="tag">INSERT</span></h1>
   <form method="post" action="{{ url_for('template_delete', template_id=tpl.template_id) }}" onsubmit="return confirm('Удалить шаблон? История запусков останется.')">
     <button class="btn light">Удалить</button>
   </form>
@@ -34,7 +34,7 @@
 
 {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
 {% if result %}
-<div class="flash ok">Запуск {{ run_id }}: {% if tpl.kind == 'SELECT' %}строк {{ result.rowcount }}{% if result.truncated %}, показаны первые {{ result.rowcount }}{% endif %}{% else %}вставлено строк: {{ result.rowcount }}{% endif %}, {{ result.elapsed_ms }} мс</div>
+<div class="flash ok">Запуск {{ run_id }}: вставлено строк: {{ result.rowcount }}, {{ result.elapsed_ms }} мс</div>
 <div class="scroll">
 <table class="grid data">
   <thead><tr>{% for c in result.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>

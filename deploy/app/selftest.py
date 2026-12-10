@@ -117,24 +117,7 @@ def main():
     r = client.post("/insert/f1/f1/lap", data=dict(new_lap, **{"v:number": "999"}, action="check"))
     check("Формула-1: interval и identity, проверка вставки проходит", "Проверка прошла" in text(r) and "selftest_lap" in text(r))
 
-    print("== Шаблоны")
-    r = client.get("/browse/tpch/tpch/lineitem?fc0=l_partkey&fo0=%3D&fv0=5")
-    m = re.search(r'name="sql" value="([^"]*)".*?name="params" value="([^"]*)"', text(r), re.S)
-    import html
-    sql, params = html.unescape(m.group(1)), html.unescape(m.group(2))
-    r = client.post("/templates/new", data=dict(name="selftest select", kind="SELECT", source="tpch", schema="tpch",
-                                                table="lineitem", sql=sql, params=params), follow_redirects=True)
-    tid = re.search(r"/templates/(\d+)/delete", text(r))
-    check("шаблон SELECT сохранён с экрана просмотра", tid is not None)
-    if tid:
-        tid = int(tid.group(1)); made_templates.append(tid)
-        r = client.post(f"/templates/{tid}", data={"p1": "5"})
-        check("запуск SELECT с сохранённым параметром", "строк" in text(r) and "OK" in text(r))
-        r = client.post(f"/templates/{tid}", data={"p1": "abc"})
-        check("неверный параметр: запуск FAILED с причиной", "нужно целое число" in text(r))
-    r = client.post("/templates/new", data=dict(name="selftest select", kind="SELECT", source="tpch", schema="tpch",
-                                                table="lineitem", sql=sql, params=params), follow_redirects=True)
-    check("повтор имени шаблона отклонён", "уже есть" in text(r))
+    print("== Шаблоны INSERT")
     r = client.post("/insert/tpch/tpch/nation", data=dict(nation, **{"v:n_nationkey": "1"}, action="template", tpl_name="selftest insert"),
                     follow_redirects=True)
     tid2 = re.search(r"/templates/(\d+)/delete", text(r))
@@ -143,24 +126,30 @@ def main():
         tid2 = int(tid2.group(1)); made_templates.append(tid2)
         r = client.post(f"/templates/{tid2}", data={"p1": "1", "p2": "Selftest", "p3": "1", "n4": "on"})
         check("запуск INSERT: повтор PK отклонён БД, история FAILED", "уже есть" in text(r) and "FAILED" in text(r))
+        r = client.post(f"/templates/{tid2}", data={"p1": "abc", "p2": "Selftest", "p3": "1", "n4": "on"})
+        check("неверный параметр: запуск FAILED с причиной", "нужно целое число" in text(r))
+        r = client.post(f"/templates/{tid2}", data={"p1": "98", "p2": "Selftest", "p3": "99", "n4": "on"})
+        check("запуск INSERT: нет родителя FK, в сообщении введённое значение", "= (99)" in text(r) and "FAILED" in text(r))
+    r = client.post("/insert/tpch/tpch/nation", data=dict(nation, action="template", tpl_name="selftest insert"), follow_redirects=True)
+    check("повтор имени шаблона отклонён", "уже есть" in text(r))
     bad = templates.save
-    for name, kind, q, expect in (("selftest bad1", "SELECT", "SELECT 1; DELETE FROM tpch.region", "одну команду"),
-                                  ("selftest bad2", "SELECT", "DELETE FROM tpch.region", "начинаться с SELECT")):
+    for name, q, expect in (("selftest bad1", "INSERT INTO tpch.region VALUES (98, 'x', 'y'); DELETE FROM tpch.region", "одну команду"),
+                            ("selftest bad2", "DELETE FROM tpch.region", "начинаться с INSERT"),
+                            ("selftest bad3", "SELECT * FROM tpch.region", "начинаться с INSERT")):
         try:
-            made_templates.append(bad(name, kind, "tpch", "tpch", "region", q, []))
-            check(f"опасный шаблон отклонён: {q}", False)
+            made_templates.append(bad(name, "tpch", "tpch", "region", q, []))
+            check(f"шаблон не INSERT отклонён: {q}", False)
         except Exception as e:
-            check(f"опасный шаблон отклонён: {q}", expect in str(e), str(e))
-    # SELECT-шаблон исполняется в транзакции READ ONLY, даже если текст изменили в БД
-    with templates._db() as cur:
-        cur.execute("""INSERT INTO tpl.template (template_name, template_kind, source_code, schema_name, table_name, sql_text)
-                       VALUES ('selftest ro', 'SELECT', 'tpch', 'tpch', 'region', 'SELECT lo_create(0)') RETURNING template_id""")
-        made_templates.append(cur.fetchone()[0])
+            check(f"шаблон не INSERT отклонён: {q}", expect in str(e), str(e))
+    # БД шаблонов сама не примет другой запрос, даже если писать в неё напрямую
     try:
-        templates.run(made_templates[-1])
-        check("SELECT-шаблон не может писать", False)
+        with templates._db() as cur:
+            cur.execute("""INSERT INTO tpl.template (template_name, source_code, schema_name, table_name, sql_text)
+                           VALUES ('selftest select', 'tpch', 'tpch', 'region', 'SELECT 1') RETURNING template_id""")
+            made_templates.append(cur.fetchone()[0])
+        check("CHECK БД шаблонов не пускает SELECT", False)
     except Exception as e:
-        check("SELECT-шаблон не может писать (READ ONLY)", "только для чтения" in str(e), str(e)[:100])
+        check("CHECK БД шаблонов не пускает SELECT", "check" in str(e).lower(), str(e)[:100])
 
     print("== Сверка: порча хранилища находится и исправляется")
     with catalog._db() as cur:

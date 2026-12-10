@@ -121,1044 +121,491 @@
 % =====================================================================
 \section{Постановка задачи}
 
-Требуется разработать систему, которая хранит структуру (метаданные) нескольких независимых внешних баз данных
-в собственном хранилище метаданных. Система должна уметь проверять, что в хранилище и во внешних базах описано одно и то же,
-показывать, чем именно они отличаются (diff), и переносить найденные отличия в хранилище.
+\subsection{Общая постановка задачи}
 
-По метаданным из хранилища интерфейс показывает данные таблиц внешних баз и строит форму вставки одной записи,
-в которой есть все атрибуты выбранной таблицы. Структуру таблиц интерфейс берет только из хранилища, а не из самих источников.
-Ранее набранные запросы сохраняются в отдельной базе шаблонов и выполняются из интерфейса повторно.
+Цель работы - спроектировать систему, которая хранит структуру (метаданные) произвольного числа независимых внешних баз данных
+в собственном хранилище метаданных и по этой структуре дает работать с данными внешних баз.
 
-Система включает три внешние базы данных, хранилище метаданных и базу шаблонов. Это пять независимых экземпляров PostgreSQL,
-каждый в своем контейнере Docker и со своими учетными записями. Внешние базы не знают друг о друге,
-а приложение обращается к каждой из них через отдельного агента, которому известны только креды своей базы.
+Система должна:
+\begin{itemize}
+    \item загружать структуру внешних баз в хранилище: схемы, таблицы, колонки, первичные, уникальные и внешние ключи, в том числе составные, и ограничения CHECK;
+    \item проверять, совпадает ли хранилище с внешними базами, показывать отличия (diff) и переносить их в хранилище;
+    \item показывать строки таблиц внешних баз с фильтром по правилу «И», сортировкой и постраничным выводом;
+    \item строить форму вставки одной записи со всеми атрибутами таблицы и выполнять INSERT;
+    \item сохранять запросы INSERT как шаблоны в отдельной базе и выполнять их повторно с новыми значениями.
+\end{itemize}
+
+Структуру таблиц интерфейс берет только из хранилища метаданных, а не из самих внешних баз.
+
+\subsection{Техническая постановка задачи}
+
+Система состоит из независимых экземпляров PostgreSQL, каждый в своем контейнере Docker, со своим томом и своими учетными записями:
+внешние базы данных (источники), хранилище метаданных и база шаблонов. Внешних баз может быть сколько угодно: их список задан в файле
+sources.json, и чтобы подключить новую базу, достаточно добавить в него строку и пароли в .env, код при этом не меняется.
+В работе подключены три внешние базы (LEGO, Формула-1, TPC-H), для проверки добавлялась четвертая (demo).
+
+Внешние базы не знают друг о друге. Приложение обращается к каждой из них через отдельного агента, которому известны только креды своей базы:
+роль \_ro для чтения и роль \_rw для вставки. Хранилище метаданных паролей не хранит.
 
 Условия:
-
 \begin{itemize}
     \item СУБД: PostgreSQL 17;
     \item Контейнеризация: Docker, Docker Compose;
-    \item Количество внешних баз данных: три, в каждой не менее 200 000 записей;
-    \item Хранилище метаданных: собственная реляционная схема (нормализованная), в которую попадает information_schema источников;
-    \item Составные ключи: первичные, уникальные и внешние ключи из нескольких колонок хранятся без потерь;
-    \item Проверка совпадения хранилища с источниками и программа diff с применением отличий;
-    \item Интерфейс: схема только из хранилища, просмотр данных таблиц;
-    \item Запрос: вывод строк таблицы с фильтром, сортировкой и постраничным просмотром;
+    \item Количество внешних баз данных: произвольное (список в sources.json), в каждой не менее 200 000 записей;
+    \item Хранилище метаданных: нормализованная схема, данные из information_schema и pg_constraint источников;
+    \item Составные ключи: хранятся без потерь, с порядком колонок и парами «колонка - колонка родителя»;
+    \item Сверка хранилища с источниками, вывод отличий и их применение;
     \item Правило фильтра: «И»;
-    \item INSERT одной записи: все атрибуты таблицы в форме, заполнение, вставка;
-    \item Отдельная база шаблонов, выполнение шаблонов из интерфейса;
+    \item Запрос: просмотр строк (SELECT) и вставка одной записи (INSERT);
+    \item База шаблонов: хранит только шаблоны INSERT;
     \item Разные креды для разных баз данных;
     \item Язык: Python 3.12, веб-интерфейс на Flask, драйвер psycopg2.
 \end{itemize}
 
-\newpage
-% =====================================================================
-\section{Базы-источники}
+Функциональная схема системы представлена на рисунке \ref{fig:task_arch}. Интерфейс не подключается к базам, структура таблиц берется
+только из хранилища, а во внешнюю базу ходит только ее агент.
 
-Внешние базы выбирались так, чтобы каждая проверяла хранилище по-своему: большой объем данных,
-составные первичные ключи, составные уникальные ограничения, составные внешние ключи и колонки, входящие сразу в несколько ключей.
-Все три базы загружены целиком, объем посчитан через COUNT(*) по всем таблицам, ключи взяты из pg_constraint
-(см. табл. \ref{tab:sources}).
+\athreeschema{../docs/diagrams/functional.png}{Функциональная схема системы}{fig:task_arch}
 
-\begin{table}[H]
-    \centering
-    \small
-    \caption{Сравнение баз-источников}
-    \label{tab:sources}
-    \begin{tabular}{|l|r|r|r|}
-        \hline
-         & LEGO & Формула-1 & TPC-H \\ \hline
-        Записей & 1 920 406 & 903 085 & 432 844 \\ \hline
-        Схем / таблиц / колонок & 1 / 12 / 49 & 1 / 18 / 169 & 1 / 8 / 61 \\ \hline
-        Составных PK & 4 из 12 & 0 из 18 & 2 из 8 \\ \hline
-        Составных UNIQUE & 1 из 3 & 7 из 31 & 0 \\ \hline
-        Составных FK & 0 из 14 & 0 из 29 & 1 из 10 \\ \hline
-        Колонок сразу в двух FK & 0 & 0 & 2 \\ \hline
-        Ограничений CHECK & 13 & 36 & 0 \\ \hline
-    \end{tabular}
-\end{table}
+Подробно две функции показаны на рисунках \ref{fig:flow_diff} и \ref{fig:flow_insert}: какой компонент кого вызывает и что передает,
+номера на стрелках задают порядок шагов.
 
-\subsection{База данных: LEGO}
+Сверка (рис. \ref{fig:flow_diff}). Пользователь нажимает «Сверить» (1), интерфейс вызывает каталог (2), каталог записывает запуск в
+meta.sync_run (3) и просит агента прочитать структуру источника (4). Агент под ролью \_ro читает information_schema и pg_constraint (5, 6)
+и возвращает живой снимок (7). Каталог берет сохраненный снимок из хранилища (8), сравнивает объекты по путям «схема.таблица.объект»
+и записывает каждое отличие в meta.diff_item с итогом SAME или DIFF (9). Таблица отличий выводится пользователю (10, 11).
+При «Применить» (12, 13) снимок читается заново (14-18): если отличия уже другие, применение отменяется. Иначе в одной транзакции
+выполняются удаления, изменения и добавления в таблицах db_*, запуск получает статус APPLIED (19-21).
 
-Предметная область - каталог наборов LEGO: тематики, наборы, детали, цвета, минифигурки и составы наборов.
-Набор относится к тематике, тематики вложены друг в друга.
-Состав набора описывается описью (inventory): какие детали какого цвета и в каком количестве в него входят,
-какие минифигурки и какие другие наборы. У одного набора может быть несколько версий описи.
-Цели базы данных: поиск наборов по тематикам и годам, подсчет деталей, поиск наборов, в которые входит деталь.
-Данные взяты из CSV-выгрузки Rebrickable от 03.12.2026, ключи и ограничения объявлены в нашем DDL (schema/lego.sql).
+\athreeschema{../docs/diagrams/flow-diff.png}{Схема функции сверки (diff)}{fig:flow_diff}
 
-Схема lego включает двенадцать таблиц.
-Таблица themes - тематики. Атрибуты: id - идентификатор, name - название, parent_id - ссылка на родительскую тематику (ссылка таблицы на саму себя).
-Таблица colors - цвета. Атрибуты: id, name - уникальное название, rgb - код цвета (CHECK на шесть шестнадцатеричных символов),
-is_trans - прозрачный ли цвет, num_parts и num_sets - количество деталей и наборов, y1 и y2 - годы выпуска (CHECK y1 $\leq$ y2).
-Таблица part_categories - категории деталей. Атрибуты: id, name - уникальное название.
+Формирование и выполнение INSERT (рис. \ref{fig:flow_insert}). После выбора таблицы (1) исполнитель запрашивает у каталога ее описание (2, 3),
+каталог читает колонки и ключи из хранилища (4, 5) и возвращает их (6), по ним строится форма (7, 8). Введенные значения (9, 10) исполнитель
+проверяет по типам колонок (11) и только потом передает агенту INSERT с параметрами (12). Агент выполняет его под ролью \_rw
+и фиксирует или откатывает транзакцию (13, 14), а ошибку базы исполнитель переводит в понятный текст по хранилищу (15-17).
+Форму можно сохранить как шаблон (18); запуск шаблона (19) проходит те же шаги 3-6 и 12-15, итог записывается в историю (20).
 
-Таблица parts - детали. Атрибуты: part_num - номер детали (первичный ключ), name - название, part_cat_id - ссылка на категорию,
-part_material - материал (CHECK по списку: Plastic, Rubber, Metal и др., по умолчанию Plastic).
-Таблица part_relationships - связи деталей: печать, пара, вариант, сборка. Атрибуты: rel_type - вид связи (CHECK по списку из шести букв),
-child_part_num и parent_part_num - две ссылки на parts. Первичный ключ составной из трех колонок (rel_type, child_part_num, parent_part_num).
-Таблица elements - деталь в конкретном цвете с заводским номером. Атрибуты: element_id, part_num - ссылка на деталь, color_id - ссылка на цвет, design_id.
-
-Таблица sets - наборы. Атрибуты: set_num - номер набора, name, year - год выпуска (CHECK от 1940 до 2100), theme_id - ссылка на тематику,
-num_parts - число деталей, img_url - ссылка на картинку.
-Таблица minifigs - минифигурки. Атрибуты: fig_num, name, num_parts, img_url.
-Таблица inventories - описи. Атрибуты: id, version - версия описи ($\geq$ 1), set_num - номер набора или минифигурки.
-Пара (set_num, version) уникальна. Внешнего ключа у set_num нет: колонка указывает то на sets, то на minifigs, такую связь БД проверить не может.
-
-Таблица inventory_parts - центральная таблица фактов, содержит 1 576 189 записей. Атрибуты: inventory_id - ссылка на опись,
-part_num - ссылка на деталь, color_id - ссылка на цвет, quantity - количество (CHECK $>$ 0), is_spare - запасная ли деталь, img_url.
-Первичный ключ состоит из четырех колонок (inventory_id, part_num, color_id, is_spare), и три из них одновременно внешние ключи.
-is_spare входит в ключ потому, что одна деталь одного цвета бывает в описи и основной, и запасной.
-Таблицы inventory_sets (inventory_id, set_num) и inventory_minifigs (inventory_id, fig_num) реализуют связи N:N описи с наборами и минифигурками,
-у обеих составной первичный ключ и CHECK quantity $>$ 0.
-
-Ниже на рисунке \ref{fig:lego}, показана схема базы данных:
-
-\athreeschema{img/er-lego.png}{Архитектура базы данных LEGO}{fig:lego}
-
-\subsection{База данных: Формула-1}
-
-Предметная область - чемпионаты мира Формулы-1 с 1950 года. Сезон состоит из этапов (Гран-при), этап из сессий
-(тренировки, квалификации, спринт, гонка). Пилот выступает за команду в сезоне, на каждом этапе получает номер машины,
-в каждой сессии показывает результат, проходит круги и делает пит-стопы. По итогам сессий с очками считаются личный и командный зачеты.
-Цели базы данных: результаты гонок, время кругов и пит-стопов, положение в чемпионате после каждого этапа.
-Данные взяты из CSV-дампа Jolpica-F1 (преемник Ergast) от 17.11.2026, структура повторяет модели этого проекта.
-
-Схема f1 включает восемнадцать таблиц. Первичный ключ у всех таблиц суррогатный: колонка id типа bigint GENERATED BY DEFAULT AS IDENTITY,
-а естественные ключи предметной области объявлены составными уникальными ограничениями. У всех таблиц, кроме таблиц зачета, есть уникальный api_id - идентификатор во внешнем API.
-
-Справочники: season - сезоны (уникальный year, ссылка на систему подсчета зачета), championship_system - правила подсчета зачета,
-point_system - правила начисления очков, circuit - трассы (название, страна, координаты), driver - пилоты (имя, фамилия, дата рождения, страна),
-base_team и team - команды (team ссылается на base_team, чтобы связать переименования одной команды).
-
-Таблица team_driver - пилот в команде на сезон, уникальная тройка (team_id, driver_id, season_id).
-Таблица round - этапы, уникальная пара (season_id, number), ссылки на сезон и трассу.
-Таблица round_entry - участие пилота команды в этапе, уникальная тройка (round_id, team_driver_id, car_number).
-Таблица session - сессии этапа, уникальная пара (round_id, number), тип сессии ограничен CHECK по списку, ссылка на правила очков с ON DELETE RESTRICT.
-Таблица session_entry - результат участника в сессии: позиция, статус, очки, время (тип interval), уникальная пара (session_id, round_entry_id).
-
-Таблица lap - центральная таблица фактов, содержит 746 897 записей. Атрибуты: id, session_entry_id - ссылка на результат участника в сессии,
-api_id, number - номер круга, position - позиция на круге, time - время круга (interval), average_speed - средняя скорость,
-is_entry_fastest_lap - лучший ли это круг участника, is_deleted - аннулирован ли круг. Пара (session_entry_id, number) уникальна.
-Таблица pit_stop - пит-стопы, уникальная пара (session_entry_id, number), lap_id одновременно внешний ключ и UNIQUE, то есть связь один к одному с кругом.
-Таблица penalty - штрафы, дважды ссылается на session_entry: где штраф получен и где отбыт.
-Таблицы driver_championship и team_championship - положение в личном и командном зачете после каждой сессии с очками,
-championship_adjustment - дисквалификации и снятые очки.
-
-Правила удаления разные: почти везде ON DELETE CASCADE, SET NULL у penalty, team.base_team_id и season.championship_system_id,
-RESTRICT у session.point_system_id. У беззнаковых полей стоит CHECK $\geq$ 0, таких ограничений 35. Еще есть два частичных уникальных индекса
-(CREATE UNIQUE INDEX ... WHERE), они ограничениями не являются и в хранилище не попадают.
-
-На рисунке \ref{fig:f1}, показана схема базы данных Формулы-1:
-
-\athreeschema{img/er-f1.png}{Архитектура базы данных Формулы-1}{fig:f1}
-
-\subsection{База данных: TPC-H}
-
-Предметная область - заказы и поставки товаров, учебная база эталонного теста TPC-H. Покупатели из разных стран делают заказы,
-заказ состоит из строк, в каждой строке деталь и поставщик, который ее поставляет. Какие поставщики какие детали поставляют
-и по какой цене, хранится отдельно. Данные сгенерированы генератором tpch в DuckDB с масштабом 0,05, ключи объявлены в нашем DDL.
-
-Схема tpch включает восемь таблиц.
-Таблица region - регионы мира. Атрибуты: r_regionkey, r_name, r_comment.
-Таблица nation - страны. Атрибуты: n_nationkey, n_name, n_regionkey - ссылка на регион, n_comment.
-Таблица customer - покупатели. Атрибуты: c_custkey, c_name, c_address, c_nationkey - ссылка на страну, c_phone, c_acctbal - баланс, c_mktsegment - сегмент рынка, c_comment.
-Таблица orders - заказы. Атрибуты: o_orderkey, o_custkey - ссылка на покупателя, o_orderstatus, o_totalprice, o_orderdate, o_orderpriority, o_clerk, o_shippriority, o_comment.
-Таблица supplier - поставщики. Атрибуты: s_suppkey, s_name, s_address, s_nationkey - ссылка на страну, s_phone, s_acctbal, s_comment.
-Таблица part - детали. Атрибуты: p_partkey, p_name, p_mfgr, p_brand, p_type, p_size, p_container, p_retailprice, p_comment.
-Таблица partsupp - какой поставщик поставляет какую деталь, составной первичный ключ (ps_partkey, ps_suppkey), обе колонки одновременно внешние ключи.
-
-Таблица lineitem - центральная таблица фактов, содержит 299 814 записей. Атрибуты: l_orderkey - ссылка на заказ, l_partkey, l_suppkey - деталь и поставщик,
-l_linenumber - номер строки в заказе, l_quantity, l_extendedprice, l_discount, l_tax - количество, цена, скидка и налог (numeric(15,2)),
-l_returnflag, l_linestatus, l_shipdate, l_commitdate, l_receiptdate - флаги и даты отгрузки, l_shipinstruct, l_shipmode, l_comment.
-Первичный ключ составной (l_orderkey, l_linenumber). Главная особенность: колонки l_partkey и l_suppkey входят сразу в два внешних ключа,
-в одиночные (на part и supplier) и в составной (l_partkey, l_suppkey) на partsupp. Это самый сложный случай для хранения ключей в хранилище метаданных.
-
-Далее показана схема базы данных TPC-H \ref{fig:tpch}:
-
-\athreeschema{img/er-tpch.png}{Архитектура базы данных TPC-H}{fig:tpch}
+\athreeschema{../docs/diagrams/flow-insert.png}{Схема функции формирования и выполнения INSERT}{fig:flow_insert}
 
 \newpage
 % =====================================================================
-\section{Проектирование информационной схемы}
+\section{Описание информационных баз данных}
 
-На рисунке \ref{fig:metadb}, представлена схема хранилища метаданных. В отличие от одной широкой таблицы, где строка описывает колонку,
-хранилище нормализовано и повторяет уровни information_schema: источник, схема, таблица, колонка, ограничение и колонка ограничения.
+В системе три внешние базы, в каждой больше 200 000 записей: LEGO - 1 920 406, Формула-1 - 903 085, TPC-H - 432 844.
+Ниже для каждой таблицы указаны ее назначение и атрибуты, PK - первичный ключ, FK - внешний ключ, UQ - уникальное значение.
+
+\subsection{База данных LEGO}
+
+База данных LEGO предназначена для хранения каталога наборов LEGO: тематик, наборов, деталей, цветов, минифигурок и состава наборов.
+Данные взяты из выгрузки Rebrickable. База данных состоит из двенадцати таблиц, ее схема показана на рисунке \ref{fig:lego}.
+
+\athreeschema{img/er-lego.png}{Схема базы данных LEGO}{fig:lego}
+
+\begin{itemize}
+    \item \textbf{themes} - тематики: id (PK), name, parent_id (FK на themes, родительская тематика);
+    \item \textbf{sets} - наборы: set_num (PK), name, year, theme_id (FK на themes), num_parts, img_url;
+    \item \textbf{minifigs} - минифигурки: fig_num (PK), name, num_parts, img_url;
+    \item \textbf{part_categories} - категории деталей: id (PK), name (UQ);
+    \item \textbf{parts} - детали: part_num (PK), name, part_cat_id (FK на part_categories), part_material;
+    \item \textbf{part_relationships} - связи деталей: rel_type, child_part_num и parent_part_num (FK на parts), PK из всех трех колонок;
+    \item \textbf{colors} - цвета: id (PK), name (UQ), rgb, is_trans, num_parts, num_sets, y1, y2;
+    \item \textbf{elements} - деталь в конкретном цвете: element_id (PK), part_num (FK на parts), color_id (FK на colors), design_id;
+    \item \textbf{inventories} - описи наборов: id (PK), version, set_num, пара (set_num, version) уникальна;
+    \item \textbf{inventory_parts} - детали в описи: inventory_id (FK на inventories), part_num (FK на parts), color_id (FK на colors), quantity, is_spare, img_url,
+    PK из четырех колонок (inventory_id, part_num, color_id, is_spare);
+    \item \textbf{inventory_sets} - наборы в описи: inventory_id (FK на inventories), set_num (FK на sets), quantity, PK (inventory_id, set_num);
+    \item \textbf{inventory_minifigs} - минифигурки в описи: inventory_id (FK на inventories), fig_num (FK на minifigs), quantity, PK (inventory_id, fig_num).
+\end{itemize}
+
+\subsection{База данных Формула-1}
+
+База данных Формула-1 предназначена для хранения результатов чемпионатов мира с 1950 года: сезонов, этапов, сессий, пилотов, команд,
+кругов, пит-стопов и зачетов. Данные взяты из дампа Jolpica-F1. База данных состоит из восемнадцати таблиц, ее схема показана на рисунке \ref{fig:f1}.
+У всех таблиц первичный ключ id, у большинства есть api_id (UQ) - идентификатор во внешнем API.
+
+\athreeschema{img/er-f1.png}{Схема базы данных Формула-1}{fig:f1}
+
+\begin{itemize}
+    \item \textbf{season} - сезоны: year (UQ), championship_system_id (FK на championship_system), wikipedia;
+    \item \textbf{championship_system}, \textbf{point_system} - правила подсчета зачета и начисления очков: reference (UQ), name и параметры правил;
+    \item \textbf{circuit} - трассы: reference (UQ), name, locality, country, координаты;
+    \item \textbf{driver} - пилоты: reference (UQ), forename, surname, nationality, date_of_birth и др.;
+    \item \textbf{base_team}, \textbf{team} - команды: name, team.base_team_id (FK на base_team) связывает переименования одной команды;
+    \item \textbf{team_driver} - пилот в команде на сезон: team_id, driver_id, season_id (FK), тройка уникальна, role;
+    \item \textbf{round} - этапы: season_id (FK на season), circuit_id (FK на circuit), number, name, date, пара (season_id, number) уникальна;
+    \item \textbf{round_entry} - участие пилота в этапе: round_id (FK на round), team_driver_id (FK на team_driver), car_number, тройка уникальна;
+    \item \textbf{session} - сессии этапа: round_id (FK на round), number, type, point_system_id (FK на point_system), timestamp, пара (round_id, number) уникальна;
+    \item \textbf{session_entry} - результат участника в сессии: session_id (FK на session), round_entry_id (FK на round_entry), position, status, points, grid, time,
+    пара (session_id, round_entry_id) уникальна;
+    \item \textbf{lap} - круги (746 897 записей): session_entry_id (FK на session_entry), number, position, time, average_speed, is_entry_fastest_lap, is_deleted,
+    пара (session_entry_id, number) уникальна;
+    \item \textbf{pit_stop} - пит-стопы: session_entry_id (FK на session_entry), lap_id (FK на lap, UQ), number, duration;
+    \item \textbf{penalty} - штрафы: earned_id и served_id (FK на session_entry), license_points, position, time;
+    \item \textbf{driver_championship}, \textbf{team_championship} - личный и командный зачет после сессии: session_id, season_id, round_id (FK), driver_id или team_id (FK), position, points;
+    \item \textbf{championship_adjustment} - снятые очки и дисквалификации: season_id, driver_id, team_id (FK), adjustment, points.
+\end{itemize}
+
+\subsection{База данных TPC-H}
+
+База данных TPC-H предназначена для хранения заказов и поставок товаров, это учебная база эталонного теста TPC-H (масштаб 0,05).
+База данных состоит из восьми таблиц, ее схема показана на рисунке \ref{fig:tpch}.
+
+\athreeschema{img/er-tpch.png}{Схема базы данных TPC-H}{fig:tpch}
+
+\begin{itemize}
+    \item \textbf{region} - регионы: r_regionkey (PK), r_name, r_comment;
+    \item \textbf{nation} - страны: n_nationkey (PK), n_name, n_regionkey (FK на region), n_comment;
+    \item \textbf{customer} - покупатели: c_custkey (PK), c_name, c_address, c_nationkey (FK на nation), c_phone, c_acctbal, c_mktsegment, c_comment;
+    \item \textbf{supplier} - поставщики: s_suppkey (PK), s_name, s_address, s_nationkey (FK на nation), s_phone, s_acctbal, s_comment;
+    \item \textbf{part} - детали: p_partkey (PK), p_name, p_mfgr, p_brand, p_type, p_size, p_container, p_retailprice, p_comment;
+    \item \textbf{partsupp} - какой поставщик поставляет деталь: ps_partkey (FK на part), ps_suppkey (FK на supplier), ps_availqty, ps_supplycost, ps_comment,
+    PK (ps_partkey, ps_suppkey);
+    \item \textbf{orders} - заказы: o_orderkey (PK), o_custkey (FK на customer), o_orderstatus, o_totalprice, o_orderdate, o_orderpriority, o_clerk, o_shippriority, o_comment;
+    \item \textbf{lineitem} - строки заказов (299 814 записей): l_orderkey (FK на orders), l_partkey (FK на part), l_suppkey (FK на supplier), l_linenumber,
+    количество, цена, скидка, налог, флаги и даты отгрузки, PK (l_orderkey, l_linenumber). Пара (l_partkey, l_suppkey) - составной FK на partsupp,
+    поэтому l_partkey и l_suppkey входят сразу в два внешних ключа.
+\end{itemize}
+
+\newpage
+% =====================================================================
+\section{Проектирование базы данных метаданных}
+
+На рисунке \ref{fig:metadb} представлена схема хранилища метаданных. Хранилище нормализовано и повторяет уровни information_schema:
+источник, схема, таблица, колонка, ограничение и колонка ограничения. Схема meta включает восемь таблиц.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{../docs/diagrams/er-meta.png}
-    \caption{Архитектура хранилища метаданных}
+    \caption{Схема базы данных метаданных}
     \label{fig:metadb}
 \end{figure}
 
-Схема meta включает восемь таблиц, которые делятся на три части: структура внешней базы (верхний ряд), ключи и ограничения (справа внизу)
-и история сверок (слева внизу).
-
-Уровень источника:
+Таблица meta.source хранит внешние базы. Атрибуты:
 \begin{itemize}
-    \item meta.source - внешняя база. Атрибуты: source_id - идентификатор, source_code - короткий код (lego, f1, tpch), по нему же интерфейс строит адреса страниц,
-    title - название для интерфейса, host, port, db_name - адрес базы для справки, is_active - участвует ли источник в работе;
-    \item credential_ref - имя набора кредов. Паролей в хранилище нет: по этому имени приложение выбирает агента, который знает пароли своей базы.
+    \item source_id - первичный ключ;
+    \item source_code - короткий код базы (lego, f1, tpch), уникален;
+    \item title - название для интерфейса;
+    \item host, port, db_name - адрес базы для справки;
+    \item credential_ref - имя набора кредов, по нему приложение выбирает агента. Паролей в хранилище нет;
+    \item is_active - участвует ли источник в работе.
 \end{itemize}
 
-Уровень схемы и таблицы:
+Таблица meta.db_schema хранит схемы внешней базы: schema_id, source_id - ссылка на источник, schema_name. Пара (source_id, schema_name) уникальна.
+
+Таблица meta.db_table хранит таблицы: table_id, schema_id - ссылка на схему, table_name, table_type. Пара (schema_id, table_name) уникальна.
+
+Таблица meta.db_column хранит колонки. По ней строится форма INSERT без обращения к источнику. Атрибуты:
 \begin{itemize}
-    \item meta.db_schema - схемы внешней базы (из information_schema.schemata), пара (source_id, schema_name) уникальна;
-    \item meta.db_table - таблицы (из information_schema.tables), пара (schema_id, table_name) уникальна, table_type - вид таблицы.
+    \item column_id - первичный ключ, table_id - ссылка на таблицу;
+    \item column_name, ordinal_position - имя и порядковый номер колонки;
+    \item data_type, udt_name - тип в виде SQL и внутреннее имя типа PostgreSQL;
+    \item char_max_length, numeric_precision, numeric_scale - длина строки и точность числа;
+    \item is_nullable, column_default, is_identity, is_generated - допускает ли NULL, значение по умолчанию, identity, вычисляемая ли колонка.
 \end{itemize}
 
-Уровень колонки, таблица meta.db_column (из information_schema.columns). В ней лежит все, что нужно для построения формы INSERT без обращения к источнику:
+Таблица meta.db_constraint хранит ограничения таблиц. Атрибуты:
 \begin{itemize}
-    \item column_name и ordinal_position - имя и порядковый номер. Обе пары (table_id, column_name) и (table_id, ordinal_position) уникальны,
-    поэтому форма выводит поля в том же порядке, что и в источнике;
-    \item data_type и udt_name - тип в виде SQL и внутреннее имя типа PostgreSQL. По udt_name исполнитель выбирает вид поля ввода и проверку значения
-    (int4, numeric, date, bool, interval и т.д.);
-    \item char_max_length, numeric_precision, numeric_scale - длина строки и точность числа. По ним форма отклоняет слишком длинную строку
-    или число с лишними цифрами до обращения к базе;
-    \item is_nullable, column_default, is_identity, is_generated - обязательность, значение по умолчанию, identity и вычисляемость.
-    По ним форма решает, какие режимы ввода показать у поля: «значение», «NULL», «по умолчанию».
+    \item constraint_id - первичный ключ, table_id - таблица, которой принадлежит ограничение;
+    \item constraint_name, constraint_type - имя и вид: PRIMARY KEY, UNIQUE, FOREIGN KEY, CHECK;
+    \item ref_table_id - таблица, на которую ссылается внешний ключ (NULL для остальных видов);
+    \item update_rule, delete_rule - правила ON UPDATE и ON DELETE, check_clause - текст условия CHECK.
 \end{itemize}
 
-Уровень ограничений:
+Таблица meta.constraint_column хранит колонки, входящие в ограничения. Атрибуты:
 \begin{itemize}
-    \item meta.db_constraint - одно ограничение таблицы: constraint_name, constraint_type (PRIMARY KEY, UNIQUE, FOREIGN KEY, CHECK),
-    ref_table_id - таблица, на которую ссылается внешний ключ, update_rule и delete_rule - правила ON UPDATE и ON DELETE, check_clause - текст условия CHECK;
-    \item meta.constraint_column - одна колонка внутри ограничения: constraint_id, position - позиция колонки в ключе, column_id - колонка,
-    ref_column_id - колонка родительской таблицы, с которой она связана. Первичный ключ (constraint_id, position).
+    \item constraint_id - ссылка на ограничение;
+    \item position - номер колонки в составном ключе (1, 2, 3, ...);
+    \item column_id - колонка, входящая в ключ;
+    \item ref_column_id - колонка родительской таблицы, на которую она ссылается (NULL для первичных и уникальных ключей).
 \end{itemize}
+Первичный ключ (constraint_id, position), а пара (constraint_id, column_id) уникальна.
 
-Именно meta.constraint_column решает задачу составных ключей. Строка описывает не колонку, а колонку внутри конкретного ограничения, поэтому:
-position хранит порядок колонок в составном ключе, ref_column_id хранит пару «колонка - колонка родителя»,
-а одна колонка может входить в сколько угодно ограничений.
+Таблицы meta.sync_run и meta.diff_item хранят историю сверок. В sync_run одна строка на запуск: run_kind (LOAD или CHECK), время начала и конца,
+status (RUNNING, SAME, DIFF, APPLIED, FAILED), error_text. В diff_item одна строка на найденное отличие: object_kind (SCHEMA, TABLE, COLUMN, CONSTRAINT),
+object_path - путь «схема.таблица.объект», change_kind (ADDED, REMOVED, CHANGED), attribute - изменившийся атрибут, stored_value и live_value - значение
+в хранилище и в источнике.
 
-История сверок:
-\begin{itemize}
-    \item meta.sync_run - запуск загрузки (LOAD) или сверки (CHECK): время начала и конца, status (RUNNING, SAME, DIFF, APPLIED, FAILED), error_text;
-    \item meta.diff_item - одно найденное отличие: object_kind (SCHEMA, TABLE, COLUMN, CONSTRAINT), object_path - путь «схема.таблица.объект»,
-    change_kind (ADDED, REMOVED, CHANGED), attribute - какой атрибут изменился, stored_value и live_value - значение у нас и в источнике.
-\end{itemize}
+Все внешние ключи по цепочке source $\to$ db_schema $\to$ db_table $\to$ db_column и db_constraint $\to$ constraint_column объявлены с ON DELETE CASCADE,
+поэтому при удалении таблицы из хранилища вместе с ней удаляются ее колонки и ключи.
 
-Ограничения, которые держат хранилище согласованным:
-\begin{itemize}
-    \item внешние ключи с ON DELETE CASCADE по всей цепочке source $\to$ db_schema $\to$ db_table $\to$ db_column и db_constraint $\to$ constraint_column:
-    при удалении таблицы из хранилища вместе с ней удаляются ее колонки и ключи, ссылок в никуда не остается;
-    \item CHECK ((constraint_type = 'FOREIGN KEY') = (ref_table_id IS NOT NULL)) - у внешнего ключа обязательно есть целевая таблица, у остальных ее нет;
-    \item CHECK ((constraint_type = 'CHECK') = (check_clause IS NOT NULL)) - текст условия есть только у CHECK;
-    \item UNIQUE (constraint_id, column_id) - колонка не может войти в одно ограничение дважды;
-    \item CHECK по спискам допустимых значений у constraint_type, run_kind, status, object_kind и change_kind.
-\end{itemize}
+\subsection{Хранение составных ключей}
 
-Ниже показан пример составных ключей таблицы lineitem базы TPC-H. Первичный ключ (l_orderkey, l_linenumber),
-а колонка l_partkey входит сразу в два внешних ключа: одиночный на part и составной на partsupp.
-В meta.constraint_column это семь строк (см. табл. \ref{tab:catalog_example}), номера ограничений взяты из хранилища.
+Составной ключ хранится в двух таблицах: одна строка в meta.db_constraint описывает ключ целиком, а в meta.constraint_column на каждую колонку ключа
+приходится своя строка с номером position. Для внешнего ключа в той же строке лежит ref_column_id - колонка родителя, с которой связана эта колонка,
+а целевая таблица указана в db_constraint.ref_table_id.
+
+Пример: таблица A имеет составной первичный ключ (a, b), а таблицы B и C ссылаются на него составными внешними ключами (листинг \ref{lis:abc}).
+Эти таблицы созданы в тестовой базе demo, подключенной к системе через sources.json, и загружены в хранилище.
+
+\begin{lstlisting}[language=SQL, caption={Таблицы A, B, C}, label={lis:abc}]
+CREATE TABLE demo.a (a INTEGER, b INTEGER, name TEXT, PRIMARY KEY (a, b));
+CREATE TABLE demo.b (id INTEGER PRIMARY KEY, a INTEGER NOT NULL, b INTEGER NOT NULL,
+                     FOREIGN KEY (a, b) REFERENCES demo.a (a, b));
+CREATE TABLE demo.c (id INTEGER PRIMARY KEY, a INTEGER NOT NULL, b INTEGER NOT NULL,
+                     FOREIGN KEY (a, b) REFERENCES demo.a (a, b));
+\end{lstlisting}
+
+После загрузки таблицы получили table_id 156 (A), 157 (B) и 158 (C), а их колонки column_id из таблицы \ref{tab:abc_cols}.
+Ограничения легли в meta.db_constraint (табл. \ref{tab:abc_constr}), колонки ключей в meta.constraint_column (табл. \ref{tab:abc_cc}).
+Значения взяты из хранилища.
 
 \begin{table}[H]
     \centering
     \small
-    \caption{Ключи таблицы lineitem в meta.db_constraint и meta.constraint_column}
-    \label{tab:catalog_example}
-    \begin{tabular}{|c|l|l|c|l|l|}
+    \caption{Колонки A, B, C в meta.db_column}
+    \label{tab:abc_cols}
+    \footnotesize
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
         \hline
-        id & constraint_name & цель & position & колонка & колонка родителя \\ \hline
-        459 & lineitem_pkey & - & 1 & l_orderkey & - \\ \hline
-        459 & lineitem_pkey & - & 2 & l_linenumber & - \\ \hline
-        460 & lineitem_l_orderkey_fkey & orders & 1 & l_orderkey & o_orderkey \\ \hline
-        461 & lineitem_l_partkey_fkey & part & 1 & l_partkey & p_partkey \\ \hline
-        462 & lineitem_l_suppkey_fkey & supplier & 1 & l_suppkey & s_suppkey \\ \hline
-        463 & lineitem_l_partkey_l_suppkey_fkey & partsupp & 1 & l_partkey & ps_partkey \\ \hline
-        463 & lineitem_l_partkey_l_suppkey_fkey & partsupp & 2 & l_suppkey & ps_suppkey \\ \hline
+        column_id & 1126 & 1127 & 1128 & 1129 & 1130 & 1131 & 1132 & 1133 & 1134 \\ \hline
+        колонка & A.a & A.b & A.name & B.id & B.a & B.b & C.id & C.a & C.b \\ \hline
     \end{tabular}
 \end{table}
 
-Если бы ключ хранился прямо в строке колонки (одно поле «номер FK» и одно поле «ссылка»), у l_partkey пришлось бы записать два разных внешних ключа
-в одно поле, и один из них потерялся бы. Здесь же у ограничения 463 видно и порядок колонок, и пары «колонка - колонка родителя»,
-поэтому интерфейс может написать в сообщении об ошибке, какой именно составной ключ нарушен.
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Ключи A, B, C в meta.db_constraint}
+    \label{tab:abc_constr}
+    \begin{tabular}{|c|c|l|l|c|}
+        \hline
+        constraint_id & table_id & constraint_name & constraint_type & ref_table_id \\ \hline
+        702 & 156 (A) & a_pkey & PRIMARY KEY & NULL \\ \hline
+        703 & 157 (B) & b_pkey & PRIMARY KEY & NULL \\ \hline
+        704 & 157 (B) & b_a_b_fkey & FOREIGN KEY & 156 (A) \\ \hline
+        705 & 158 (C) & c_pkey & PRIMARY KEY & NULL \\ \hline
+        706 & 158 (C) & c_a_b_fkey & FOREIGN KEY & 156 (A) \\ \hline
+    \end{tabular}
+\end{table}
 
-Всего после загрузки в хранилище лежат 3 источника, 3 схемы, 38 таблиц, 279 колонок, 174 ограничения и 195 строк meta.constraint_column.
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Колонки ключей A, B, C в meta.constraint_column}
+    \label{tab:abc_cc}
+    \begin{tabular}{|c|c|c|c|l|}
+        \hline
+        constraint_id & position & column_id & ref_column_id & смысл \\ \hline
+        702 & 1 & 1126 (A.a) & NULL & PK A, первая колонка \\ \hline
+        702 & 2 & 1127 (A.b) & NULL & PK A, вторая колонка \\ \hline
+        703 & 1 & 1129 (B.id) & NULL & PK B \\ \hline
+        704 & 1 & 1130 (B.a) & 1126 (A.a) & FK B $\to$ A: B.a ссылается на A.a \\ \hline
+        704 & 2 & 1131 (B.b) & 1127 (A.b) & FK B $\to$ A: B.b ссылается на A.b \\ \hline
+        705 & 1 & 1132 (C.id) & NULL & PK C \\ \hline
+        706 & 1 & 1133 (C.a) & 1126 (A.a) & FK C $\to$ A: C.a ссылается на A.a \\ \hline
+        706 & 2 & 1134 (C.b) & 1127 (A.b) & FK C $\to$ A: C.b ссылается на A.b \\ \hline
+    \end{tabular}
+\end{table}
+
+Ключ (a, b) таблицы A записан один раз (ограничение 702), а оба внешних ключа ссылаются на его колонки через ref_column_id.
+Порядок колонок задает position, поэтому ключ (a, b) не спутать с ключом (b, a). Обратно ключи собираются одним запросом
+с группировкой по ограничению (листинг \ref{lis:abc_back}).
+
+\begin{lstlisting}[language=SQL, caption={Сборка ключей A, B, C из хранилища}, label={lis:abc_back}]
+SELECT t.table_name, k.constraint_name,
+       string_agg(c.column_name, ', ' ORDER BY cc.position) AS columns,
+       rt.table_name AS ref_table,
+       string_agg(rc.column_name, ', ' ORDER BY cc.position) AS ref_columns
+FROM meta.db_constraint k
+JOIN meta.db_table t ON t.table_id = k.table_id
+JOIN meta.constraint_column cc ON cc.constraint_id = k.constraint_id
+JOIN meta.db_column c ON c.column_id = cc.column_id
+LEFT JOIN meta.db_column rc ON rc.column_id = cc.ref_column_id
+LEFT JOIN meta.db_table rt ON rt.table_id = k.ref_table_id
+WHERE k.table_id IN (156, 157, 158)
+GROUP BY t.table_name, k.constraint_id, k.constraint_name, rt.table_name
+ORDER BY k.constraint_id;
+--  a | a_pkey     | a, b |   |
+--  b | b_pkey     | id   |   |
+--  b | b_a_b_fkey | a, b | a | a, b
+--  c | c_pkey     | id   |   |
+--  c | c_a_b_fkey | a, b | a | a, b
+\end{lstlisting}
+
+Так же хранится и самый сложный случай из TPC-H: колонки l_partkey и l_suppkey таблицы lineitem входят сразу в два внешних ключа,
+одиночный (на part или supplier) и составной (l_partkey, l_suppkey) на partsupp. Строка constraint_column описывает колонку внутри
+конкретного ключа, поэтому одна колонка может входить в сколько угодно ключей.
 
 \newpage
 % =====================================================================
 \section{Проектирование базы данных шаблонов}
 
-База шаблонов хранит ранее набранные запросы и историю их запусков. Это отдельная база в отдельном контейнере,
-поэтому внешних ключей на хранилище метаданных у нее нет: цель шаблона задана именами источника, схемы и таблицы
-и проверяется по хранилищу перед каждым запуском (пунктирная связь на рисунке \ref{fig:template}).
+База шаблонов хранит запросы INSERT, набранные в форме вставки, и историю их запусков (рис. \ref{fig:template}).
+Это отдельная база в отдельном контейнере, поэтому внешних ключей на хранилище метаданных у нее нет:
+цель шаблона задана именами источника, схемы и таблицы и проверяется по хранилищу перед каждым запуском.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{../docs/diagrams/er-templates.png}
-    \caption{Архитектура базы шаблонов}
+    \caption{Схема базы данных шаблонов}
     \label{fig:template}
 \end{figure}
 
-Таблица tpl.template - сам шаблон. Атрибуты:
+Таблица tpl.template хранит шаблоны. Атрибуты:
 \begin{itemize}
     \item template_id - первичный ключ;
-    \item template_name - уникальное имя, по нему шаблон находят в списке;
-    \item template_kind - вид шаблона, SELECT или INSERT;
-    \item source_code, schema_name, table_name - цель шаблона: источник, схема и таблица;
-    \item sql_text - текст запроса с местами для параметров \%s;
+    \item template_name - уникальное имя шаблона;
+    \item source_code, schema_name, table_name - источник, схема и таблица, в которую вставляется строка;
+    \item sql_text - текст INSERT с местами для параметров \%s;
     \item created_at, updated_at - время создания и изменения.
 \end{itemize}
-Ограничение CHECK (upper(ltrim(sql_text)) LIKE template_kind || '\%') не даст сохранить, например, DELETE под видом шаблона SELECT.
+Ограничение CHECK (upper(ltrim(sql_text)) LIKE 'INSERT\%') не даст сохранить в базу шаблонов ничего, кроме INSERT.
 
-Таблица tpl.template_param - параметры запроса, по одной строке на место \%s. Атрибуты: template_id и position - составной первичный ключ,
-param_name - имя для интерфейса (уникально в шаблоне), column_name и data_type - колонка и ее тип, по ним значение проверяется перед запуском,
-is_required - обязателен ли параметр, saved_value - значение, введенное при сохранении. Параметры удаляются вместе с шаблоном (ON DELETE CASCADE).
+Таблица tpl.template_param хранит параметры, по одному на место \%s. Атрибуты:
+\begin{itemize}
+    \item template_id, position - составной первичный ключ, номер места \%s;
+    \item param_name - имя параметра, уникально в шаблоне;
+    \item column_name, data_type - колонка и ее тип, по ним значение проверяется перед запуском;
+    \item is_required - обязателен ли параметр, saved_value - значение, введенное при сохранении.
+\end{itemize}
 
-Таблица tpl.template_run - история запусков. Атрибуты: run_id, template_id - ссылка на шаблон (ON DELETE SET NULL, поэтому история остается после удаления шаблона),
-executed_sql - выполненный текст, param_values - значения параметров (jsonb), started_at, finished_at, status (RUNNING, OK, FAILED),
-rows_affected - число строк, error_text - текст ошибки.
+Таблица tpl.template_run хранит историю запусков. Атрибуты:
+\begin{itemize}
+    \item run_id - первичный ключ, template_id - шаблон (ON DELETE SET NULL, история остается после удаления шаблона);
+    \item executed_sql, param_values - выполненный текст и значения параметров (jsonb);
+    \item started_at, finished_at, status (RUNNING, OK, FAILED);
+    \item rows_affected - число вставленных строк, error_text - текст ошибки.
+\end{itemize}
 
-Шаблон хранит готовый SQL, а не параметры формы: при запуске выполняется сохраненный текст с новыми значениями параметров,
-поэтому фильтры и сортировка не теряются, а один и тот же механизм работает и для SELECT, и для INSERT.
+Для базы, развернутой до перехода на шаблоны только INSERT, есть миграция schema/templates-insert-only.sql:
+она удаляет прежние шаблоны SELECT, колонку template_kind и добавляет новое ограничение CHECK.
 
 \newpage
 % =====================================================================
-\section{Контейнеризация}
-Для развертывания системы используется Docker Compose. Каждая база данных запускается в отдельном контейнере на основе образа postgres:17,
-то есть все базы независимы: у каждой свой процесс PostgreSQL, свой том, свой порт и свои учетные записи.
+\section{Оконные формы}
 
-В составе системы пять контейнеров PostgreSQL и контейнер приложения:
+\subsection{Главная форма}
+На рисунке \ref{fig:ui_home} представлена главная форма. В верхней панели переключаются четыре экрана: «Просмотр таблиц», «Форма INSERT»,
+«Шаблоны» и «Сверка и diff». Слева на всех экранах дерево источников из хранилища: источник, схема, таблицы. Справа список источников
+с числом схем и таблиц и итогом последней сверки. На рисунке подключены четыре источника, четвертый (demo) добавлен строкой в sources.json.
 
+\shot{img/ui-browse-home.png}{Главная форма}{fig:ui_home}
+
+\subsection{Форма просмотра таблицы и условий}
+На рисунке \ref{fig:ui_filter} представлена форма просмотра таблицы f1.lap с двумя условиями. Элементы формы:
 \begin{itemize}
-    \item mh-lego - база данных LEGO;
-    \item mh-f1 - база данных Формулы-1;
-    \item mh-tpch - база данных TPC-H;
-    \item mh-metadata - хранилище метаданных (схема meta);
-    \item mh-templates - база шаблонов запросов (схема tpl);
-    \item mh-app - приложение: интерфейс, исполнитель запросов, каталог, сервис шаблонов и агенты;
-    \item loader - разовый контейнер проверки и загрузки метаданных (запускается вручную).
+    \item «Структура из хранилища» - раскрывающийся блок с колонками, типами, ключами и ограничениями таблицы;
+    \item три строки условий: колонка (выпадающий список колонок из хранилища), оператор ($=$, $<>$, $<$, $\leq$, $>$, $\geq$, LIKE, IS NULL, IS NOT NULL) и значение;
+    условия объединяются через «И»;
+    \item «Применить фильтр» и «сбросить»;
+    \item результирующая таблица: в заголовке колонки тип и пометки PK, FK, UQ, щелчок по заголовку меняет сортировку;
+    \item под таблицей номер страницы, диапазон строк и время выполнения, по 50 строк на страницу;
+    \item «SQL запроса» - собранный запрос с местами \%s и значения параметров;
+    \item «Вставить строку» - переход к форме INSERT этой таблицы.
 \end{itemize}
 
-Общие параметры баз вынесены в якорь x-postgres файла docker-compose.yml и подставляются в каждый сервис:
+\shot{img/ui-filter.png}{Форма просмотра и условий}{fig:ui_filter}
 
+\subsection{Форма INSERT}
+На рисунке \ref{fig:ui_insert} представлена форма вставки в tpch.lineitem. Для каждой колонки показаны имя, тип, пометки PK, FK, UQ
+и внешние ключи с колонками родителя, для составного ключа все пары. Режим ввода у необязательной колонки: «значение», «NULL» или «по умолчанию»,
+у обязательной (NOT NULL без значения по умолчанию) только значение. Вид поля зависит от типа колонки: число, дата, да/нет, многострочный текст.
+Внизу кнопки «Вставить», «Проверить без сохранения» (тот же INSERT с откатом), поле имени и «Сохранить как шаблон INSERT».
+Ошибка выводится над формой и под полем той колонки, к которой относится.
+
+\shot[0.85\linewidth]{img/ui-insert.png}{Форма INSERT}{fig:ui_insert}
+
+\subsection{Форма шаблонов}
+На рисунке \ref{fig:ui_templates} представлен список шаблонов INSERT: имя, цель, время изменения, последний запуск и число запусков,
+ниже история запусков. Шаблон можно ввести и вручную в блоке «Новый шаблон из SQL». Страница шаблона показывает его SQL,
+таблицу параметров со значениями и флажком NULL, кнопку «Запустить» и историю запусков (см. рис. \ref{fig:res_tpl}).
+
+\shot{img/ui-templates.png}{Форма шаблонов}{fig:ui_templates}
+
+\subsection{Форма сверки и отличий}
+На рисунке \ref{fig:ui_sync} представлена форма сверки: для каждого источника число таблиц в хранилище, итог последнего запуска
+и кнопки «Сверить» и «Загрузить заново», ниже история запусков с итогом и числом отличий.
+
+\shot{img/ui-sync.png}{Форма сверки}{fig:ui_sync}
+
+Страница запуска (см. рис. \ref{fig:res_diff}) показывает таблицу отличий. Поля таблицы:
 \begin{itemize}
-\item image: postgres:17 - образ PostgreSQL 17;
-\item container_name - фиксированное имя контейнера;
-\item restart: unless-stopped - автоматический перезапуск после сбоя или перезапуска Docker;
-\item environment - имя базы, администратор и пароли ролей; для внешних баз еще имя архива с данными и ожидаемые число строк и внешних ключей;
-\item volumes - том с данными, папка с исходными данными только для чтения и скрипты первой инициализации;
-\item healthcheck - контейнер считается готовым, только когда загрузка прошла проверку и PostgreSQL принимает подключения.
+    \item Объект - схема, таблица, колонка или ограничение;
+    \item Путь - «схема.таблица.объект»;
+    \item Что произошло - добавлено в источнике, удалено в источнике или изменено;
+    \item Атрибут, У нас, В источнике - для изменения: какой атрибут и его значения в хранилище и в источнике.
 \end{itemize}
-
-При первом запуске PostgreSQL выполняет скрипты из /docker-entrypoint-initdb.d по порядку имен:
-10_load.sh создает схему и загружает данные (CSV через \textbackslash copy), 80_roles.sh создает роли чтения и записи,
-90_check.sh считает строки и внешние ключи и сравнивает их с EXPECTED_ROWS и EXPECTED_FK.
-Только при совпадении создается метка .seed_ok, которую проверяет healthcheck. Поэтому неполная загрузка
-не может выглядеть как рабочая база.
-
-\begin{lstlisting}[language=bash, caption={Проверка готовности контейнера}, label={lis:health}]
-healthcheck:
-  test: ["CMD-SHELL", "test -f \"$$PGDATA/.seed_ok\" && pg_isready -q -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
-  interval: 10s
-  start_period: 30m
-\end{lstlisting}
-
-    \subsection{Учетные записи}
-    У каждой базы свой администратор (lego_admin, f1_admin, tpch_admin, meta_admin, tpl_admin) со своим паролем.
-    Во внешних базах скрипт roles.sh создает еще две роли: роль чтения \_ro (SELECT на все таблицы, этого хватает и для данных, и для information_schema)
-    и роль записи \_rw (дополнительно INSERT и доступ к последовательностям для identity). UPDATE, DELETE и изменение структуры роли записи запрещены.
-
-\begin{lstlisting}[language=SQL, caption={Создание ролей внешней базы}, label={lis:roles}]
-CREATE ROLE :"ro" LOGIN PASSWORD :'rop' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-CREATE ROLE :"rw" LOGIN PASSWORD :'rwp' NOSUPERUSER NOCREATEDB NOCREATEROLE IN ROLE :"ro";
-GRANT USAGE ON SCHEMA lego TO lego_ro; GRANT SELECT ON ALL TABLES IN SCHEMA lego TO lego_ro;
-GRANT INSERT ON ALL TABLES IN SCHEMA lego TO lego_rw; GRANT USAGE ON ALL SEQUENCES IN SCHEMA lego TO lego_rw;
-\end{lstlisting}
-
-    Все пароли лежат в файле .env рядом с docker-compose.yml и в git не попадают. Если пароля нет, Compose не запустит контейнер
-    (запись \$\{LEGO_PASSWORD:?нет пароля в .env\}).
-
-    \subsection{Тома}
-    Для данных используются именованные тома: lego_data, f1_data, tpch_data, metadata_data, templates_data. Каждый том подключается
-    к каталогу /var/lib/postgresql/data своего контейнера и не используется другими. Данные сохраняются при пересоздании контейнеров,
-    а удаляются только командой docker compose down -v.
-
-    Исходные данные подключаются папкой ./sources/<база> в /seed только для чтения, а схемы хранилища и базы шаблонов -
-    файлами schema/meta.sql и schema/templates.sql в /docker-entrypoint-initdb.d.
-
-    \subsection{Сети}
-    Все контейнеры подключены к сети Compose по умолчанию (metadata-hub_default), внутри нее приложение обращается к базам по имени сервиса
-    (lego:5432, f1:5432 и т.д.). Независимость источников обеспечивается не сетью, а учетными записями: у каждой базы свои логины,
-    логин одной базы не подходит к другой, а базы не имеют расширений для межбазовых запросов (dblink, postgres_fdw).
-    Агент знает пароли только своей базы, а хранилище метаданных паролей не хранит вовсе.
-
-    \subsection{Порты}
-    Внутри всех контейнеров PostgreSQL слушает стандартный порт 5432. Для доступа с компьютера (например, из DBeaver) каждому контейнеру
-    назначен отдельный внешний порт, открытый только на адресе 127.0.0.1 (см. табл. \ref{tab:ports}).
-
-    \begin{table}[H]
-        \centering
-        \caption{Распределение портов}
-        \label{tab:ports}
-        \begin{tabular}{|l|l|l|l|}
-            \hline
-            Контейнер & База & Внутренний порт & Внешний порт \\ \hline
-            \texttt{mh-lego} & lego & 5432 & 55431 \\ \hline
-            \texttt{mh-f1} & f1 & 5432 & 55432 \\ \hline
-            \texttt{mh-tpch} & tpch & 5432 & 55433 \\ \hline
-            \texttt{mh-metadata} & metadata & 5432 & 55434 \\ \hline
-            \texttt{mh-templates} & templates & 5432 & 55435 \\ \hline
-            \texttt{mh-app} & - & 8080 & 55480 \\ \hline
-        \end{tabular}
-    \end{table}
-
-Проброс портов задается в виде 127.0.0.1:ВнешнийПорт:5432. Например, 127.0.0.1:55431:5432 означает, что подключения к порту 55431
-этого компьютера перенаправляются на порт 5432 контейнера LEGO, а с других компьютеров сети порт недоступен.
-
-\newpage
-% =====================================================================
-\section{Проектирование архитектуры}
-
-Архитектура показана на рисунке \ref{fig:task_arch}. Каждая база работает в отдельном контейнере, а приложение состоит из шести частей,
-каждая из которых подключается только к тому, что ей нужно:
-
-\begin{itemize}
-    \item интерфейс - четыре экрана: «Просмотр таблиц», «Форма INSERT», «Шаблоны», «Сверка и diff». К базам не подключается;
-    \item исполнитель запросов - собирает SELECT и INSERT по описанию таблицы из каталога, проверяет значения и передает запрос агенту;
-    \item сервис шаблонов - хранит запросы в базе шаблонов, запускает их через исполнителя и ведет историю запусков;
-    \item каталог метаданных - загружает структуру внешних баз в хранилище, сверяет ее с источниками и применяет отличия;
-    \item агенты источников - по одному на внешнюю базу, единственные, кто к ней подключается;
-    \item внешние базы - LEGO, Формула-1, TPC-H, у каждой свои роли \_ro и \_rw.
-\end{itemize}
-
-\athreeschema{../docs/diagrams/functional.png}{Функциональная схема системы}{fig:task_arch}
-
-Общие правила, которые следуют из схемы:
-\begin{enumerate}
-    \item Интерфейс не подключается к базам, пароли в браузер не попадают.
-    \item Во внешнюю базу ходит только ее агент. Остальные части ее паролей не знают.
-    \item Структура таблиц берется только из хранилища метаданных. Если таблицы нет в хранилище, запрос не собирается.
-    \item Имена схем, таблиц и колонок берутся из хранилища и экранируются, а значения пользователя всегда передаются параметрами (\%s),
-    поэтому SQL-инъекция невозможна.
-    \item Чтение идет под ролью \_ro в транзакции READ ONLY, вставка под ролью \_rw.
-    \item Любая ошибка возвращается понятным сообщением. Ошибка базы содержит SQLSTATE и имя нарушенного ограничения.
-\end{enumerate}
-
-Сквозные сценарии по схеме:
-\begin{itemize}
-    \item Вставка в tpch.lineitem. Форма строится по хранилищу, к источнику при этом не обращаются. После нажатия «Вставить» исполнитель
-    отдает INSERT агенту TPC-H, агент выполняет его под tpch_rw. Если пары (l_partkey, l_suppkey) нет в partsupp, форма называет нарушенный составной ключ.
-    \item Просмотр кругов f1.lap. Экран просмотра получает описание таблицы у каталога, исполнитель собирает SELECT с LIMIT 51, агент выполняет его под f1_ro.
-    \item Шаблон. Запрос сохраняется с экрана просмотра или формы. При запуске сервис записывает запуск со статусом RUNNING, исполнитель проверяет
-    цель и параметры по хранилищу, агент выполняет запрос, сервис записывает итог.
-    \item Изменилась структура TPC-H. Каталог получает снимок структуры через агента, сравнивает его с хранилищем и записывает отличия.
-    После «Применить» хранилище обновлено, и в форме INSERT появляется новое поле.
-\end{itemize}
-
-\newpage
-% =====================================================================
-\section{Разработка системы}
-
-Приложение написано на Python 3.12 и разбито на модули по частям функциональной схемы (см. табл. \ref{tab:modules}).
-Для связи с PostgreSQL используется драйвер psycopg2, веб-интерфейс построен на Flask и шаблонах Jinja2, в контейнере его обслуживает сервер waitress.
-
-\begin{table}[H]
-    \centering
-    \small
-    \caption{Модули приложения}
-    \label{tab:modules}
-    \begin{tabular}{|l|r|p{10cm}|}
-        \hline
-        Модуль & Строк & Что делает \\ \hline
-        config.py & 64 & Адреса баз, список источников, чтение паролей из .env \\ \hline
-        agent.py & 195 & Агент источника: подключение под своей ролью, выполнение запроса, снимок структуры \\ \hline
-        catalog.py & 526 & Каталог: описание таблиц из хранилища, загрузка, сверка, применение отличий \\ \hline
-        executor.py & 373 & Исполнитель: сборка SELECT и INSERT, проверка значений, перевод ошибок БД \\ \hline
-        templates_service.py & 160 & Сервис шаблонов: сохранение, запуск, история \\ \hline
-        web.py & 245 & Маршруты Flask: четыре экрана интерфейса \\ \hline
-        pages/*.html & & Шаблоны страниц Jinja2 \\ \hline
-        selftest.py & 194 & 48 проверок экранов, формы INSERT, шаблонов и сверки \\ \hline
-    \end{tabular}
-\end{table}
-
-    \subsection{Соединение}
-Каждый агент держит не более двух подключений к своей базе: для чтения под ролью \_ro и для записи под ролью \_rw.
-Подключение открывается при первом запросе и переиспользуется. Чтение выполняется в режиме READ ONLY, поэтому даже запрос,
-который пытается изменить данные, будет отклонен самой базой. У каждого запроса есть предел времени 30 секунд (statement_timeout).
-
-\begin{lstlisting}[language=Python, caption={Подключение агента к своей базе}, label={lis:connect}]
-def _connect(self, mode):
-    user, password = self.cfg.credentials(mode)
-    try:
-        conn = psycopg2.connect(user=user, password=password, connect_timeout=10,
-                                application_name=f"mhub-agent-{self.cfg.code}",
-                                options=f"-c statement_timeout={STATEMENT_TIMEOUT_MS}",
-                                **self.cfg.address.params())
-    except psycopg2.OperationalError as e:
-        raise AgentError(f"источник {self.cfg.title} недоступен: ...") from e
-    conn.set_session(readonly=(mode == "read"), autocommit=False)
-    return conn
-\end{lstlisting}
-
-Если одна база недоступна, ошибку получает только экран, который к ней обратился, остальные источники работают.
-
-    \subsection{Окружение}
-Список источников задан в config.py: код, название, адрес, роли чтения и записи и префикс переменных с паролями.
-Пароли читаются только из окружения или файла .env, в коде и в хранилище их нет.
-
-\begin{lstlisting}[language=Python, caption={Список источников}, label={lis:sources}]
-SOURCES = {
-    "lego": SourceConfig("lego", "LEGO", DbAddress("lego", "lego"), 55431, "lego_ro", "lego_rw", "LEGO"),
-    "f1": SourceConfig("f1", "Формула-1", DbAddress("f1", "f1"), 55432, "f1_ro", "f1_rw", "F1"),
-    "tpch": SourceConfig("tpch", "TPC-H", DbAddress("tpch", "tpch"), 55433, "tpch_ro", "tpch_rw", "TPCH"),
-}
-\end{lstlisting}
-
-Метод credentials по режиму возвращает роль и пароль из переменной вида LEGO_RO_PASSWORD или LEGO_RW_PASSWORD.
-По умолчанию адрес базы это имя сервиса Compose и порт 5432, а переменная MH_ADDR_<СЕРВИС>=host:port заменяет его, например для запуска вне Docker.
-
-    \subsection{Передача данных}
-Исполнитель передает агенту код источника (не адрес и не пароль), режим (чтение или запись), SQL с местами \%s, значения параметров,
-предел числа строк и признак «откатить» для проверки без сохранения. Агент возвращает колонки и строки или результат RETURNING и время выполнения.
-При ошибке он возвращает SQLSTATE, сообщение, имя ограничения и колонки.
-
-Чтение идет через курсор на стороне сервера, поэтому из большой таблицы (1,5 млн строк inventory_parts) приходят только нужные строки.
-После обрыва подключения чтение повторяется один раз, а запись не повторяется: неизвестно, успела ли база ее выполнить.
-
-\begin{lstlisting}[language=Python, caption={Выполнение запроса агентом}, label={lis:agent_run}]
-result = self._execute(conn, mode, sql, params, max_rows)
-if mode == "write" and commit:
-    conn.commit()
-else:
-    conn.rollback()      # чтение и проверка без сохранения
-...
-def _execute(conn, mode, sql, params, max_rows):
-    if mode == "read":
-        with conn.cursor(name="mhub_read") as cur:   # курсор на стороне сервера
-            cur.itersize = 1000
-            cur.execute(sql, params)
-            rows = cur.fetchmany(max_rows + 1) if max_rows else cur.fetchall()
-\end{lstlisting}
-
-    \subsection{Чтение структуры источника}
-Для загрузки и сверки агент под ролью \_ro читает information_schema.tables, information_schema.columns и pg_constraint и возвращает
-снимок структуры в виде словаря «схема $\to$ таблица $\to$ колонки и ограничения».
-Ключи берутся из pg_constraint с упорядоченными conkey и confkey, а не из information_schema.key_column_usage:
-имя ограничения уникально только внутри таблицы, и связь по именам могла бы склеить два разных внешних ключа.
-
-\begin{lstlisting}[language=SQL, caption={Чтение ключей из pg_constraint}, label={lis:snapshot}]
-SELECT n.nspname, c.relname, k.conname, k.contype::text, rn.nspname, rc.relname,
-       k.confupdtype::text, k.confdeltype::text, pg_get_constraintdef(k.oid),
-       (SELECT array_agg(a.attname::text ORDER BY u.o)
-          FROM unnest(k.conkey) WITH ORDINALITY u(n, o)
-          JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = u.n),
-       (SELECT array_agg(a.attname::text ORDER BY u.o)
-          FROM unnest(k.confkey) WITH ORDINALITY u(n, o)
-          JOIN pg_attribute a ON a.attrelid = k.confrelid AND a.attnum = u.n)
-FROM pg_constraint k
-JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-LEFT JOIN pg_class rc ON rc.oid = k.confrelid
-LEFT JOIN pg_namespace rn ON rn.oid = rc.relnamespace
-WHERE k.contype IN ('p', 'u', 'f', 'c') AND n.nspname <> ALL(%s)
-\end{lstlisting}
-
-Порядок колонок в conkey и confkey совпадает, поэтому i-я колонка ключа связана с i-й колонкой родителя. При загрузке эти пары
-записываются в meta.constraint_column с position = i.
-
-    \subsection{Запрос просмотра таблицы}
-Описание таблицы (колонки, ключи, ограничения) исполнитель получает у каталога одним запросом к хранилищу, результат кэшируется до
-следующей загрузки или применения отличий. Если таблицы в хранилище нет, запрос не собирается и агент не вызывается.
-Из описания собирается запрос вида:
-
-\begin{lstlisting}[language=SQL, caption={Вид запроса просмотра}, label={lis:select_template}]
-SELECT {все колонки таблицы из хранилища}
-FROM {схема}.{таблица}
-WHERE {колонка} {оператор} %s AND ...
-ORDER BY {колонка сортировки или первичный ключ} [DESC]
-LIMIT 51 OFFSET {(страница - 1) * 50}
-\end{lstlisting}
-
-        \subsubsection{Условие}
-Условие задается тройкой «колонка, оператор, значение», условия объединяются через AND. Доступны операторы
-$=$, $<>$, $<$, $\leq$, $>$, $\geq$, LIKE, IS NULL и IS NOT NULL. Колонка проверяется по описанию таблицы, а значение приводится к типу колонки
-до обращения к базе: например, для integer строка «семь» будет отклонена с сообщением у поля фильтра.
-
-\begin{lstlisting}[language=Python, caption={Сборка условий}, label={lis:where}]
-for i, (col_name, op, text) in enumerate(filters):
-    col = info.column(col_name)
-    if col is None:
-        raise ExecError(f"колонки {col_name} нет в таблице {info.path}")
-    if op in NO_VALUE_OPERATORS:
-        where.append(f"{ident(col.name)} {op}")
-        continue
-    if op == "LIKE":
-        where.append(f"{ident(col.name)}::text LIKE %s")
-        params.append(Param(f"{col.name} LIKE", col.name, "text", text, text))
-        continue
-    value = coerce(col, text)          # ValueError -> сообщение у поля
-    where.append(f"{ident(col.name)} {op} %s")
-    params.append(Param(f"{col.name} {op}", col.name, col.type_label, text, value))
-\end{lstlisting}
-
-Имя колонки попадает в текст запроса только через функцию ident, которая заключает его в двойные кавычки,
-а значение всегда уходит параметром \%s.
-
-        \subsubsection{Сортировка}
-Сортировка выбирается щелчком по заголовку колонки, повторный щелчок меняет направление. Если колонка не выбрана, строки сортируются
-по первичному ключу, в том числе составному: например, inventory_parts сортируется по четырем колонкам ключа. Без сортировки по ключу
-строки на соседних страницах могли бы повторяться или пропадать.
-
-        \subsubsection{Ограничение по строкам}
-На странице 50 строк. Запрашивается LIMIT 51: если пришла 51-я строка, значит, есть следующая страница, и для этого не нужен COUNT(*)
-по большой таблице. Номер страницы переводится в OFFSET. В шаблон запрос сохраняется без LIMIT и OFFSET, а при запуске шаблона SELECT
-агент возвращает не более 500 строк.
-
-    \subsection{Вставка записи}
-Форма строится по описанию таблицы. У каждого необязательного поля три режима:
-«значение», «NULL» и «по умолчанию». В режиме «по умолчанию» колонка не попадает в INSERT, и значение подставляет сама база
-(DEFAULT или identity). Для обязательного поля (NOT NULL без значения по умолчанию) доступен только ввод значения.
-
-\begin{lstlisting}[language=Python, caption={Сборка INSERT по режимам полей}, label={lis:insert}]
-for c in info.columns:
-    mode, text = values.get(c.name, ("default", None))
-    if mode == "default":
-        if c.required:
-            errors[c.name] = "обязательное поле"
-        continue                                  # колонка не попадает в INSERT
-    if mode == "null":
-        if not c.is_nullable:
-            errors[c.name] = "колонка NOT NULL, пустое значение недопустимо"
-            continue
-        cols.append(c.name); params.append(Param(c.name, ..., None, None))
-        continue
-    value = coerce(c, text)                       # проверка типа, длины, точности
-    cols.append(c.name); params.append(Param(c.name, ..., text, value))
-sql = (f"INSERT INTO {target} ({', '.join(ident(c) for c in cols)})\n"
-       f"VALUES ({', '.join(['%s'] * len(cols))})\nRETURNING *")
-\end{lstlisting}
-
-Функция coerce проверяет значение по типу колонки из хранилища: диапазон целых чисел (smallint, integer, bigint), точность numeric,
-даты и время, boolean (да/нет, true/false), uuid, json и длину varchar и char. Тексты interval, массивов и прочих типов приводит сама база.
-Все ошибки полей собираются вместе и показываются у соответствующих полей, запрос в базу при этом не отправляется.
-
-Кнопка «Проверить без сохранения» выполняет тот же INSERT, но с откатом транзакции: база проверяет все ограничения (ключи, CHECK, NOT NULL),
-возвращает строку со значениями, которые она бы заполнила сама (например, identity), а данные не меняются.
-
-    \subsection{Перевод ошибок базы данных}
-Ошибку базы исполнитель переводит в понятный вид по данным хранилища: по имени нарушенного ограничения он находит его колонки,
-а для внешнего ключа еще и таблицу и колонки родителя. Поэтому для составного ключа сообщение перечисляет все его колонки.
-
-\begin{lstlisting}[language=Python, caption={Перевод ошибок ключей}, label={lis:explain}]
-k = info.constraint(e.constraint) if e.constraint else None
-if e.pgcode == "23505" and k:          # повтор ключа
-    return ExecError(f"строка с таким значением ключа ({', '.join(k.columns)}) уже есть, "
-                     f"ограничение {k.name}{detail}", field=k.columns[0])
-if e.pgcode == "23503" and k and k.type == "FOREIGN KEY":   # нет родителя
-    vals = ", ".join(str(inserted.get(c, "?")) for c in k.columns)
-    return ExecError(f"нет строки в {k.ref_table} с ({', '.join(k.ref_columns)}) = ({vals}). "
-                     f"Нарушен внешний ключ {k.name}: ({', '.join(k.columns)}) -> {k.ref_table}")
-if e.pgcode == "23514":                # нарушен CHECK
-    return ExecError(f"нарушено ограничение {e.constraint}: {k.check_clause}")
-\end{lstlisting}
-
-Отдельно обрабатываются NOT NULL (23502), отсутствие колонки или таблицы (42703, 42P01, «выполните сверку»), нехватка прав роли (42501)
-и попытка записи в режиме чтения (25006). Остальные ошибки показываются текстом базы с кодом SQLSTATE.
-
-    \subsection{Сохранение шаблонов запросов}
-Под таблицей результата и под формой INSERT есть поле имени и кнопка «Сохранить как шаблон». В базу шаблонов уходит готовый текст SQL
-с местами \%s и параметры: имя, колонка, тип, обязательность и введенное значение. Шаблон и параметры сохраняются в одной транзакции.
-
-Перед сохранением и перед каждым запуском шаблон проверяется: текст должен быть одной командой (точка с запятой вне кавычек запрещена),
-начинаться со слова SELECT или INSERT по виду шаблона, а цель и колонки параметров должны быть в хранилище.
-Число мест \%s должно совпадать с числом параметров.
-
-\begin{lstlisting}[language=Python, caption={Запуск шаблона}, label={lis:tpl_run}]
-cur.execute("""INSERT INTO tpl.template_run (template_id, executed_sql, param_values)
-               VALUES (%s, %s, %s) RETURNING run_id""", (template_id, tpl["sql_text"], param_json))
-run_id = cur.fetchone()[0]                 # запуск записан до выполнения: RUNNING
-try:
-    info, result = self.executor.run_template(tpl["kind"], tpl["source_code"], tpl["schema"],
-                                              tpl["table"], tpl["sql_text"], values)
-except ExecError as e:
-    self._finish(run_id, "FAILED", None, msg)
-    raise TemplateError(msg) from e
-self._finish(run_id, "OK", result.rowcount, None)
-\end{lstlisting}
-
-Шаблон SELECT выполняется под ролью чтения в транзакции READ ONLY, шаблон INSERT под ролью записи. Поэтому даже шаблон, текст которого
-изменили прямо в базе шаблонов, не сможет ничего удалить или изменить. Значения параметров при запуске можно заменить, они используются
-только в этом запуске, а сохраненные не меняются.
-
-    \subsection{Сверка и diff}
-Сверка сравнивает два снимка структуры: сохраненный в хранилище и живой, полученный агентом. Объекты сопоставляются по пути
-«схема.таблица.колонка» или «схема.таблица.ограничение». Для каждой пары сравниваются все атрибуты: у колонки тип, длина, точность,
-NULL, значение по умолчанию, identity и порядковый номер, у ограничения вид, колонки, целевая таблица и ее колонки, правила ON UPDATE и ON DELETE и текст CHECK.
-
-\begin{lstlisting}[language=Python, caption={Сравнение снимков}, label={lis:diff}]
-for kind, key, attrs in (("COLUMN", "columns", COLUMN_ATTRS),
-                         ("CONSTRAINT", "constraints", CONSTRAINT_ATTRS)):
-    s_objs, l_objs = stored[sc][tb][key], live[sc][tb][key]
-    for name in sorted(set(s_objs) | set(l_objs)):
-        p = f"{path}.{name}"
-        if name not in l_objs:
-            items.append((kind, p, "REMOVED", None, None, None))
-        elif name not in s_objs:
-            items.append((kind, p, "ADDED", None, None, None))
-        else:
-            for a in attrs:
-                sv, lv = s_objs[name].get(a), l_objs[name].get(a)
-                if sv != lv:
-                    items.append((kind, p, "CHANGED", a, _text(sv), _text(lv)))
-\end{lstlisting}
-
-Запуск записывается в meta.sync_run, каждое отличие строкой в meta.diff_item, итог SAME или DIFF.
-Применить можно только последнюю сверку источника. Перед применением агент снова читает структуру, и если она изменилась после сверки,
-применение отменяется. Затем в одной транзакции выполняются удаления, изменения атрибутов и добавления (сначала таблицы, потом колонки,
-потом ограничения), запуск получает статус APPLIED, кэш описаний сбрасывается. Два применения одного источника одновременно не выполняются.
-
-Сверка видит только то, что видит роль \_ro: новая таблица в источнике появится в diff, когда на нее будет выдано право SELECT,
-а новые колонки существующих таблиц видны сразу.
-
-    \subsection{Запуск}
-Все контейнеры описаны в одном docker-compose.yml, а приложение в docker-compose.override.yml, который Compose подхватывает автоматически.
-Команды выполняются в папке проекта:
-
-\begin{lstlisting}[language=bash, caption={Запуск системы}, label={lis:up}]
-docker compose up -d --remove-orphans --wait --wait-timeout 1800   # пять баз
-docker compose run --rm loader       # проверка ролей и загрузка метаданных
-docker compose up -d --build app     # приложение, http://127.0.0.1:55480
-docker compose run --rm app python selftest.py   # 48 проверок
-\end{lstlisting}
-
-Первый запуск занимает несколько минут: внешние базы загружают данные и проверяют число строк и ключей. Контейнер loader выполняет 33 проверки
-(логины, отказ по чужому паролю и чужому логину, права ролей, полнота метаданных под ролью чтения, совпадение ключей в хранилище с источниками)
-и загружает структуру всех источников в хранилище. Приложение стартует только после того, как все пять баз прошли проверку готовности.
-
-\newpage
-% =====================================================================
-\section{Интерфейс}
-Интерфейс - это веб-приложение из четырех экранов, переключаемых в верхней панели: «Просмотр таблиц», «Форма INSERT», «Шаблоны» и «Сверка и diff».
-Слева на всех экранах показано дерево источников из хранилища: источник, схема, таблицы и их количество. Все списки и поля строятся
-по хранилищу метаданных, поэтому выбрать несуществующую таблицу или колонку нельзя.
-
-    \subsection{Дерево источников}
-На стартовой странице просмотра показаны три источника и число таблиц в каждом (см. рис. \ref{fig:ui_home}).
-Щелчок по таблице открывает ее строки.
-
-\shot{img/ui-browse-home.png}{Дерево источников}{fig:ui_home}
-
-    \subsection{Структура таблицы}
-Над строками таблицы есть раскрывающийся блок «Структура из хранилища» (см. рис. \ref{fig:ui_structure}). В нем перечислены колонки с типами,
-обязательностью, значением по умолчанию и пометками PK и FK, а ниже все ограничения таблицы: первичный ключ, внешние ключи с правилами ON DELETE и CHECK.
-Это то же описание, по которому собираются запросы и форма.
-
-\shot{img/ui-structure.png}{Структура таблицы lego.inventory_parts из хранилища}{fig:ui_structure}
-
-    \subsection{Вывод таблиц}
-Строки выводятся таблицей по 50 штук. В заголовке колонки указаны ее тип и пометки PK, FK, UQ, значения NULL выделены серым курсивом.
-Под таблицей указаны номер страницы, диапазон строк, время выполнения и кнопки «Назад» и «Вперед».
-
-    \subsection{Форма условий}
-Над строками расположены три строки фильтра: выпадающий список колонки, выпадающий список оператора и поле значения
-(см. рис. \ref{fig:ui_filter}). Условия объединяются через «И». Если значение не подходит к типу колонки, сообщение появляется у этого поля.
-
-\shot{img/ui-filter.png}{Форма условий на таблице f1.lap}{fig:ui_filter}
-
-    \subsection{Вывод SQL запроса}
-Внизу страницы раскрывающийся блок «SQL и сохранение как шаблон» показывает собранный запрос с местами \%s и список параметров с их значениями.
-Там же поле имени и кнопка «Сохранить как шаблон SELECT».
-
-    \subsection{Форма INSERT}
-Форма открывается кнопкой «Вставить строку» на странице таблицы (см. рис. \ref{fig:ui_insert}). Для каждой колонки показаны имя, тип, пометки PK, FK и UQ,
-внешние ключи с колонками родителя (для составного ключа все пары), режимы ввода и поле значения. Ниже перечислены ограничения CHECK таблицы.
-Внизу кнопки «Вставить», «Проверить без сохранения» и «Сохранить как шаблон INSERT».
-
-\shot[0.85\linewidth]{img/ui-insert.png}{Форма INSERT таблицы tpch.lineitem}{fig:ui_insert}
-
-    \subsection{Шаблоны}
-Экран шаблонов показывает список сохраненных шаблонов с видом, целью, временем изменения, последним запуском и числом запусков, а ниже общую историю запусков (см. рис. \ref{fig:ui_templates}).
-Страница шаблона показывает его SQL, таблицу параметров со значениями и флажком NULL, кнопку «Запустить», результат и историю запусков этого шаблона.
-
-\shot{img/ui-templates.png}{Список шаблонов}{fig:ui_templates}
-
-    \subsection{Вывод отличий}
-Экран «Сверка и diff» показывает для каждого источника число таблиц в хранилище, итог последнего запуска и кнопки «Сверить» и «Загрузить заново».
-Ниже список всех запусков с итогом и числом отличий (см. рис. \ref{fig:ui_sync}). Страница запуска показывает таблицу отличий: вид объекта, путь,
-что произошло, атрибут, значение у нас и в источнике, а для итога DIFF кнопку «Применить отличия к хранилищу».
-
-\shot[0.9\linewidth]{img/ui-sync.png}{Экран сверки}{fig:ui_sync}
-
-\newpage
-% =====================================================================
-\section{Разработка интерфейса}
-
-Интерфейс реализован на Flask. Каждый экран - это маршрут в web.py и шаблон страницы Jinja2 в папке pages, все страницы наследуют
-общий шаблон base.html с верхней панелью и деревом источников. Фильтры и сортировка передаются параметрами адреса страницы (GET), а действия, которые что-то меняют, отправляются формами (POST).
-Поэтому любую выборку можно открыть заново по ссылке. JavaScript используется в одном месте: ввод в поле формы INSERT
-сам переключает режим поля на «значение».
-
-\begin{table}[H]
-    \centering
-    \small
-    \caption{Маршруты приложения}
-    \label{tab:routes}
-    \begin{tabular}{|l|l|p{6.5cm}|}
-        \hline
-        Метод & Адрес & Что делает \\ \hline
-        GET & /browse & Дерево источников \\ \hline
-        GET & /browse/<источник>/<схема>/<таблица> & Строки таблицы с фильтром, сортировкой и страницей \\ \hline
-        GET, POST & /insert/<источник>/<схема>/<таблица> & Форма INSERT, вставка, проверка без сохранения, сохранение как шаблон \\ \hline
-        GET & /templates & Список шаблонов и история запусков \\ \hline
-        POST & /templates/new & Сохранить шаблон SELECT со страницы просмотра \\ \hline
-        GET, POST & /templates/<номер> & Страница шаблона и его запуск \\ \hline
-        POST & /templates/<номер>/delete & Удалить шаблон \\ \hline
-        GET & /sync & Источники и история запусков сверки \\ \hline
-        POST & /sync/<источник>/<check|load> & Сверить или загрузить заново \\ \hline
-        GET & /sync/run/<номер> & Отличия одного запуска \\ \hline
-        POST & /sync/run/<номер>/apply & Применить отличия к хранилищу \\ \hline
-    \end{tabular}
-\end{table}
-
-\subsection{Поля ввода}
-Вид поля ввода в форме INSERT выбирается по типу колонки из хранилища (функция input_kind), поэтому браузер сразу помогает ввести значение
-нужного вида (см. табл. \ref{tab:inputs}). Окончательную проверку все равно выполняет исполнитель на сервере.
-
-\begin{table}[H]
-    \centering
-    \small
-    \caption{Вид поля по типу колонки}
-    \label{tab:inputs}
-    \begin{tabular}{|l|l|}
-        \hline
-        Тип колонки & Поле ввода \\ \hline
-        smallint, integer, bigint, numeric, real, double precision & числовое поле \\ \hline
-        boolean & выпадающий список «да» / «нет» \\ \hline
-        date & поле даты \\ \hline
-        timestamp, timestamptz & поле даты и времени \\ \hline
-        text, json, jsonb, xml, varchar длиннее 200 & многострочное поле \\ \hline
-        остальные (varchar, char, interval, uuid, ...) & текстовое поле \\ \hline
-    \end{tabular}
-\end{table}
-
-Поле значения фильтра на странице просмотра всегда текстовое, так как колонку можно сменить без перезагрузки страницы.
-
-\subsection{Выпадающие списки}
-Выпадающие списки используются там, где допустимые значения известны заранее: колонка фильтра (все колонки таблицы из хранилища),
-оператор фильтра (список OPERATORS исполнителя) и значение boolean в форме INSERT. Источник, схема и таблица выбираются в дереве слева.
-
-\subsection{Режимы поля}
-Рядом с полем необязательной колонки стоят переключатели «значение», «NULL» и «по умолчанию». Набор переключателей зависит от колонки:
-\begin{itemize}
-    \item обязательная колонка (NOT NULL без значения по умолчанию) - переключателей нет, только поле и пометка «обязательное»;
-    \item NOT NULL со значением по умолчанию или identity - «значение» и «по умолчанию», под полем подсказка, что подставит база;
-    \item колонка, допускающая NULL, - все три режима;
-    \item вычисляемая колонка - поля нет, ее заполняет база.
-\end{itemize}
-
-\subsection{Кнопки}
-Кнопки отвечают за действия:
-\begin{itemize}
-    \item «Применить фильтр» и «сбросить» - пересобрать выборку с условиями или без них;
-    \item «Вставить строку» - открыть форму INSERT выбранной таблицы;
-    \item «Вставить» и «Проверить без сохранения» - выполнить INSERT с фиксацией или с откатом;
-    \item «Сохранить как шаблон SELECT» и «Сохранить как шаблон INSERT» - сохранить запрос в базу шаблонов под введенным именем;
-    \item «Запустить» и «Удалить» на странице шаблона;
-    \item «Сверить», «Загрузить заново» и «Применить отличия к хранилищу» на экране сверки.
-\end{itemize}
-
-\subsection{Вывод результата и ошибок}
-После вставки или проверки над формой выводится сообщение (зеленое - строка вставлена, желтое - проверка прошла, данные не изменились,
-красное - ошибка), вставленная строка со всеми колонками, включая заполненные базой, и раскрывающийся блок с выполненным SQL.
-Ошибка, относящаяся к конкретной колонке, выводится еще и под полем этой колонки, а строка формы подсвечивается.
-Введенные значения при ошибке сохраняются в форме, чтобы их можно было исправить.
-
-\subsection{Проверка интерфейса}
-Скрипт selftest.py проверяет все экраны через тестовый клиент Flask: 48 проверок, среди них хранение составного PK из четырех колонок,
-составного UNIQUE, сообщения о повторе составного ключа и о составном внешнем ключе, CHECK, режим «по умолчанию» для identity,
-тип interval, сохранение и запуск шаблонов, отказ опасных шаблонов, запрет записи для шаблона SELECT, сверка и применение отличий.
-Вставки выполняются в режиме проверки без сохранения или отклоняются базой, поэтому данные источников не меняются.
-Для проверки сверки selftest портит само хранилище (меняет длину колонки и удаляет внешний ключ), сверка находит оба отличия,
-а их применение восстанавливает хранилище. Тестовые шаблоны в конце удаляются. 03.12.2026 на компьютере с Docker пройдено 48 проверок из 48.
+Кнопка «Применить отличия к хранилищу» переносит отличия в хранилище.
 
 \newpage
 % =====================================================================
 \section{Результаты работы}
 
-Ниже в главах \ref{sec:scenario_1} - \ref{sec:scenario_11}, представлены 11 сценариев использования разработанной системы
-с интерфейсом и итоговым запросом. Сценарии 1-3 показывают просмотр данных, 4-8 вставку записи и ошибки, 9-10 шаблоны, 11 сверку и diff.
+\subsection{Проверки}
+Контейнер loader выполняет 34 проверки: логины и отказ по чужому паролю и чужому логину, права ролей \_ro и \_rw, полнота метаданных
+под ролью чтения, совпадение ключей в хранилище с источниками, ограничения базы шаблонов. Скрипт selftest.py выполняет 48 проверок
+экранов, формы INSERT, шаблонов INSERT и сверки, данные источников при этом не меняются.
 
-\subsection{Сценарий 1}
-\label{sec:scenario_1}
-Просмотр таблицы lego.inventory_parts (1,5 млн строк) без условий. Сортировка не выбрана, поэтому строки упорядочены по составному первичному ключу
-из четырех колонок (inventory_id, part_num, color_id, is_spare). На странице 50 строк, запрос LIMIT 51 показывает, что есть следующая страница.
-Итоговый SQL запрос приведен в листинге \ref{lis:scen1}, результат на рисунке \ref{fig:scen1} (середина таблицы вырезана).
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 1}, label={lis:scen1}]
-SELECT "inventory_id", "part_num", "color_id", "quantity", "is_spare", "img_url"
-FROM "lego"."inventory_parts"
-ORDER BY "inventory_id", "part_num", "color_id", "is_spare"
-LIMIT 51 OFFSET 0
+09.12.2026 обе проверки прогнаны на стенде с четырьмя источниками (три основные базы и demo): selftest прошел 49 проверок из 49
+(на одну больше за счет четвертого источника), loader - 38 из 39. Не прошла только проверка «логин другой БД отклонен»:
+на стенде все базы были в одном сервере PostgreSQL, а в Docker у каждой базы свой.
+
+\subsection{Подключение новой базы}
+Для проверки произвольного числа источников в sources.json добавлена строка тестовой базы demo с таблицами A, B, C (листинг \ref{lis:demo}),
+а в окружение - ее пароли. Код не менялся: после загрузки база появилась в дереве источников (рис. \ref{fig:ui_home}),
+у нее свой агент со своими ролями demo\_ro и demo\_rw.
+
+\begin{lstlisting}[caption={Строка новой базы в sources.json}, label={lis:demo}]
+{"code": "demo", "title": "Пример A/B/C", "host": "demo", "port": 5432,
+ "dbname": "demo", "published_port": 55434, "env_prefix": "DEMO"}
 \end{lstlisting}
-\shot{img/sc1.png}{Сценарий 1}{fig:scen1}
 
-\subsection{Сценарий 2}
-Вывод первых десяти кругов одного участника гонки из таблицы f1.lap: session_entry_id = 16074 и number $\leq$ 10, сортировка по номеру круга.
-Время круга имеет тип interval, средняя скорость не заполнена и выводится как NULL.
-Итоговый SQL запрос приведен в листинге \ref{lis:scen2}, результат на рисунке \ref{fig:scen2}.
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 2}, label={lis:scen2}]
-SELECT "id", "session_entry_id", "api_id", "number", "position", "time",
-       "average_speed", "is_entry_fastest_lap", "is_deleted"
-FROM "f1"."lap"
-WHERE "session_entry_id" = %s
-  AND "number" <= %s
-ORDER BY "number"
-LIMIT 51 OFFSET 0
--- параметры: session_entry_id = 16074, number <= 10
-\end{lstlisting}
-\shot{img/sc2.png}{Сценарий 2}{fig:scen2}
+Структура таблицы demo.b в интерфейсе собрана из строк хранилища, показанных в разделе 3.1: составной внешний ключ (a, b) $\to$ demo.a (a, b)
+(рис. \ref{fig:res_abc}).
 
-\subsection{Сценарий 3}
-Вывод строк заказов детали l_partkey = 5, отгруженных начиная с 1995-01-01, из таблицы tpch.lineitem с сортировкой по дате отгрузки по убыванию.
-Значение даты проверено и приведено к типу date до обращения к базе. Найдено 16 строк.
-Итоговый SQL запрос приведен в листинге \ref{lis:scen3}, результат на рисунке \ref{fig:scen3}.
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 3}, label={lis:scen3}]
-SELECT "l_orderkey", "l_partkey", "l_suppkey", "l_linenumber", "l_quantity",
-       "l_extendedprice", "l_discount", "l_tax", "l_returnflag", "l_linestatus",
-       "l_shipdate", "l_commitdate", "l_receiptdate", "l_shipinstruct", "l_shipmode", "l_comment"
-FROM "tpch"."lineitem"
-WHERE "l_partkey" = %s
-  AND "l_shipdate" >= %s
-ORDER BY "l_shipdate" DESC
-LIMIT 51 OFFSET 0
--- параметры: l_partkey = 5, l_shipdate >= 1995-01-01
-\end{lstlisting}
-\shot{img/sc3.png}{Сценарий 3}{fig:scen3}
+\shot{img/sc-abc.png}{Структура demo.b из хранилища}{fig:res_abc}
 
-\subsection{Сценарий 4}
-Проверка вставки новой страны в tpch.nation без сохранения. Все четыре колонки заполнены, n_regionkey = 1 ссылается на существующий регион.
-База приняла строку и вернула ее через RETURNING, после чего транзакция откачена, данные не изменились.
-Выполненный SQL приведен в листинге \ref{lis:scen4}, результат на рисунке \ref{fig:scen4}.
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 4}, label={lis:scen4}]
-INSERT INTO "tpch"."nation" ("n_nationkey", "n_name", "n_regionkey", "n_comment")
-VALUES ('77', 'ATLANTIS', '1', 'отчёт, проверка без сохранения')
+\subsection{Вставка записи}
+Проверка вставки новой страны в tpch.nation без сохранения: база приняла строку и вернула ее через RETURNING, транзакция откачена
+(рис. \ref{fig:res_check}).
+
+\shot{img/sc-check.png}{Проверка вставки без сохранения}{fig:res_check}
+
+Попытка вставить в tpch.lineitem строку с l_partkey = 1 и l_suppkey = 1: деталь и поставщик существуют, но пары (1, 1) нет в partsupp.
+База отклонила вставку, а сообщение называет составной внешний ключ lineitem\_l\_partkey\_l\_suppkey\_fkey и обе пары колонок (рис. \ref{fig:res_fk}).
+
+\shot[0.85\linewidth]{img/sc-fk.png}{Нарушение составного внешнего ключа}{fig:res_fk}
+
+\subsection{Шаблон INSERT}
+Форма demo.b сохранена как шаблон «Новая строка B» (листинг \ref{lis:tpl}). Первый запуск со значениями (2, 1, 2) вставил строку, статус OK.
+Второй запуск с (3, 9, 9) отклонен: строки (9, 9) в A нет, статус FAILED, в тексте ошибки названы обе колонки составного ключа (рис. \ref{fig:res_tpl}).
+
+\begin{lstlisting}[language=SQL, caption={SQL шаблона «Новая строка B»}, label={lis:tpl}]
+INSERT INTO "demo"."b" ("id", "a", "b")
+VALUES (%s, %s, %s)
 RETURNING *
--- выполнено с откатом транзакции
 \end{lstlisting}
-\shot[0.9\linewidth]{img/sc4.png}{Сценарий 4}{fig:scen4}
 
-\subsection{Сценарий 5}
-Проверка вставки круга в f1.lap. Для id выбран режим «по умолчанию», поэтому колонка не попадает в INSERT и значение выдает identity (1080867).
-Время круга задано значением типа interval, position и average_speed заданы как NULL, is_entry_fastest_lap и is_deleted получают значения по умолчанию false.
-Выполненный SQL приведен в листинге \ref{lis:scen5}, результат на рисунке \ref{fig:scen5}.
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 5}, label={lis:scen5}]
-INSERT INTO "f1"."lap" ("session_entry_id", "api_id", "number", "position", "time", "average_speed")
-VALUES ('16074', 'lap_report', '99', NULL, '00:01:21.375', NULL)
-RETURNING *
--- выполнено с откатом транзакции
-\end{lstlisting}
-\shot[0.85\linewidth]{img/sc5.png}{Сценарий 5}{fig:scen5}
+\shot{img/sc-tpl-run.png}{Запуск шаблона INSERT}{fig:res_tpl}
 
-\subsection{Сценарий 6}
-Попытка вставить в lego.inventory_parts строку с уже существующим составным первичным ключом (1, 48379c04, 72, false).
-База отклонила вставку с кодом 23505, а исполнитель по хранилищу нашел ограничение inventory_parts_pkey и перечислил все четыре колонки ключа.
-Сообщение выводится над формой и у первого поля ключа.
-Отправленный SQL приведен в листинге \ref{lis:scen6}, результат на рисунке \ref{fig:scen6}.
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 6}, label={lis:scen6}]
-INSERT INTO "lego"."inventory_parts" ("inventory_id", "part_num", "color_id", "quantity", "is_spare", "img_url")
-VALUES ('1', '48379c04', '72', '2', 'false', NULL)
-RETURNING *
--- ошибка 23505: inventory_parts_pkey
-\end{lstlisting}
-\shot[0.9\linewidth]{img/sc6.png}{Сценарий 6}{fig:scen6}
+\subsection{Сверка и применение отличий}
+В источнике demo в таблицу C добавлена колонка и удален составной внешний ключ (листинг \ref{lis:diff}). Сверка дала итог DIFF и два отличия
+(рис. \ref{fig:res_diff}), после «Применить отличия к хранилищу» запуск получил статус APPLIED (рис. \ref{fig:res_applied}).
+После отката изменений и повторного применения новая сверка дала итог SAME (рис. \ref{fig:ui_sync}).
 
-\subsection{Сценарий 7}
-Попытка вставить в tpch.lineitem строку с l_partkey = 1 и l_suppkey = 1. Деталь 1 и поставщик 1 существуют, поэтому одиночные внешние ключи
-выполняются, но пары (1, 1) нет в tpch.partsupp. База отклонила вставку с кодом 23503, а сообщение называет составной внешний ключ
-lineitem_l_partkey_l_suppkey_fkey и обе пары колонок. В описании полей l_partkey и l_suppkey видно, что каждая входит в два внешних ключа.
-Отправленный SQL приведен в листинге \ref{lis:scen7}, результат на рисунке \ref{fig:scen7}.
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 7}, label={lis:scen7}]
-INSERT INTO "tpch"."lineitem" ("l_orderkey", "l_partkey", "l_suppkey", "l_linenumber",
-       "l_quantity", "l_extendedprice", "l_discount", "l_tax", "l_returnflag", "l_linestatus",
-       "l_shipdate", "l_commitdate", "l_receiptdate", "l_shipinstruct", "l_shipmode", "l_comment")
-VALUES ('1', '1', '1', '99', '5', '100.00', '0.05', '0.02', 'N', 'O',
-        '2026-12-01', '2026-12-01', '2026-12-05', 'NONE', 'AIR', 'report')
-RETURNING *
--- ошибка 23503: lineitem_l_partkey_l_suppkey_fkey
+\begin{lstlisting}[language=SQL, caption={Изменение структуры источника}, label={lis:diff}]
+ALTER TABLE demo.c ADD COLUMN note varchar(20);
+ALTER TABLE demo.c DROP CONSTRAINT c_a_b_fkey;
 \end{lstlisting}
-\shot[0.85\linewidth]{img/sc7.png}{Сценарий 7}{fig:scen7}
 
-\subsection{Сценарий 8}
-Ввод неверных значений в форму tpch.nation: в n_nationkey (integer) текст «семь», в n_name (character(25)) строка из 29 символов,
-обязательное n_regionkey оставлено пустым. Исполнитель проверил значения по типам из хранилища и показал три ошибки у соответствующих полей.
-Запрос в базу не отправлялся. Введенные значения приведены в листинге \ref{lis:scen8}, результат на рисунке \ref{fig:scen8}.
-\begin{lstlisting}[caption={Значения формы сценария 8}, label={lis:scen8}]
-n_nationkey = 'семь'                           -- нужно целое число
-n_name      = 'Очень длинное название страны'  -- не больше 25 символов, введено 29
-n_regionkey = ''                               -- обязательное поле
-n_comment   = NULL
-\end{lstlisting}
-\shot[0.9\linewidth]{img/sc8.png}{Сценарий 8}{fig:scen8}
-
-\subsection{Сценарий 9}
-Запрос сценария 3 сохранен как шаблон SELECT «Строки заказов по детали» кнопкой «Сохранить как шаблон SELECT». В базу шаблонов попал текст без
-LIMIT и OFFSET и два параметра. Затем шаблон запущен с другими значениями: l_partkey = 7, l_shipdate $\geq$ 1996-01-01. Найдено 13 строк,
-запуск записан в историю со статусом OK. SQL шаблона приведен в листинге \ref{lis:scen9}, результат на рисунке \ref{fig:scen9}.
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 9}, label={lis:scen9}]
-SELECT "l_orderkey", "l_partkey", "l_suppkey", "l_linenumber", "l_quantity",
-       "l_extendedprice", "l_discount", "l_tax", "l_returnflag", "l_linestatus",
-       "l_shipdate", "l_commitdate", "l_receiptdate", "l_shipinstruct", "l_shipmode", "l_comment"
-FROM "tpch"."lineitem"
-WHERE "l_partkey" = %s
-  AND "l_shipdate" >= %s
-ORDER BY "l_shipdate" DESC
--- параметры запуска: p1 = 7, p2 = 1996-01-01
-\end{lstlisting}
-\shot{img/sc9.png}{Сценарий 9}{fig:scen9}
-
-\subsection{Сценарий 10}
-Форма tpch.nation сохранена как шаблон INSERT «Новая страна» с четырьмя параметрами. При запуске указан n_nationkey = 1, а страна с таким ключом уже есть.
-Запуск записан в историю сначала со статусом RUNNING, затем получил статус FAILED с текстом ошибки о повторе ключа n_nationkey.
-SQL шаблона приведен в листинге \ref{lis:scen10}, результат на рисунке \ref{fig:scen10}.
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 10}, label={lis:scen10}]
-INSERT INTO "tpch"."nation" ("n_nationkey", "n_name", "n_regionkey", "n_comment")
-VALUES (%s, %s, %s, %s)
-RETURNING *
--- параметры запуска: 1, 'ATLANTIS', 1, NULL
-\end{lstlisting}
-\shot[0.9\linewidth]{img/sc10.png}{Сценарий 10}{fig:scen10}
-
-\subsection{Сценарий 11}
-\label{sec:scenario_11}
-Изменение структуры источника TPC-H и его обнаружение сверкой. Под администратором tpch_admin в таблицу region добавлена колонка r_code
-и увеличена длина r_comment (листинг \ref{lis:scen11}). Сверка TPC-H дала итог DIFF и два отличия: колонка r_code добавлена в источнике,
-у r_comment изменился атрибут char_max_length со 152 на 200 (рис. \ref{fig:scen11}). После нажатия «Применить отличия к хранилищу»
-запуск получил статус APPLIED (рис. \ref{fig:scen11a}), а в форме INSERT таблицы region появилось поле r_code и новая длина r_comment
-(рис. \ref{fig:scen11f}). После отката изменений и повторного применения новая сверка дала итог SAME (рис. \ref{fig:scen11s}).
-\begin{lstlisting}[language=SQL, caption={Запрос сценария 11}, label={lis:scen11}]
-ALTER TABLE tpch.region ADD COLUMN r_code varchar(3);
-ALTER TABLE tpch.region ALTER COLUMN r_comment TYPE varchar(200);
--- после проверки изменения отменены
-ALTER TABLE tpch.region DROP COLUMN r_code;
-ALTER TABLE tpch.region ALTER COLUMN r_comment TYPE varchar(152);
-\end{lstlisting}
-\shot{img/sc11-diff.png}{Сценарий 11: найденные отличия}{fig:scen11}
-\shot{img/sc11-applied.png}{Сценарий 11: отличия применены}{fig:scen11a}
-\shot{img/sc11-form.png}{Сценарий 11: форма INSERT после применения}{fig:scen11f}
-\shot{img/sc11-same.png}{Сценарий 11: сверка после отката изменений}{fig:scen11s}
+\shot{img/sc-diff.png}{Найденные отличия}{fig:res_diff}
+\shot{img/sc-applied.png}{Отличия применены}{fig:res_applied}
 
 \newpage
 % =====================================================================
 \section*{Заключение}
 \addcontentsline{toc}{section}{Заключение}
 
-В ходе работы спроектирована и реализована система, которая хранит метаданные трех независимых баз данных PostgreSQL в собственном хранилище.
-Развернуты три внешние базы с реальными данными (LEGO - 1,9 млн записей, Формула-1 - 903 тыс., TPC-H - 433 тыс.),
-хранилище метаданных и база шаблонов запросов. Каждая база работает в своем контейнере Docker со своим томом и своими учетными записями,
-а к каждой внешней базе обращается только ее агент с ролями чтения и записи.
+В ходе работы спроектирована и реализована система, которая хранит метаданные произвольного числа независимых баз данных PostgreSQL
+в собственном хранилище. Список внешних баз задан в sources.json, новая база подключается без изменения кода. Развернуты три внешние базы
+с реальными данными (LEGO - 1,9 млн записей, Формула-1 - 903 тыс., TPC-H - 433 тыс.), хранилище метаданных и база шаблонов,
+каждая в своем контейнере Docker со своими учетными записями.
 
-Хранилище метаданных нормализовано и повторяет уровни information_schema. Отдельная таблица колонок ограничений хранит составные ключи без потерь:
-порядок колонок, пары «колонка - колонка родителя» и участие одной колонки в нескольких ключах, как у l_partkey в TPC-H.
-Ключи читаются из pg_constraint, поэтому два разных внешних ключа не склеиваются.
+Хранилище метаданных нормализовано и повторяет уровни information_schema. Составные ключи хранятся в двух таблицах:
+ключ целиком в meta.db_constraint, его колонки с порядком и колонками родителя в meta.constraint_column.
 
-Разработан веб-интерфейс на Flask, который берет структуру таблиц только из хранилища: просмотр данных с фильтром «И», сортировкой
-и постраничным выводом, форма INSERT со всеми атрибутами таблицы, режимами «значение», «NULL», «по умолчанию», проверкой типов и проверкой без сохранения.
-Ошибки базы переводятся в понятные сообщения с перечислением колонок нарушенного составного ключа.
-Реализованы сохранение запросов SELECT и INSERT как шаблонов, их запуск с новыми параметрами и история запусков,
-а также сверка хранилища с источниками, вывод отличий и их применение к хранилищу с защитой от устаревшей сверки.
-
-Работа системы проверена 33 проверками загрузчика и 48 проверками интерфейса, а также одиннадцатью сценариями, приведенными в отчете.
+Разработан веб-интерфейс, который берет структуру таблиц только из хранилища: просмотр данных с фильтром «И», сортировкой и постраничным выводом,
+форма INSERT со всеми атрибутами таблицы, шаблоны INSERT с историей запусков, сверка хранилища с источниками, вывод отличий и их применение.
 
 \newpage
 \section*{Список источников}
@@ -1173,4 +620,40 @@ ALTER TABLE tpch.region ALTER COLUMN r_comment TYPE varchar(152);
     \item Jolpica F1 API. Database dumps [Электронный ресурс], URL: \url{https://github.com/jolpica/jolpica-f1}, дата обращения (03.12.2026).
     \item TPC Benchmark H Standard Specification. TPC [Электронный ресурс], URL: \url{https://www.tpc.org/tpch/}, дата обращения (03.12.2026).
 \end{enumerate}
+
+\newpage
+% =====================================================================
+\section*{Приложение А. Исходный код приложения}
+\addcontentsline{toc}{section}{Приложение А. Исходный код приложения}
+\lstset{basicstyle=\ttfamily\scriptsize}
+
+\subsection*{А.1 Список внешних баз и настройки}
+\addcontentsline{toc}{subsection}{А.1 Список внешних баз и настройки}
+\lstinputlisting[caption={deploy/sources.json}]{../deploy/sources.json}
+\lstinputlisting[language=Python, caption={deploy/app/mhub/config.py}]{../deploy/app/mhub/config.py}
+
+\subsection*{А.2 Агенты источников}
+\addcontentsline{toc}{subsection}{А.2 Агенты источников}
+\lstinputlisting[language=Python, caption={deploy/app/mhub/agent.py}]{../deploy/app/mhub/agent.py}
+
+\subsection*{А.3 Каталог метаданных}
+\addcontentsline{toc}{subsection}{А.3 Каталог метаданных}
+\lstinputlisting[language=Python, caption={deploy/app/mhub/catalog.py}]{../deploy/app/mhub/catalog.py}
+
+\subsection*{А.4 Исполнитель запросов}
+\addcontentsline{toc}{subsection}{А.4 Исполнитель запросов}
+\lstinputlisting[language=Python, caption={deploy/app/mhub/executor.py}]{../deploy/app/mhub/executor.py}
+
+\subsection*{А.5 Сервис шаблонов}
+\addcontentsline{toc}{subsection}{А.5 Сервис шаблонов}
+\lstinputlisting[language=Python, caption={deploy/app/mhub/templates\_service.py}]{\detokenize{../deploy/app/mhub/templates_service.py}}
+
+\subsection*{А.6 Интерфейс}
+\addcontentsline{toc}{subsection}{А.6 Интерфейс}
+\lstinputlisting[language=Python, caption={deploy/app/mhub/web.py}]{../deploy/app/mhub/web.py}
+
+\subsection*{А.7 Схемы хранилища и базы шаблонов}
+\addcontentsline{toc}{subsection}{А.7 Схемы хранилища и базы шаблонов}
+\lstinputlisting[language=SQL, caption={deploy/schema/meta.sql}]{../deploy/schema/meta.sql}
+\lstinputlisting[language=SQL, caption={deploy/schema/templates.sql}]{../deploy/schema/templates.sql}
 \end{document}

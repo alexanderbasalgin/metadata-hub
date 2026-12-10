@@ -98,8 +98,7 @@ def create_app(agents=None):
                    operators=OPERATORS, sort=sort, desc=desc, page=page, info=None, result=None, error=None, field_errors={})
         try:
             info, query, result = executor.select(source, schema, table, filters, sort, desc, page)
-            _, tpl_query = executor.build_select(source, schema, table, filters, sort, desc, page=None)
-            ctx.update(info=info, query=query, result=result, tpl_query=tpl_query, tpl_params=_params_json(tpl_query, info))
+            ctx.update(info=info, query=query, result=result)
         except ExecError as e:
             ctx.update(error=e.message, field_errors=e.fields)
             try:
@@ -129,7 +128,7 @@ def create_app(agents=None):
             try:
                 if action == "template":
                     _, q = executor.build_insert(source, schema, table, payload)
-                    tid = templates.save(ctx["tpl_name"], "INSERT", source, schema, table, q.sql, _params(q, info))
+                    tid = templates.save(ctx["tpl_name"], source, schema, table, q.sql, _params(q, info))
                     flash(f"Шаблон «{ctx['tpl_name']}» сохранён")
                     return redirect(url_for("template_view", template_id=tid))
                 _, q, result = executor.insert(source, schema, table, payload, dry_run=(action == "check"))
@@ -150,7 +149,7 @@ def create_app(agents=None):
     def template_new():
         f = request.form
         try:
-            tid = templates.save(f.get("name"), f.get("kind"), f.get("source"), f.get("schema"), f.get("table"),
+            tid = templates.save(f.get("name"), f.get("source"), f.get("schema"), f.get("table"),
                                  f.get("sql", ""), json.loads(f.get("params") or "[]"))
         except TemplateError as e:
             flash(str(e), "error")
@@ -237,9 +236,5 @@ def _params(query, info):
     for p in query.params:
         col = info.column(p.column)
         out.append(dict(param_name=p.name, column_name=p.column, data_type=p.data_type, saved_value=p.text,
-                        is_required=query.kind == "SELECT" or bool(col and col.required)))
+                        is_required=bool(col and col.required)))
     return out
-
-
-def _params_json(query, info):
-    return json.dumps(_params(query, info), ensure_ascii=False)

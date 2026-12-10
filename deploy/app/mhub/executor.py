@@ -13,7 +13,7 @@ from decimal import Decimal, InvalidOperation
 
 from .agent import AgentError
 from .catalog import CatalogError
-from .config import PAGE_SIZE, TEMPLATE_MAX_ROWS
+from .config import PAGE_SIZE
 
 OPERATORS = ("=", "<>", "<", "<=", ">", ">=", "LIKE", "IS NULL", "IS NOT NULL")
 NO_VALUE_OPERATORS = ("IS NULL", "IS NOT NULL")
@@ -295,10 +295,10 @@ class Executor:
 
     # ---------- шаблоны
 
-    def run_template(self, kind, source, schema, table, sql_text, params):
-        """params: список (колонка, текст или None) в порядке мест %s."""
+    def run_template(self, source, schema, table, sql_text, params):
+        """Шаблон INSERT. params: список (колонка, текст или None) в порядке мест %s."""
         info = self.describe(source, schema, table)
-        body = check_single_statement(sql_text, kind)
+        body = check_single_statement(sql_text, "INSERT")
         placeholders = len(re.findall(r"%s", body))
         if placeholders != len(params):
             raise ExecError(f"в SQL {placeholders} мест для параметров, а параметров {len(params)}")
@@ -312,14 +312,12 @@ class Executor:
                 values.append(None)
                 continue
             try:
-                values.append(text if kind == "SELECT" and "LIKE" in _param_context(body, i) else coerce(col, text))
+                values.append(coerce(col, text))
             except ValueError as e:
                 errors[str(i)] = f"{col_name}: {e}"
         if errors:
             raise ExecError("неверные параметры шаблона", fields=errors)
-        if kind == "SELECT":
-            return info, self._run(info, "read", body, values, max_rows=TEMPLATE_MAX_ROWS)
-        return info, self._run(info, "write", body, values)
+        return info, self._run(info, "write", body, values, inserted={c: t for c, t in params})
 
     # ---------- выполнение через агента
 
@@ -366,8 +364,3 @@ def _unique_names(params):
             seen[p.name] = 1
     return params
 
-
-def _param_context(sql, n):
-    """Текст перед n-м %s: по нему видно, что параметр стоит после LIKE."""
-    parts = sql.split("%s")
-    return parts[n - 1][-30:].upper() if n - 1 < len(parts) else ""

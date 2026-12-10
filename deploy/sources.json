@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {"code": "lego", "title": "LEGO", "host": "lego", "port": 5432, "dbname": "lego",
+     "published_port": 55431, "env_prefix": "LEGO"},
+    {"code": "f1", "title": "Формула-1", "host": "f1", "port": 5432, "dbname": "f1",
+     "published_port": 55432, "env_prefix": "F1"},
+    {"code": "tpch", "title": "TPC-H", "host": "tpch", "port": 5432, "dbname": "tpch",
+     "published_port": 55433, "env_prefix": "TPCH"}
+  ]
+}

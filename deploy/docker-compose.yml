@@ -116,6 +116,7 @@ services:
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - ./tools:/tools:ro
+      - ./sources.json:/sources.json:ro
     command: sh -c "pip install --quiet --root-user-action=ignore --disable-pip-version-check psycopg2-binary && python /tools/verify.py"
 
 volumes:

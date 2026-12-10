@@ -4,7 +4,7 @@
 <text x="34" y="97.0" font-size="13" font-weight="700" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#16242E">Хранилище метаданных</text>
 <text x="34" y="116.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">другая БД:</text>
 <text x="34" y="132.0" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans', Arial, sans-serif" fill="#62727D">meta.source, meta.db_table</text>
-<rect x="380" y="20" width="260" height="208" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
+<rect x="380" y="20" width="260" height="188" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
 <rect x="380" y="20" width="260" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
 <text x="390" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">tpl.template</text>
 <text x="388" y="62" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">PK</text>
@@ -13,20 +13,18 @@
 <text x="388" y="82" font-size="9" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#0B6E8A">UQ</text>
 <text x="426" y="82" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">template_name</text>
 <text x="632" y="82" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">VARCHAR(120)</text>
-<text x="426" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">template_kind</text>
-<text x="632" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">VARCHAR(6)</text>
-<text x="426" y="122" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">source_code</text>
-<text x="632" y="122" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">VARCHAR(32)</text>
-<text x="426" y="142" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">schema_name</text>
+<text x="426" y="102" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">source_code</text>
+<text x="632" y="102" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">VARCHAR(32)</text>
+<text x="426" y="122" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">schema_name</text>
+<text x="632" y="122" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">VARCHAR(63)</text>
+<text x="426" y="142" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_name</text>
 <text x="632" y="142" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">VARCHAR(63)</text>
-<text x="426" y="162" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">table_name</text>
-<text x="632" y="162" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">VARCHAR(63)</text>
-<text x="426" y="182" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">sql_text</text>
-<text x="632" y="182" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">TEXT</text>
-<text x="426" y="202" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">created_at</text>
+<text x="426" y="162" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">sql_text</text>
+<text x="632" y="162" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">TEXT</text>
+<text x="426" y="182" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">created_at</text>
+<text x="632" y="182" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">TIMESTAMPTZ</text>
+<text x="426" y="202" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">updated_at</text>
 <text x="632" y="202" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">TIMESTAMPTZ</text>
-<text x="426" y="222" font-size="11" font-weight="400" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">updated_at</text>
-<text x="632" y="222" font-size="9.5" font-weight="400" text-anchor="end" font-family="'DejaVu Sans Mono', monospace" fill="#62727D">TIMESTAMPTZ</text>
 <rect x="720" y="20" width="260" height="168" rx="3" fill="#FFFFFF" stroke="#7C8D98" stroke-width="1.3"/>
 <rect x="720" y="20" width="260" height="28" rx="3" fill="#E4EBEF" stroke="#7C8D98" stroke-width="1.3"/>
 <text x="730" y="39" font-size="12.5" font-weight="700" text-anchor="start" font-family="'DejaVu Sans Mono', monospace" fill="#16242E">tpl.template_param</text>
@@ -75,11 +73,11 @@
 <line x1="708" y1="58" x2="720" y2="52" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
 <line x1="646" y1="52" x2="646" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
 <line x1="651" y1="52" x2="651" y2="64" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<polyline points="640,198 680,198 680,278 720,278" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<polyline points="640,178 680,178 680,278 720,278" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
 <line x1="708" y1="278" x2="720" y2="284" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
 <line x1="708" y1="278" x2="720" y2="272" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<line x1="646" y1="192" x2="646" y2="204" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
-<circle cx="654" cy="198" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
+<line x1="646" y1="172" x2="646" y2="184" fill="none" stroke-width="1.2" stroke="#7C8D98"/>
+<circle cx="654" cy="178" r="4" stroke-width="1.2" fill="#FFFFFF" stroke="#7C8D98"/>
 <polyline points="380,118 250,118" fill="none" stroke-width="1.2" stroke-dasharray="6 4" stroke="#7C8D98"/>
 <polygon points="250,118 259.0,113.5 259.0,122.5" fill="#7C8D98"/>
 <rect x="647.2" y="35.0" width="65.6" height="16" fill="#FFFFFF"/>

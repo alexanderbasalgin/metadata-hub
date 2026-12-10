@@ -9,6 +9,8 @@ services:
     container_name: mh-app
     restart: unless-stopped
     env_file: .env
+    volumes:
+      - ./sources.json:/sources.json:ro   # список внешних БД
     ports: ["127.0.0.1:55480:8080"]
     depends_on:
       lego: {condition: service_healthy}

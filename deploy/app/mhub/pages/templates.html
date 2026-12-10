@@ -1,21 +1,20 @@
 {% extends "base.html" %}
 {% block main %}
-<h1>Шаблоны запросов</h1>
-<p class="muted">Шаблоны хранятся в отдельной БД шаблонов. Сохранить шаблон можно с экранов «Просмотр таблиц» (SELECT с фильтрами) и «Форма INSERT» (INSERT с набранными значениями) или ввести SQL вручную ниже.</p>
+<h1>Шаблоны INSERT</h1>
+<p class="muted">Шаблоны хранятся в отдельной БД шаблонов. Сохранить шаблон можно с экрана «Форма INSERT» (INSERT с набранными значениями) или ввести SQL вручную ниже.</p>
 <table class="grid">
-  <thead><tr><th>Имя</th><th>Тип</th><th>Цель</th><th>Изменён</th><th>Последний запуск</th><th>Запусков</th></tr></thead>
+  <thead><tr><th>Имя</th><th>Цель</th><th>Изменён</th><th>Последний запуск</th><th>Запусков</th></tr></thead>
   <tbody>
   {% for t in items %}
     <tr>
       <td><a href="{{ url_for('template_view', template_id=t.template_id) }}"><b>{{ t.name }}</b></a></td>
-      <td><span class="tag">{{ t.kind }}</span></td>
       <td>{{ t.source_code }}: {{ t.schema }}.{{ t.table }}</td>
       <td>{{ t.updated_at|when }}</td>
       <td>{% if t.last_status %}<span class="st {{ t.last_status }}">{{ t.last_status }}</span> {{ t.last_run|when }}{% endif %}</td>
       <td>{{ t.runs }}</td>
     </tr>
   {% else %}
-    <tr><td colspan="6" class="muted">Шаблонов пока нет</td></tr>
+    <tr><td colspan="5" class="muted">Шаблонов пока нет</td></tr>
   {% endfor %}
   </tbody>
 </table>
@@ -24,13 +23,12 @@
   <summary>Новый шаблон из SQL</summary>
   <form method="post" action="{{ url_for('template_new') }}" class="stack">
     <label>Имя <input name="name" required></label>
-    <label>Тип <select name="kind"><option>SELECT</option><option>INSERT</option></select></label>
     <label>Источник <select name="source">{% for s in sources %}<option value="{{ s.code }}">{{ s.title }}</option>{% endfor %}</select></label>
     <label>Схема <input name="schema" required></label>
     <label>Таблица <input name="table" required></label>
-    <label>SQL <textarea name="sql" rows="4" required placeholder="SELECT * FROM tpch.region"></textarea></label>
+    <label>SQL <textarea name="sql" rows="4" required placeholder="INSERT INTO tpch.region VALUES (9, 'NEW', 'comment')"></textarea></label>
     <input type="hidden" name="params" value="[]">
-    <p class="small muted">Шаблон без параметров. Значения лучше задавать через экраны просмотра и вставки: там они сохраняются параметрами.</p>
+    <p class="small muted">Шаблон без параметров. Значения лучше задавать через форму INSERT: там они сохраняются параметрами.</p>
     <button class="btn">Сохранить</button>
   </form>
 </details>

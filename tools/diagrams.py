@@ -1,4 +1,4 @@
-"""Строит ER-диаграммы и функциональную схему в SVG, PNG и .drawio.
+"""Строит ER-диаграммы, функциональную схему и схемы двух функций (diff и INSERT) в SVG, PNG и .drawio.
 
 Таблицы и колонки берутся из docs/diagrams/schema.json (снимок каталога PostgreSQL
 после применения db/*/01_schema.sql), координаты и связи заданы здесь.
@@ -79,23 +79,27 @@ def functional():
     f = Fig("functional", 1270, 700, "Функциональная схема")
     ix, iw = 36, 180
     f.box("ui", 20, 30, 212, 520, "Интерфейс", [], "group")
-    f.box("ui_tpl", ix, 80, iw, 70, "Шаблоны", ["сохранить, выбрать,", "запустить"], "screen")
+    f.box("ui_tpl", ix, 80, iw, 70, "Шаблоны INSERT", ["сохранить, запустить"], "screen")
     f.box("ui_view", ix, 210, iw, 70, "Просмотр таблиц", ["схема и строки"], "screen")
     f.box("ui_ins", ix, 300, iw, 70, "Форма INSERT", ["поля строятся по схеме"], "screen")
     f.box("ui_chk", ix, 450, iw, 70, "Сверка и diff", ["отчёт, применить"], "screen")
     mx, mw = 370, 250
-    f.box("tpl", mx, 70, mw, 90, "Сервис шаблонов", ["хранит запросы и параметры,", "ведёт историю запусков"])
+    f.box("tpl", mx, 70, mw, 90, "Сервис шаблонов", ["хранит INSERT и параметры,", "ведёт историю запусков"])
     f.box("exec", mx, 220, mw, 130, "Исполнитель запросов", ["берёт схему из хранилища,", "проверяет значения,", "собирает SELECT и INSERT", "с параметрами"])
     f.box("cat", mx, 420, mw, 130, "Каталог метаданных", ["загрузка: внешняя БД → хранилище", "сверка: одинаково или нет", "diff: что именно отличается,", "применение отличий"])
     f.box("tpldb", 770, 70, 210, 90, "БД шаблонов", ["схема tpl, свой логин"], "store")
     f.box("metadb", mx, 610, mw, 70, "Хранилище метаданных", ["схема meta, свой логин"], "store")
-    f.box("agents", 770, 200, 210, 350, "Агенты источников", ["по одному на внешнюю БД"], "group")
+    f.box("agents", 770, 200, 210, 380, "Агенты источников", ["по одному на БД из sources.json"], "group")
     names = (("LEGO", "1,9 млн записей"), ("Формула-1", "903 тыс. записей"), ("TPC-H", "433 тыс. записей"))
     for i, (n, c) in enumerate(names):
-        y = 262 + i * 96
-        f.box(f"ag{i}", 786, y, 178, 80, f"Агент {i + 1}", ["только свои креды:", "роль чтения и роль записи"], "agent")
-        f.box(f"db{i}", 1070, y, 180, 80, n, [c, "свой логин и пароль"], "store")
-        f.edge(f"ag{i}", f"db{i}", [(964, y + 40), (1070, y + 40)], "своя роль", (1022, y + 26), None, "arrow")
+        y = 250 + i * 80
+        f.box(f"ag{i}", 786, y, 178, 66, f"Агент {i + 1}", ["свои креды: _ro и _rw"], "agent")
+        f.box(f"db{i}", 1070, y, 180, 66, n, [c], "store")
+        f.edge(f"ag{i}", f"db{i}", [(964, y + 33), (1070, y + 33)], "своя роль", (1017, y + 20), None, "arrow")
+    y = 250 + 3 * 80
+    f.box("agN", 786, y, 178, 66, "Агент N", ["новая строка в sources.json"], "ghost")
+    f.box("dbN", 1070, y, 180, 66, "Внешняя БД N", ["любое число источников"], "ghost")
+    f.edge("agN", "dbN", [(964, y + 33), (1070, y + 33)], None, None, None, "arrow", dashed=True)
     f.edge("ui_tpl", "tpl", [(216, 115), (370, 115)], "сохранить, запустить", (301, 100), None, "arrow")
     f.edge("ui_view", "exec", [(216, 245), (370, 245)], "таблица, фильтр", (301, 230), None, "arrow")
     f.edge("ui_ins", "exec", [(216, 335), (370, 335)], "значения формы", (301, 320), None, "arrow")
@@ -106,6 +110,62 @@ def functional():
     f.edge("tpl", "tpldb", [(620, 115), (770, 115)], "шаблоны, запуски", (695, 100), None, "arrow")
     f.edge("exec", "agents", [(620, 285), (770, 285)], "запрос + параметры", (695, 270), None, "arrow")
     f.edge("cat", "agents", [(620, 485), (770, 485)], "чтение\ninformation_schema", (695, 462), None, "arrow")
+    return f
+
+def flow_diff():
+    """Сверка и применение отличий: кто кого вызывает, по шагам."""
+    f = Fig("flow-diff", 1500, 720, "Схема функции сверки (diff)")
+    f.box("user", 20, 200, 100, 150, "Пользователь", [], "actor")
+    f.box("app", 200, 30, 950, 420, "Приложение (контейнер mh-app)", [], "group")
+    f.box("ui", 250, 180, 190, 190, "Интерфейс", ["экран «Сверка и diff»", "web.py, sync.html"])
+    f.box("cat", 590, 120, 270, 270, "Каталог метаданных", ["catalog.py", "check(): сверка", "diff_snapshots():", "сравнение по путям", "схема.таблица.объект", "apply(): применение"])
+    f.box("agent", 970, 180, 160, 190, "Агент источника", ["agent.py", "snapshot()", "роль <код>_ro"], "agent")
+    f.box("ext", 1270, 180, 210, 190, "Внешняя БД", ["information_schema", "pg_constraint"], "store")
+    f.box("meta", 520, 560, 420, 90, "Хранилище метаданных", ["meta.db_schema … constraint_column,", "meta.sync_run, meta.diff_item"], "store")
+    A = dict(start=None, end="arrow")
+    f.edge("user", "ui", [(120, 240), (250, 240)], "1. «Сверить»\n12. «Применить»", (185, 214), **A)
+    f.edge("ui", "user", [(250, 320), (120, 320)], "11. таблица\nотличий\n21. итог", (185, 290), **A)
+    f.edge("ui", "cat", [(440, 220), (590, 220)], "2. check(код)\n13. apply(запуск)", (515, 194), **A)
+    f.edge("cat", "ui", [(590, 330), (440, 330)], "10. отличия\n20. итог", (515, 304), **A)
+    f.edge("cat", "agent", [(860, 220), (970, 220)], "4, 14.\nsnapshot()", (915, 194), **A)
+    f.edge("agent", "cat", [(970, 330), (860, 330)], "7, 17. живой\nснимок", (915, 304), **A)
+    f.edge("agent", "ext", [(1130, 220), (1270, 220)], "5, 15. SELECT\ninformation_schema,\npg_constraint", (1200, 186), **A)
+    f.edge("ext", "agent", [(1270, 330), (1130, 330)], "6, 16. таблицы,\nколонки, ключи", (1200, 304), **A)
+    f.edge("cat", "meta", [(640, 390), (640, 560)], "3. sync_run: RUNNING\n9. diff_item,\nитог SAME или DIFF\n19. изменения db_*,\nитог APPLIED", (562, 488), **A)
+    f.edge("meta", "cat", [(800, 560), (800, 390)], "8, 18. сохранённый\nснимок источника", (884, 488), **A)
+    f.notes.append((20, 690, "1-11 сверка, 12-21 применение. Шаги 14-18 повторяют снимок: если отличия уже другие, применение отменяется. Шаг 19 выполняется одной транзакцией: удаления, изменения, добавления."))
+    return f
+
+def flow_insert():
+    """Форма INSERT по хранилищу, вставка через агента и шаблон INSERT."""
+    f = Fig("flow-insert", 1500, 900, "Схема функции формирования и выполнения INSERT")
+    f.box("user", 20, 260, 100, 150, "Пользователь", [], "actor")
+    f.box("app", 200, 20, 950, 640, "Приложение (контейнер mh-app)", [], "group")
+    f.box("ui", 250, 230, 190, 180, "Интерфейс", ["экран «Форма INSERT»", "web.py, insert.html"])
+    f.box("tpl", 590, 50, 270, 100, "Сервис шаблонов", ["templates_service.py", "save(), run()"])
+    f.box("exec", 590, 210, 270, 200, "Исполнитель запросов", ["executor.py", "form(): поля формы", "11. coerce(): проверка", "значений по типам", "build_insert(): INSERT", "_explain(): текст ошибки"])
+    f.box("cat", 590, 520, 270, 100, "Каталог метаданных", ["catalog.py, describe():", "описание таблицы, кэш"])
+    f.box("meta", 590, 760, 270, 90, "Хранилище метаданных", ["db_column, db_constraint,", "constraint_column"], "store")
+    f.box("agent", 970, 230, 160, 180, "Агент источника", ["agent.py, run()", "роль <код>_rw"], "agent")
+    f.box("ext", 1270, 230, 210, 180, "Внешняя БД", ["таблица источника"], "store")
+    f.box("tpldb", 1270, 50, 210, 100, "БД шаблонов", ["tpl.template,", "template_param, template_run"], "store")
+    A = dict(start=None, end="arrow")
+    f.edge("user", "ui", [(120, 290), (250, 290)], "1. выбор таблицы\n9. значения,\n«Вставить»", (185, 256), **A)
+    f.edge("ui", "user", [(250, 390), (120, 390)], "8. форма\n17. результат", (185, 364), **A)
+    f.edge("ui", "exec", [(440, 270), (590, 270)], "2. form(таблица)\n10. значения\nи режимы полей", (515, 236), **A)
+    f.edge("exec", "ui", [(590, 380), (440, 380)], "7. поля формы\n16. строка или\nтекст ошибки", (515, 346), **A)
+    f.edge("exec", "cat", [(650, 410), (650, 520)], "3. describe()", (590, 465), **A)
+    f.edge("cat", "exec", [(800, 520), (800, 410)], "6. колонки,\nключи, CHECK", (880, 465), **A)
+    f.edge("cat", "meta", [(650, 620), (650, 760)], "4. SELECT из\ndb_column,\ndb_constraint,\nconstraint_column", (580, 690), **A)
+    f.edge("meta", "cat", [(800, 760), (800, 620)], "5. колонки, типы,\nключи по позициям", (885, 690), **A)
+    f.edge("exec", "agent", [(860, 270), (970, 270)], "12. INSERT …\nRETURNING *\n+ параметры", (915, 236), **A)
+    f.edge("agent", "exec", [(970, 380), (860, 380)], "15. строка\nили ошибка", (915, 354), **A)
+    f.edge("agent", "ext", [(1130, 270), (1270, 270)], "13. COMMIT или\nROLLBACK", (1200, 244), **A)
+    f.edge("ext", "agent", [(1270, 380), (1130, 380)], "14. RETURNING *\nили SQLSTATE\nи ограничение", (1200, 346), **A)
+    f.edge("ui", "tpl", [(345, 230), (345, 100), (590, 100)], "18. сохранить\n19. запустить", (465, 72), **A)
+    f.edge("tpl", "exec", [(725, 150), (725, 210)], "19. run_template()", (800, 180), **A)
+    f.edge("tpl", "tpldb", [(860, 100), (1270, 100)], "18. tpl.template, template_param\n20. template_run: OK или FAILED", (1065, 72), **A)
+    f.notes.append((20, 880, "1-8 форма строится только по хранилищу. 9-17 вставка: при ошибке типа (11) запрос в БД не уходит; «Проверить без сохранения» выполняет тот же INSERT с ROLLBACK. 18-20 шаблон: запуск проходит шаги 3-6 и 12-15."))
     return f
 
 # ---------- SVG
@@ -131,6 +191,14 @@ def svg(f, mode):
         return f'fill="none" stroke-width="{w}"{d} ' + P("stroke", key)
     for b in f.boxes:
         x, y, w, h, k = b["x"], b["y"], b["w"], b["h"], b["kind"]
+        if k == "actor":
+            cx = x + w / 2; st = stroke("ink", 1.6)
+            o.append(f'<circle cx="{cx}" cy="{y + 18}" r="14" {st}/>')
+            for p1, p2 in (((cx, y + 32), (cx, y + 82)), ((cx - 26, y + 50), (cx + 26, y + 50)),
+                         ((cx, y + 82), (cx - 22, y + 118)), ((cx, y + 82), (cx + 22, y + 118))):
+                o.append(f'<line x1="{p1[0]}" y1="{p1[1]}" x2="{p2[0]}" y2="{p2[1]}" {st}/>')
+            o.append(text(cx, y + 140, b["title"], 13, anchor="middle", weight=700))
+            continue
         if k == "group":
             o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" stroke-width="1.2" stroke-dasharray="6 4" fill="none" {P("stroke", "line")}/>')
             o.append(text(x + 16, y + 26, b["title"], 13.5, weight=700))
@@ -184,7 +252,7 @@ def svg(f, mode):
             s.append(f'<polygon points="{pts}" {P("fill", key)}/>')
         return s
     for e in f.edges:
-        key = "accent" if e["accent"] else "ink" if f.name == "functional" else "line"
+        key = "accent" if e["accent"] else "line" if f.name.startswith("er-") else "ink"
         pts = " ".join(f"{x},{y}" for x, y in e["pts"])
         o.append(f'<polyline points="{pts}" {stroke(key, 1.8 if e["accent"] else 1.2, e["dashed"])}/>')
         o += ends(e["pts"][-2], e["pts"][-1], e["end"], key)
@@ -221,6 +289,9 @@ def drawio(f):
         geo[b["id"]] = b
         val = f'<b>{escape(b["title"])}</b>' + "".join(f"<br>{escape(l)}" for l in b["lines"])
         k = b["kind"]
+        if k == "actor":
+            cells.append(f'<mxCell id={A(b["id"])} value={A(b["title"])} style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="{b["x"] + b["w"] / 2 - 15}" y="{b["y"]}" width="30" height="118" as="geometry"/></mxCell>')
+            continue
         st = {"group": "dashed=1;fillColor=none;verticalAlign=top;", "ghost": "dashed=1;fillColor=#FFFFFF;",
               "store": f'fillColor={LIGHT["band"]};strokeWidth=2;'}.get(k, "fillColor=#FFFFFF;")
         cells.append(f'<mxCell id={A(b["id"])} value={A(val)} style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;align=left;spacingLeft=10;{st}" vertex="1" parent="1"><mxGeometry x="{b["x"]}" y="{b["y"]}" width="{b["w"]}" height="{b["h"]}" as="geometry"/></mxCell>')
@@ -241,7 +312,7 @@ def drawio(f):
     return (f'<mxfile host="app.diagrams.net"><diagram name={A(f.label)}><mxGraphModel dx="{f.w}" dy="{f.h}" grid="1" gridSize="10" page="1" pageWidth="{f.w}" pageHeight="{f.h}"><root>'
             + "".join(cells) + "</root></mxGraphModel></diagram></mxfile>\n")
 
-FIGS = (er_meta, er_tpl, functional)
+FIGS = (er_meta, er_tpl, functional, flow_diff, flow_insert)
 if __name__ == "__main__":
     import cairosvg, xml.dom.minidom as md
     for build in FIGS:

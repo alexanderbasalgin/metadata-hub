@@ -77,18 +77,9 @@
 </div>
 
 <details class="box">
-  <summary>SQL и сохранение как шаблон</summary>
+  <summary>SQL запроса</summary>
   <pre>{{ query.sql }}</pre>
-  {% if query.params %}<p class="small">Параметры: {% for p in query.params %}<code>{{ p.name }} = {{ p.text }}</code> {% endfor %}</p>{% endif %}
-  <form method="post" action="{{ url_for('template_new') }}" class="inline">
-    <input type="hidden" name="kind" value="SELECT">
-    <input type="hidden" name="source" value="{{ source }}"><input type="hidden" name="schema" value="{{ schema }}"><input type="hidden" name="table" value="{{ table }}">
-    <input type="hidden" name="sql" value="{{ tpl_query.sql }}">
-    <input type="hidden" name="params" value="{{ tpl_params }}">
-    <input name="name" placeholder="имя шаблона" required>
-    <button class="btn">Сохранить как шаблон SELECT</button>
-    <span class="muted small">В шаблон попадают фильтры и сортировка, без номера страницы.</span>
-  </form>
+  {% if query.params %}<p class="small">Параметры: {% for p in query.params %}<code>{{ p.name }} {{ p.text }}</code>{{ "," if not loop.last }} {% endfor %}</p>{% endif %}
 </details>
 {% endif %}
 {% endblock %}

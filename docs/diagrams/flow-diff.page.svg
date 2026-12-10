@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 720" role="img" aria-label="Схема функции сверки (diff)">
+<circle cx="70.0" cy="218" r="14" fill="none" stroke-width="1.6" style="stroke:var(--d-ink)"/>
+<line x1="70.0" y1="232" x2="70.0" y2="282" fill="none" stroke-width="1.6" style="stroke:var(--d-ink)"/>
+<line x1="44.0" y1="250" x2="96.0" y2="250" fill="none" stroke-width="1.6" style="stroke:var(--d-ink)"/>
+<line x1="70.0" y1="282" x2="48.0" y2="318" fill="none" stroke-width="1.6" style="stroke:var(--d-ink)"/>
+<line x1="70.0" y1="282" x2="92.0" y2="318" fill="none" stroke-width="1.6" style="stroke:var(--d-ink)"/>
+<text x="70.0" y="340" font-size="13" font-weight="700" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">Пользователь</text>
+<rect x="200" y="30" width="950" height="420" rx="4" stroke-width="1.2" stroke-dasharray="6 4" fill="none" style="stroke:var(--d-line)"/>
+<text x="216" y="56" font-size="13.5" font-weight="700" text-anchor="start" style="font-family:var(--sans);fill:var(--d-ink)">Приложение (контейнер mh-app)</text>
+<rect x="250" y="180" width="190" height="190" rx="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<text x="264" y="264.0" font-size="13" font-weight="700" text-anchor="start" style="font-family:var(--sans);fill:var(--d-ink)">Интерфейс</text>
+<text x="264" y="283.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">экран «Сверка и diff»</text>
+<text x="264" y="299.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">web.py, sync.html</text>
+<rect x="590" y="120" width="270" height="270" rx="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<text x="604" y="212.0" font-size="13" font-weight="700" text-anchor="start" style="font-family:var(--sans);fill:var(--d-ink)">Каталог метаданных</text>
+<text x="604" y="231.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">catalog.py</text>
+<text x="604" y="247.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">check(): сверка</text>
+<text x="604" y="263.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">diff_snapshots():</text>
+<text x="604" y="279.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">сравнение по путям</text>
+<text x="604" y="295.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">схема.таблица.объект</text>
+<text x="604" y="311.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">apply(): применение</text>
+<rect x="970" y="180" width="160" height="190" rx="4" stroke-width="1.2" style="fill:var(--d-panel);stroke:var(--d-line)"/>
+<text x="984" y="256.0" font-size="13" font-weight="700" text-anchor="start" style="font-family:var(--sans);fill:var(--d-ink)">Агент источника</text>
+<text x="984" y="275.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">agent.py</text>
+<text x="984" y="291.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">snapshot()</text>
+<text x="984" y="307.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">роль &lt;код&gt;_ro</text>
+<rect x="1270" y="180" width="210" height="190" rx="4" stroke-width="1.8" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="1284" y="264.0" font-size="13" font-weight="700" text-anchor="start" style="font-family:var(--sans);fill:var(--d-ink)">Внешняя БД</text>
+<text x="1284" y="283.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">information_schema</text>
+<text x="1284" y="299.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">pg_constraint</text>
+<rect x="520" y="560" width="420" height="90" rx="4" stroke-width="1.8" style="fill:var(--d-band);stroke:var(--d-line)"/>
+<text x="534" y="594.0" font-size="13" font-weight="700" text-anchor="start" style="font-family:var(--sans);fill:var(--d-ink)">Хранилище метаданных</text>
+<text x="534" y="613.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">meta.db_schema … constraint_column,</text>
+<text x="534" y="629.0" font-size="11" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">meta.sync_run, meta.diff_item</text>
+<polyline points="120,240 250,240" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="250,240 241.0,244.5 241.0,235.5" style="fill:var(--d-ink)"/>
+<polyline points="250,320 120,320" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="120,320 129.0,315.5 129.0,324.5" style="fill:var(--d-ink)"/>
+<polyline points="440,220 590,220" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="590,220 581.0,224.5 581.0,215.5" style="fill:var(--d-ink)"/>
+<polyline points="590,330 440,330" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="440,330 449.0,325.5 449.0,334.5" style="fill:var(--d-ink)"/>
+<polyline points="860,220 970,220" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="970,220 961.0,224.5 961.0,215.5" style="fill:var(--d-ink)"/>
+<polyline points="970,330 860,330" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="860,330 869.0,325.5 869.0,334.5" style="fill:var(--d-ink)"/>
+<polyline points="1130,220 1270,220" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="1270,220 1261.0,224.5 1261.0,215.5" style="fill:var(--d-ink)"/>
+<polyline points="1270,330 1130,330" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="1130,330 1139.0,325.5 1139.0,334.5" style="fill:var(--d-ink)"/>
+<polyline points="640,390 640,560" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="640,560 635.5,551.0 644.5,551.0" style="fill:var(--d-ink)"/>
+<polyline points="800,560 800,390" fill="none" stroke-width="1.2" style="stroke:var(--d-ink)"/>
+<polygon points="800,390 804.5,399.0 795.5,399.0" style="fill:var(--d-ink)"/>
+<rect x="133.0" y="199.0" width="104.0" height="30" style="fill:var(--d-ground)"/>
+<text x="185" y="211.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">1. «Сверить»</text>
+<text x="185" y="225.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">12. «Применить»</text>
+<rect x="145.8" y="268.0" width="78.4" height="44" style="fill:var(--d-ground)"/>
+<text x="185" y="280.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">11. таблица</text>
+<text x="185" y="294.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">отличий</text>
+<text x="185" y="308.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">21. итог</text>
+<rect x="456.6" y="179.0" width="116.80000000000001" height="30" style="fill:var(--d-ground)"/>
+<text x="515" y="191.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">2. check(код)</text>
+<text x="515" y="205.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">13. apply(запуск)</text>
+<rect x="475.8" y="289.0" width="78.4" height="30" style="fill:var(--d-ground)"/>
+<text x="515" y="301.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">10. отличия</text>
+<text x="515" y="315.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">20. итог</text>
+<rect x="879.0" y="179.0" width="72.0" height="30" style="fill:var(--d-ground)"/>
+<text x="915" y="191.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">4, 14.</text>
+<text x="915" y="205.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">snapshot()</text>
+<rect x="872.6" y="289.0" width="84.80000000000001" height="30" style="fill:var(--d-ground)"/>
+<text x="915" y="301.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">7, 17. живой</text>
+<text x="915" y="315.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">снимок</text>
+<rect x="1135.2" y="164.0" width="129.60000000000002" height="44" style="fill:var(--d-ground)"/>
+<text x="1200" y="176.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">5, 15. SELECT</text>
+<text x="1200" y="190.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">information_schema,</text>
+<text x="1200" y="204.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">pg_constraint</text>
+<rect x="1148.0" y="289.0" width="104.0" height="30" style="fill:var(--d-ground)"/>
+<text x="1200" y="301.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">6, 16. таблицы,</text>
+<text x="1200" y="315.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">колонки, ключи</text>
+<rect x="494.0" y="452.0" width="136.0" height="72" style="fill:var(--d-ground)"/>
+<text x="562" y="464.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">3. sync_run: RUNNING</text>
+<text x="562" y="478.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">9. diff_item,</text>
+<text x="562" y="492.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">итог SAME или DIFF</text>
+<text x="562" y="506.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">19. изменения db_*,</text>
+<text x="562" y="520.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">итог APPLIED</text>
+<rect x="822.4" y="473.0" width="123.2" height="30" style="fill:var(--d-ground)"/>
+<text x="884" y="485.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">8, 18. сохранённый</text>
+<text x="884" y="499.0" font-size="11" font-weight="400" text-anchor="middle" style="font-family:var(--sans);fill:var(--d-ink)">снимок источника</text>
+<text x="20" y="690" font-size="10.5" font-weight="400" text-anchor="start" style="font-family:var(--sans);fill:var(--d-muted)">1-11 сверка, 12-21 применение. Шаги 14-18 повторяют снимок: если отличия уже другие, применение отменяется. Шаг 19 выполняется одной транзакцией: удаления, изменения, добавления.</text>
+</svg>
