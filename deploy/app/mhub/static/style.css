@@ -45,8 +45,6 @@ textarea { width: 100%; }
 .null { color: #9aa3ab; font-style: italic; }
 .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
 .box summary { cursor: pointer; font-weight: 600; }
-.filters { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
-.frow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .pager { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
 .flash { padding: 8px 12px; border-radius: 6px; margin: 10px 0; background: var(--ok-bg); color: var(--ok); }
 .flash.error { background: var(--err-bg); color: var(--err); }

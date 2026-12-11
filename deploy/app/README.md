@@ -8,7 +8,7 @@
 | `mhub/executor.py` | Исполнитель запросов | каталог и агенты |
 | `mhub/templates_service.py` | Сервис шаблонов | БД шаблонов, логин `tpl_admin` |
 | `mhub/catalog.py` | Каталог метаданных: загрузка, сверка, diff, применение | хранилище, логин `meta_admin` |
-| `mhub/agent.py` | Агенты источников | только своя БД, роли `_ro` и `_rw` |
+| `mhub/agent.py` | Агенты источников, по одному на каждую БД из `sources.json` | только своя БД, роли `_ro` и `_rw` |
 
 ## Запуск на ПК
 
@@ -18,7 +18,7 @@
 |---|---|
 | Собрать и запустить | `docker compose up -d --build app` |
 | Открыть | http://127.0.0.1:55480 |
-| Проверить (данные источников не меняет) | `docker compose run --rm app python selftest.py` |
+| Проверить, 45 проверок при трёх источниках, 46 с `demo` (данные источников не меняет) | `docker compose run --rm app python selftest.py` |
 | Логи | `docker compose logs --tail 40 app` |
 | Остановить только приложение | `docker compose stop app` |
 
@@ -26,4 +26,4 @@
 
 ## Без Docker
 
-Нужен Python 3.12: `pip install -r requirements.txt`, затем `python -m mhub 55480`. Адреса БД задаются переменными `MH_ADDR_LEGO=127.0.0.1:55431`, `MH_ADDR_F1=127.0.0.1:55432`, `MH_ADDR_TPCH=127.0.0.1:55433`, `MH_ADDR_METADATA=127.0.0.1:55434`, `MH_ADDR_TEMPLATES=127.0.0.1:55435`.
+Нужен Python 3.12: `pip install -r requirements.txt`, затем `python -m mhub 55480`. Адрес каждой БД задаётся переменной `MH_ADDR_<КОД>=host:port`, где код из `sources.json` или `METADATA`, `TEMPLATES`: `MH_ADDR_LEGO=127.0.0.1:55431`, `MH_ADDR_F1=127.0.0.1:55432`, `MH_ADDR_TPCH=127.0.0.1:55433`, `MH_ADDR_METADATA=127.0.0.1:55434`, `MH_ADDR_TEMPLATES=127.0.0.1:55435`. Список внешних БД читается из `../sources.json`, другой файл задаёт `MH_SOURCES_FILE`, другой `.env` задаёт `MH_ENV_FILE`.

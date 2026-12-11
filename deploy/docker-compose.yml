@@ -1,4 +1,4 @@
-# Пять отдельных контейнеров PostgreSQL. Порты доступны только с этого ПК.
+# Шесть отдельных контейнеров PostgreSQL. Порты доступны только с этого ПК.
 # Запуск: docker compose up -d --wait --wait-timeout 1800
 name: metadata-hub
 
@@ -81,6 +81,27 @@ services:
       - ./init/roles.sh:/docker-entrypoint-initdb.d/80_roles.sh:ro
       - ./init/check.sh:/docker-entrypoint-initdb.d/90_check.sh:ro
 
+  # Тестовая БД с примером составных ключей A, B, C (4 строки)
+  demo:
+    <<: *postgres
+    container_name: mh-demo
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo_admin
+      POSTGRES_PASSWORD: ${DEMO_PASSWORD:?нет пароля в .env}
+      RO_ROLE: demo_ro
+      RO_PASSWORD: ${DEMO_RO_PASSWORD:?нет пароля в .env}
+      RW_ROLE: demo_rw
+      RW_PASSWORD: ${DEMO_RW_PASSWORD:?нет пароля в .env}
+      EXPECTED_ROWS: "4"
+      EXPECTED_FK: "2"
+    ports: ["127.0.0.1:55436:5432"]
+    volumes:
+      - demo_data:/var/lib/postgresql/data
+      - ./schema/demo.sql:/docker-entrypoint-initdb.d/10_schema.sql:ro
+      - ./init/roles.sh:/docker-entrypoint-initdb.d/80_roles.sh:ro
+      - ./init/check.sh:/docker-entrypoint-initdb.d/90_check.sh:ro
+
   metadata:
     <<: *postgres
     container_name: mh-metadata
@@ -116,11 +137,13 @@ services:
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - ./tools:/tools:ro
+      - ./sources.json:/sources.json:ro
     command: sh -c "pip install --quiet --root-user-action=ignore --disable-pip-version-check psycopg2-binary && python /tools/verify.py"
 
 volumes:
   lego_data:
   f1_data:
   tpch_data:
+  demo_data:
   metadata_data:
   templates_data:

@@ -15,7 +15,7 @@
     {% if active %}<a href="{{ url_for('insert', source=active[0], schema=active[1], table=active[2]) }}" class="{{ 'on' if ep == 'insert' }}">Форма INSERT</a>
     {% else %}<span class="off" title="Сначала выберите таблицу слева">Форма INSERT</span>{% endif %}
     <a href="{{ url_for('templates_list') }}" class="{{ 'on' if ep.startswith('template') }}">Шаблоны</a>
-    <a href="{{ url_for('sync_home') }}" class="{{ 'on' if ep.startswith('sync') }}">Сверка и diff</a>
+    <a href="{{ url_for('sync_home') }}" class="{{ 'on' if ep.startswith('sync') }}">Diff</a>
   </nav>
 </header>
 <div class="layout">
@@ -23,7 +23,7 @@
     {% for s in sources %}
       <details {{ 'open' if active and active[0] == s.code }}>
         <summary><b>{{ s.title }}</b> <span class="muted">{{ s.tables }} табл.</span></summary>
-        {% if not s.loaded %}<p class="muted small">Не загружен. Откройте «Сверка и diff».</p>{% endif %}
+        {% if not s.loaded %}<p class="muted small">Не загружен. Откройте «Diff».</p>{% endif %}
         {% for schema, tables in trees.get(s.code, {}).items() %}
           <details {{ 'open' if active and active[0] == s.code and active[1] == schema }}>
             <summary>{{ schema }} <span class="muted">{{ tables|length }}</span></summary>

@@ -362,12 +362,6 @@
     "mark": " UQ"
    },
    {
-    "name": "template_kind",
-    "type": "VARCHAR(6)",
-    "null": false,
-    "mark": ""
-   },
-   {
     "name": "source_code",
     "type": "VARCHAR(32)",
     "null": false,

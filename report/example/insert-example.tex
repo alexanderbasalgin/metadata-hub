@@ -1,0 +1,52 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setmonofont{Liberation Mono}[Scale=0.9]
+\usepackage[russian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx,enumitem,fancyvrb}
+\graphicspath{{../img/}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\begin{document}\sloppy
+\begin{center}\Large\bfseries Пример INSERT в metadata-hub\end{center}
+
+Таблица tpch.nation: n\_nationkey (PK), n\_name, n\_regionkey (FK на tpch.region), n\_comment.
+
+\textbf{1. Удачная вставка}
+\begin{enumerate}[nosep]
+  \item Открыть \texttt{http://127.0.0.1:55480}, «Просмотр таблиц», в списке tpch выбрать nation.
+  \item Перейти в «Форма INSERT», заполнить: n\_nationkey = 25, n\_name = ATLANTIS, n\_regionkey = 1, n\_comment = новая страна.
+  \item Нажать «Вставить». Регион 1 есть в tpch.region, строка вставлена и показана через RETURNING.
+\end{enumerate}
+
+\begin{center}\includegraphics[width=0.8\linewidth]{sc-insert-ok.png}\end{center}
+
+\textbf{2. Нарушение внешнего ключа}
+\begin{enumerate}[nosep]
+  \item Снова открыть «Форма INSERT» для tpch.nation.
+  \item Ввести n\_nationkey = 26, n\_name = LEMURIA, n\_regionkey = 9, n\_comment = нет такого региона.
+  \item Нажать «Вставить». Региона 9 нет, вставка отклонена: ошибка называет ключ nation\_n\_regionkey\_fkey и стоит под полем n\_regionkey.
+\end{enumerate}
+
+\begin{center}\includegraphics[width=0.8\linewidth]{sc-fk.png}\end{center}
+
+\textbf{3. То же на SQL}
+
+Что сформирует интерфейс:
+\begin{Verbatim}[frame=single]
+INSERT INTO "tpch"."nation"
+  ("n_nationkey", "n_name", "n_regionkey", "n_comment")
+VALUES (25, 'ATLANTIS', 1, 'новая страна')
+RETURNING *;
+\end{Verbatim}
+
+Проверка и откат после показа (DBeaver, подключение к tpch):
+\begin{Verbatim}[frame=single]
+SELECT * FROM tpch.nation WHERE n_nationkey >= 25;
+DELETE FROM tpch.nation WHERE n_nationkey = 25;
+\end{Verbatim}
+
+Структура таблицы не меняется, поэтому метаданные обновлять не нужно: экран «Diff» покажет, что расхождений нет.
+\end{document}

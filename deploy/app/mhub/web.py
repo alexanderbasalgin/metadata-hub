@@ -10,10 +10,9 @@ from psycopg2.extras import Range
 from .agent import AgentRegistry
 from .catalog import Catalog, CatalogError
 from .config import ENV, PAGE_SIZE
-from .executor import NO_VALUE_OPERATORS, OPERATORS, ExecError, Executor
+from .executor import ExecError, Executor
 from .templates_service import TemplateError, TemplateService
 
-FILTER_ROWS = 3
 
 
 def create_app(agents=None):
@@ -76,30 +75,15 @@ def create_app(agents=None):
     def browse_home():
         return render_template("browse_home.html", **sidebar())
 
-    def read_filters():
-        filters, raw = [], []
-        for i in range(10):
-            col, op, val = request.args.get(f"fc{i}"), request.args.get(f"fo{i}", "="), request.args.get(f"fv{i}", "")
-            if col is None:
-                continue
-            raw.append((col, op, val))
-            if col and (val != "" or op in NO_VALUE_OPERATORS):
-                filters.append((col, op, val))
-        return filters, raw
-
     @app.get("/browse/<source>/<schema>/<table>")
     def browse(source, schema, table):
-        filters, raw = read_filters()
-        while len(raw) < FILTER_ROWS:
-            raw.append(("", "=", ""))
         sort, desc = request.args.get("sort") or None, request.args.get("desc") == "1"
         page = max(request.args.get("page", 1, type=int), 1)
-        ctx = dict(sidebar((source, schema, table)), source=source, schema=schema, table=table, raw_filters=raw,
-                   operators=OPERATORS, sort=sort, desc=desc, page=page, info=None, result=None, error=None, field_errors={})
+        ctx = dict(sidebar((source, schema, table)), source=source, schema=schema, table=table,
+                   sort=sort, desc=desc, page=page, info=None, result=None, error=None, field_errors={})
         try:
-            info, query, result = executor.select(source, schema, table, filters, sort, desc, page)
-            _, tpl_query = executor.build_select(source, schema, table, filters, sort, desc, page=None)
-            ctx.update(info=info, query=query, result=result, tpl_query=tpl_query, tpl_params=_params_json(tpl_query, info))
+            info, query, result = executor.select(source, schema, table, sort, desc, page)
+            ctx.update(info=info, query=query, result=result)
         except ExecError as e:
             ctx.update(error=e.message, field_errors=e.fields)
             try:
@@ -129,7 +113,7 @@ def create_app(agents=None):
             try:
                 if action == "template":
                     _, q = executor.build_insert(source, schema, table, payload)
-                    tid = templates.save(ctx["tpl_name"], "INSERT", source, schema, table, q.sql, _params(q, info))
+                    tid = templates.save(ctx["tpl_name"], source, schema, table, q.sql, _params(q, info))
                     flash(f"Шаблон «{ctx['tpl_name']}» сохранён")
                     return redirect(url_for("template_view", template_id=tid))
                 _, q, result = executor.insert(source, schema, table, payload, dry_run=(action == "check"))
@@ -150,7 +134,7 @@ def create_app(agents=None):
     def template_new():
         f = request.form
         try:
-            tid = templates.save(f.get("name"), f.get("kind"), f.get("source"), f.get("schema"), f.get("table"),
+            tid = templates.save(f.get("name"), f.get("source"), f.get("schema"), f.get("table"),
                                  f.get("sql", ""), json.loads(f.get("params") or "[]"))
         except TemplateError as e:
             flash(str(e), "error")
@@ -237,9 +221,5 @@ def _params(query, info):
     for p in query.params:
         col = info.column(p.column)
         out.append(dict(param_name=p.name, column_name=p.column, data_type=p.data_type, saved_value=p.text,
-                        is_required=query.kind == "SELECT" or bool(col and col.required)))
+                        is_required=bool(col and col.required)))
     return out
-
-
-def _params_json(query, info):
-    return json.dumps(_params(query, info), ensure_ascii=False)

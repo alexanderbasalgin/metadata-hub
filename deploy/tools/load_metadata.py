@@ -2,9 +2,11 @@
 
 Подключается к источникам под ролью чтения, к хранилищу под meta_admin.
 Пароли берутся из окружения или из deploy/.env. Повторный запуск заменяет данные источника.
-Источники, которых больше нет в списке SOURCES, удаляются из хранилища вместе с историей сверок.
-Адрес сервиса по умолчанию имя:5432 внутри сети Docker; MH_ADDR_<СЕРВИС>=host:port его заменяет.
+Список внешних БД берётся из sources.json, их число не ограничено.
+Источники, которых больше нет в sources.json, удаляются из хранилища вместе с историей сверок.
+Адрес по умолчанию хост:порт из sources.json (имя сервиса и 5432 внутри сети Docker); MH_ADDR_<КОД>=host:port его заменяет.
 """
+import json
 import os
 from pathlib import Path
 import psycopg2
@@ -12,21 +14,24 @@ import psycopg2
 _env_file = Path(__file__).resolve().parents[1] / "deploy" / ".env"
 ENV = dict(l.strip().split("=", 1) for l in _env_file.read_text().splitlines() if "=" in l and not l.startswith("#")) if _env_file.exists() else {}
 ENV.update(os.environ)
-SOURCES = {  # код: (название, опубликованный порт, БД, роль чтения, префикс паролей)
-    "lego": ("LEGO", 55431, "lego", "lego_ro", "LEGO"),
-    "f1": ("Формула-1", 55432, "f1", "f1_ro", "F1"),
-    "tpch": ("TPC-H", 55433, "tpch", "tpch_ro", "TPCH"),
-}
+_here = Path(__file__).resolve().parents[1]
+_sources_file = Path(ENV.get("MH_SOURCES_FILE") or _here / "sources.json")
+# код: (название, опубликованный порт, БД, роль чтения, префикс паролей, хост, порт в сети Docker)
+SOURCES = {s["code"]: (s.get("title", s["code"]), int(s.get("published_port", s.get("port", 5432))), s.get("dbname", s["code"]),
+                       s.get("read_role", s["code"] + "_ro"), s.get("env_prefix", s["code"].upper()),
+                       s.get("host", s["code"]), int(s.get("port", 5432)))
+           for s in json.loads(_sources_file.read_text(encoding="utf-8"))["sources"]}
 SKIP = "('pg_catalog','information_schema','pg_toast','public')"
 KIND = {"p": "PRIMARY KEY", "u": "UNIQUE", "f": "FOREIGN KEY", "c": "CHECK"}
 RULE = {"a": "NO ACTION", "r": "RESTRICT", "c": "CASCADE", "n": "SET NULL", "d": "SET DEFAULT"}
 
 def connect(service, db, user, password):
-    host, port = ENV.get("MH_ADDR_" + service.upper(), f"{service}:5432").split(":")
+    default = f"{SOURCES[service][5]}:{SOURCES[service][6]}" if service in SOURCES else f"{service}:5432"
+    host, port = ENV.get("MH_ADDR_" + service.upper(), default).rsplit(":", 1)
     return psycopg2.connect(host=host, port=int(port), dbname=db, user=user, password=password, connect_timeout=10)
 
 def load(m, code, cfg):
-    title, port, db, user, prefix = cfg
+    title, port, db, user, prefix, *_ = cfg
     src = connect(code, db, user, ENV[prefix + "_RO_PASSWORD"]); s = src.cursor()
     m.execute("DELETE FROM meta.source WHERE source_code = %s", (code,))
     m.execute("""INSERT INTO meta.source (source_code, title, host, port, db_name, credential_ref)

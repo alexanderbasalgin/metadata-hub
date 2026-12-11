@@ -1,6 +1,6 @@
 """Сервис шаблонов: единственная часть, которая подключается к БД шаблонов (логин tpl_admin).
 
-Хранит запросы с параметрами, запускает их через исполнитель и ведёт историю запусков.
+Хранит запросы INSERT с параметрами, запускает их через исполнитель и ведёт историю запусков.
 """
 import json
 from contextlib import contextmanager
@@ -43,7 +43,7 @@ class TemplateService:
     def list(self, source=None, schema=None, table=None):
         with self._db() as cur:
             cur.execute("""
-                SELECT t.template_id, t.template_name, t.template_kind, t.source_code, t.schema_name, t.table_name,
+                SELECT t.template_id, t.template_name, t.source_code, t.schema_name, t.table_name,
                        t.updated_at, r.status, r.started_at, (SELECT count(*) FROM tpl.template_run x WHERE x.template_id = t.template_id)
                 FROM tpl.template t
                 LEFT JOIN LATERAL (SELECT status, started_at FROM tpl.template_run x WHERE x.template_id = t.template_id
@@ -51,17 +51,17 @@ class TemplateService:
                 WHERE (%(s)s::text IS NULL OR t.source_code = %(s)s) AND (%(sc)s::text IS NULL OR t.schema_name = %(sc)s)
                   AND (%(t)s::text IS NULL OR t.table_name = %(t)s)
                 ORDER BY t.updated_at DESC""", dict(s=source, sc=schema, t=table))
-            keys = ("template_id", "name", "kind", "source_code", "schema", "table", "updated_at", "last_status", "last_run", "runs")
+            keys = ("template_id", "name", "source_code", "schema", "table", "updated_at", "last_status", "last_run", "runs")
             return [dict(zip(keys, r)) for r in cur.fetchall()]
 
     def get(self, template_id):
         with self._db() as cur:
-            cur.execute("""SELECT template_id, template_name, template_kind, source_code, schema_name, table_name, sql_text,
+            cur.execute("""SELECT template_id, template_name, source_code, schema_name, table_name, sql_text,
                                   created_at, updated_at FROM tpl.template WHERE template_id = %s""", (template_id,))
             row = cur.fetchone()
             if row is None:
                 raise TemplateError(f"шаблона {template_id} нет")
-            keys = ("template_id", "name", "kind", "source_code", "schema", "table", "sql_text", "created_at", "updated_at")
+            keys = ("template_id", "name", "source_code", "schema", "table", "sql_text", "created_at", "updated_at")
             tpl = dict(zip(keys, row))
             cur.execute("""SELECT position, param_name, column_name, data_type, is_required, saved_value
                            FROM tpl.template_param WHERE template_id = %s ORDER BY position""", (template_id,))
@@ -80,7 +80,7 @@ class TemplateService:
                     "status", "rows", "error_text")
             return [dict(zip(keys, r)) for r in cur.fetchall()]
 
-    def save(self, name, kind, source, schema, table, sql_text, params, template_id=None):
+    def save(self, name, source, schema, table, sql_text, params, template_id=None):
         """params: список dict(param_name, column_name, data_type, is_required, saved_value) в порядке мест %s.
 
         Шаблон и параметры сохраняются в одной транзакции.
@@ -88,10 +88,8 @@ class TemplateService:
         name = (name or "").strip()
         if not name:
             raise TemplateError("введите имя шаблона")
-        if kind not in ("SELECT", "INSERT"):
-            raise TemplateError("тип шаблона SELECT или INSERT")
         try:
-            check_single_statement(sql_text, kind)
+            check_single_statement(sql_text, "INSERT")
             info = self.executor.describe(source, schema, table)
         except ExecError as e:
             raise TemplateError(e.message) from e
@@ -101,14 +99,14 @@ class TemplateService:
         try:
             with self._db() as cur:
                 if template_id is None:
-                    cur.execute("""INSERT INTO tpl.template (template_name, template_kind, source_code, schema_name, table_name, sql_text)
-                                   VALUES (%s, %s, %s, %s, %s, %s) RETURNING template_id""",
-                                (name, kind, source, schema, table, sql_text.strip()))
+                    cur.execute("""INSERT INTO tpl.template (template_name, source_code, schema_name, table_name, sql_text)
+                                   VALUES (%s, %s, %s, %s, %s) RETURNING template_id""",
+                                (name, source, schema, table, sql_text.strip()))
                     template_id = cur.fetchone()[0]
                 else:
-                    cur.execute("""UPDATE tpl.template SET template_name = %s, template_kind = %s, source_code = %s,
+                    cur.execute("""UPDATE tpl.template SET template_name = %s, source_code = %s,
                                           schema_name = %s, table_name = %s, sql_text = %s, updated_at = now()
-                                   WHERE template_id = %s""", (name, kind, source, schema, table, sql_text.strip(), template_id))
+                                   WHERE template_id = %s""", (name, source, schema, table, sql_text.strip(), template_id))
                     if cur.rowcount == 0:
                         raise TemplateError(f"шаблона {template_id} нет")
                     cur.execute("DELETE FROM tpl.template_param WHERE template_id = %s", (template_id,))
@@ -120,7 +118,7 @@ class TemplateService:
         except psycopg2.errors.UniqueViolation:
             raise TemplateError(f"шаблон с именем «{name}» уже есть") from None
         except psycopg2.errors.CheckViolation:
-            raise TemplateError(f"текст запроса не начинается с {kind}") from None
+            raise TemplateError("текст запроса не начинается с INSERT") from None
         return template_id
 
     def delete(self, template_id):
@@ -145,8 +143,7 @@ class TemplateService:
                            RETURNING run_id""", (template_id, tpl["sql_text"], param_json))
             run_id = cur.fetchone()[0]
         try:
-            info, result = self.executor.run_template(tpl["kind"], tpl["source_code"], tpl["schema"], tpl["table"],
-                                                      tpl["sql_text"], values)
+            info, result = self.executor.run_template(tpl["source_code"], tpl["schema"], tpl["table"], tpl["sql_text"], values)
         except ExecError as e:
             msg = e.message + ("".join(f"; {v}" for v in e.fields.values()) if e.fields else "")
             self._finish(run_id, "FAILED", None, msg)

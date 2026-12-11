@@ -13,10 +13,8 @@ from decimal import Decimal, InvalidOperation
 
 from .agent import AgentError
 from .catalog import CatalogError
-from .config import PAGE_SIZE, TEMPLATE_MAX_ROWS
+from .config import PAGE_SIZE
 
-OPERATORS = ("=", "<>", "<", "<=", ">", ">=", "LIKE", "IS NULL", "IS NOT NULL")
-NO_VALUE_OPERATORS = ("IS NULL", "IS NOT NULL")
 INT_RANGES = {"int2": 2 ** 15, "int4": 2 ** 31, "int8": 2 ** 63}
 UNSORTABLE = {"json", "xml", "point", "line", "lseg", "box", "path", "polygon", "circle"}
 TRUE_WORDS, FALSE_WORDS = {"true", "t", "1", "yes", "y", "да", "on"}, {"false", "f", "0", "no", "n", "нет", "off"}
@@ -193,31 +191,8 @@ class Executor:
 
     # ---------- SELECT
 
-    def build_select(self, source, schema, table, filters=(), sort=None, descending=False, page=None):
+    def build_select(self, source, schema, table, sort=None, descending=False, page=None):
         info = self.describe(source, schema, table)
-        where, params, errors = [], [], {}
-        for i, (col_name, op, text) in enumerate(filters):
-            col = info.column(col_name)
-            if col is None:
-                raise ExecError(f"колонки {col_name} нет в таблице {info.path}")
-            if op not in OPERATORS:
-                raise ExecError(f"неизвестный оператор {op}")
-            if op in NO_VALUE_OPERATORS:
-                where.append(f"{ident(col.name)} {op}")
-                continue
-            if op == "LIKE":
-                where.append(f"{ident(col.name)}::text LIKE %s")
-                params.append(Param(f"{col.name} LIKE", col.name, "text", text, text))
-                continue
-            try:
-                value = coerce(col, text)
-            except ValueError as e:
-                errors[f"f{i}"] = f"{col.name}: {e}"
-                continue
-            where.append(f"{ident(col.name)} {op} %s")
-            params.append(Param(f"{col.name} {op}", col.name, col.type_label, text, value))
-        if errors:
-            raise ExecError("неверное значение фильтра", fields=errors)
         if sort:
             if info.column(sort) is None:
                 raise ExecError(f"колонки {sort} нет в таблице {info.path}")
@@ -226,16 +201,14 @@ class Executor:
             # по ключу, чтобы страницы не перемешивались; без PK по сортируемым колонкам
             order = info.primary_key or [c.name for c in info.columns if c.udt_name not in UNSORTABLE][:3]
         sql = f"SELECT {', '.join(ident(c.name) for c in info.columns)}\nFROM {ident(schema)}.{ident(table)}"
-        if where:
-            sql += "\nWHERE " + "\n  AND ".join(where)
         if order:
             sql += "\nORDER BY " + ", ".join(ident(c) + (" DESC" if descending else "") for c in order)
         if page is not None:
             sql += f"\nLIMIT {PAGE_SIZE + 1} OFFSET {(max(page, 1) - 1) * PAGE_SIZE}"
-        return info, BuiltQuery("SELECT", source, schema, table, sql, _unique_names(params))
+        return info, BuiltQuery("SELECT", source, schema, table, sql, [])
 
-    def select(self, source, schema, table, filters=(), sort=None, descending=False, page=1):
-        info, q = self.build_select(source, schema, table, filters, sort, descending, page)
+    def select(self, source, schema, table, sort=None, descending=False, page=1):
+        info, q = self.build_select(source, schema, table, sort, descending, page)
         result = self._run(info, "read", q.sql, q.values, max_rows=PAGE_SIZE)
         return info, q, result
 
@@ -295,10 +268,10 @@ class Executor:
 
     # ---------- шаблоны
 
-    def run_template(self, kind, source, schema, table, sql_text, params):
-        """params: список (колонка, текст или None) в порядке мест %s."""
+    def run_template(self, source, schema, table, sql_text, params):
+        """Шаблон INSERT. params: список (колонка, текст или None) в порядке мест %s."""
         info = self.describe(source, schema, table)
-        body = check_single_statement(sql_text, kind)
+        body = check_single_statement(sql_text, "INSERT")
         placeholders = len(re.findall(r"%s", body))
         if placeholders != len(params):
             raise ExecError(f"в SQL {placeholders} мест для параметров, а параметров {len(params)}")
@@ -312,14 +285,12 @@ class Executor:
                 values.append(None)
                 continue
             try:
-                values.append(text if kind == "SELECT" and "LIKE" in _param_context(body, i) else coerce(col, text))
+                values.append(coerce(col, text))
             except ValueError as e:
                 errors[str(i)] = f"{col_name}: {e}"
         if errors:
             raise ExecError("неверные параметры шаблона", fields=errors)
-        if kind == "SELECT":
-            return info, self._run(info, "read", body, values, max_rows=TEMPLATE_MAX_ROWS)
-        return info, self._run(info, "write", body, values)
+        return info, self._run(info, "write", body, values, inserted={c: t for c, t in params})
 
     # ---------- выполнение через агента
 
@@ -354,20 +325,3 @@ class Executor:
         if e.pgcode == "25006":
             return ExecError("запрос пытается изменить данные, а выполняется в режиме только для чтения", pgcode=e.pgcode)
         return ExecError(e.message + detail + (f" [SQLSTATE {e.pgcode}]" if e.pgcode else ""), field=e.column, pgcode=e.pgcode)
-
-
-def _unique_names(params):
-    seen = {}
-    for p in params:
-        if p.name in seen:
-            seen[p.name] += 1
-            p.name = f"{p.name} #{seen[p.name]}"
-        else:
-            seen[p.name] = 1
-    return params
-
-
-def _param_context(sql, n):
-    """Текст перед n-м %s: по нему видно, что параметр стоит после LIKE."""
-    parts = sql.split("%s")
-    return parts[n - 1][-30:].upper() if n - 1 < len(parts) else ""

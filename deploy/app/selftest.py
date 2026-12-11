@@ -29,6 +29,10 @@ def main():
     client = app.test_client()
     made_templates = []
 
+    def read(source, schema, table, sql, values):
+        # служебное чтение для проверок: через агента источника под ролью _ro
+        return executor._run(executor.describe(source, schema, table), "read", sql, values, max_rows=5)
+
     print("== Каталог: загрузка и сверка")
     for s in catalog.sources():
         if not s["loaded"]:
@@ -55,16 +59,12 @@ def main():
         check(f"просмотр {src} {sc}.{tb}", r.status_code == 200 and "Страница 1" in text(r) and "Вперёд" in text(r))
         r = client.get(f"/insert/{src}/{sc}/{tb}")
         check(f"форма INSERT {src} {sc}.{tb}", r.status_code == 200 and "Вставить" in text(r))
-    r = client.get("/browse/tpch/tpch/lineitem?fc0=l_partkey&fo0=%3D&fv0=5&fc1=l_shipdate&fo1=%3E%3D&fv1=1995-01-01&sort=l_shipdate&desc=1")
-    check("фильтр и сортировка", r.status_code == 200 and "WHERE" in text(r) and "Строк нет" not in text(r))
+    r = client.get("/browse/tpch/tpch/lineitem?sort=l_shipdate&desc=1")
+    check("сортировка по колонке", r.status_code == 200 and "ORDER BY &#34;l_shipdate&#34; DESC" in text(r) and "Строк нет" not in text(r))
     r = client.get("/browse/tpch/tpch/region?page=2")
     check("вторая страница пустой выборки", r.status_code == 200 and "Строк нет" in text(r))
-    r = client.get("/browse/tpch/tpch/lineitem?fc0=l_partkey&fo0=%3D&fv0=abc")
-    check("неверное значение фильтра отклонено", "нужно целое число" in text(r))
-    r = client.get("/browse/tpch/tpch/region?fc0=r_name%3B+DROP+TABLE+x&fo0=%3D&fv0=1")
+    r = client.get("/browse/tpch/tpch/region?sort=r_name%3B+DROP+TABLE+x")
     check("чужое имя колонки отклонено", "нет в таблице" in text(r))
-    r = client.get("/browse/tpch/tpch/region?fc0=r_name&fo0=LIKE&fv0=%27%3B+DROP+TABLE+tpch.region%3B+--")
-    check("инъекция в значение уходит параметром", r.status_code == 200 and "Строк нет" in text(r))
     r = client.get("/browse/tpch/tpch/no_such_table")
     check("неизвестная таблица", "нет в каталоге" in text(r))
 
@@ -73,7 +73,7 @@ def main():
               "m:n_regionkey": "value", "v:n_regionkey": "1", "m:n_comment": "null"}
     r = client.post("/insert/tpch/tpch/nation", data=dict(nation, action="check"))
     check("проверка вставки tpch.nation проходит", "Проверка прошла" in text(r) and "Selftest" in text(r))
-    _, _, res = executor.select("tpch", "tpch", "nation", [("n_nationkey", "=", "777")])
+    res = read("tpch", "tpch", "nation", "SELECT * FROM tpch.nation WHERE n_nationkey = %s", [777])
     check("после проверки строки в БД нет", res.rowcount == 0)
     r = client.post("/insert/tpch/tpch/nation", data=dict(nation, **{"v:n_nationkey": "1"}, action="insert"))
     check("повтор PK: понятная ошибка", "уже есть" in text(r) and "nation_pkey" in text(r))
@@ -94,7 +94,7 @@ def main():
     check("Формула-1: identity по умолчанию заполняет БД", "Проверка прошла" in text(r) and "Selftest" in text(r))
 
     print("== Форма INSERT: LEGO и Формула-1")
-    _, _, res = executor.select("lego", "lego", "inventory_parts", [])
+    _, _, res = executor.select("lego", "lego", "inventory_parts")
     row = dict(zip(res.columns, res.rows[0]))
     part = {"m:inventory_id": "value", "v:inventory_id": str(row["inventory_id"]), "m:part_num": "value", "v:part_num": row["part_num"],
             "m:color_id": "value", "v:color_id": str(row["color_id"]), "m:is_spare": "value", "v:is_spare": str(row["is_spare"]).lower(),
@@ -105,10 +105,8 @@ def main():
     check("LEGO: нет цвета, понятная ошибка FK", "нет строки в lego.colors" in text(r))
     r = client.post("/insert/lego/lego/inventory_parts", data=dict(part, **{"v:part_num": "selftest", "v:quantity": "0"}, action="insert"))
     check("LEGO: CHECK quantity > 0", "нарушено ограничение" in text(r) and "quantity" in text(r))
-    _, _, res = executor.select("f1", "f1", "lap", [("number", "=", "1")])
+    res = read("f1", "f1", "lap", "SELECT * FROM f1.lap WHERE number = %s LIMIT 1", [1])
     lap = dict(zip(res.columns, res.rows[0]))
-    r = client.get(f"/browse/f1/f1/lap?fc0=session_entry_id&fo0=%3D&fv0={lap['session_entry_id']}&sort=number")
-    check("Формула-1: круги одного участия с фильтром", r.status_code == 200 and "Строк нет" not in text(r))
     new_lap = {"m:id": "default", "m:session_entry_id": "value", "v:session_entry_id": str(lap["session_entry_id"]),
                "m:api_id": "value", "v:api_id": "selftest_lap", "m:number": "value", "v:number": "1",
                "m:time": "value", "v:time": "00:01:20.5", "m:is_entry_fastest_lap": "default", "m:is_deleted": "default"}
@@ -117,24 +115,7 @@ def main():
     r = client.post("/insert/f1/f1/lap", data=dict(new_lap, **{"v:number": "999"}, action="check"))
     check("Формула-1: interval и identity, проверка вставки проходит", "Проверка прошла" in text(r) and "selftest_lap" in text(r))
 
-    print("== Шаблоны")
-    r = client.get("/browse/tpch/tpch/lineitem?fc0=l_partkey&fo0=%3D&fv0=5")
-    m = re.search(r'name="sql" value="([^"]*)".*?name="params" value="([^"]*)"', text(r), re.S)
-    import html
-    sql, params = html.unescape(m.group(1)), html.unescape(m.group(2))
-    r = client.post("/templates/new", data=dict(name="selftest select", kind="SELECT", source="tpch", schema="tpch",
-                                                table="lineitem", sql=sql, params=params), follow_redirects=True)
-    tid = re.search(r"/templates/(\d+)/delete", text(r))
-    check("шаблон SELECT сохранён с экрана просмотра", tid is not None)
-    if tid:
-        tid = int(tid.group(1)); made_templates.append(tid)
-        r = client.post(f"/templates/{tid}", data={"p1": "5"})
-        check("запуск SELECT с сохранённым параметром", "строк" in text(r) and "OK" in text(r))
-        r = client.post(f"/templates/{tid}", data={"p1": "abc"})
-        check("неверный параметр: запуск FAILED с причиной", "нужно целое число" in text(r))
-    r = client.post("/templates/new", data=dict(name="selftest select", kind="SELECT", source="tpch", schema="tpch",
-                                                table="lineitem", sql=sql, params=params), follow_redirects=True)
-    check("повтор имени шаблона отклонён", "уже есть" in text(r))
+    print("== Шаблоны INSERT")
     r = client.post("/insert/tpch/tpch/nation", data=dict(nation, **{"v:n_nationkey": "1"}, action="template", tpl_name="selftest insert"),
                     follow_redirects=True)
     tid2 = re.search(r"/templates/(\d+)/delete", text(r))
@@ -143,24 +124,30 @@ def main():
         tid2 = int(tid2.group(1)); made_templates.append(tid2)
         r = client.post(f"/templates/{tid2}", data={"p1": "1", "p2": "Selftest", "p3": "1", "n4": "on"})
         check("запуск INSERT: повтор PK отклонён БД, история FAILED", "уже есть" in text(r) and "FAILED" in text(r))
+        r = client.post(f"/templates/{tid2}", data={"p1": "abc", "p2": "Selftest", "p3": "1", "n4": "on"})
+        check("неверный параметр: запуск FAILED с причиной", "нужно целое число" in text(r))
+        r = client.post(f"/templates/{tid2}", data={"p1": "98", "p2": "Selftest", "p3": "99", "n4": "on"})
+        check("запуск INSERT: нет родителя FK, в сообщении введённое значение", "= (99)" in text(r) and "FAILED" in text(r))
+    r = client.post("/insert/tpch/tpch/nation", data=dict(nation, action="template", tpl_name="selftest insert"), follow_redirects=True)
+    check("повтор имени шаблона отклонён", "уже есть" in text(r))
     bad = templates.save
-    for name, kind, q, expect in (("selftest bad1", "SELECT", "SELECT 1; DELETE FROM tpch.region", "одну команду"),
-                                  ("selftest bad2", "SELECT", "DELETE FROM tpch.region", "начинаться с SELECT")):
+    for name, q, expect in (("selftest bad1", "INSERT INTO tpch.region VALUES (98, 'x', 'y'); DELETE FROM tpch.region", "одну команду"),
+                            ("selftest bad2", "DELETE FROM tpch.region", "начинаться с INSERT"),
+                            ("selftest bad3", "SELECT * FROM tpch.region", "начинаться с INSERT")):
         try:
-            made_templates.append(bad(name, kind, "tpch", "tpch", "region", q, []))
-            check(f"опасный шаблон отклонён: {q}", False)
+            made_templates.append(bad(name, "tpch", "tpch", "region", q, []))
+            check(f"шаблон не INSERT отклонён: {q}", False)
         except Exception as e:
-            check(f"опасный шаблон отклонён: {q}", expect in str(e), str(e))
-    # SELECT-шаблон исполняется в транзакции READ ONLY, даже если текст изменили в БД
-    with templates._db() as cur:
-        cur.execute("""INSERT INTO tpl.template (template_name, template_kind, source_code, schema_name, table_name, sql_text)
-                       VALUES ('selftest ro', 'SELECT', 'tpch', 'tpch', 'region', 'SELECT lo_create(0)') RETURNING template_id""")
-        made_templates.append(cur.fetchone()[0])
+            check(f"шаблон не INSERT отклонён: {q}", expect in str(e), str(e))
+    # БД шаблонов сама не примет другой запрос, даже если писать в неё напрямую
     try:
-        templates.run(made_templates[-1])
-        check("SELECT-шаблон не может писать", False)
+        with templates._db() as cur:
+            cur.execute("""INSERT INTO tpl.template (template_name, source_code, schema_name, table_name, sql_text)
+                           VALUES ('selftest select', 'tpch', 'tpch', 'region', 'SELECT 1') RETURNING template_id""")
+            made_templates.append(cur.fetchone()[0])
+        check("CHECK БД шаблонов не пускает SELECT", False)
     except Exception as e:
-        check("SELECT-шаблон не может писать (READ ONLY)", "только для чтения" in str(e), str(e)[:100])
+        check("CHECK БД шаблонов не пускает SELECT", "check" in str(e).lower(), str(e)[:100])
 
     print("== Сверка: порча хранилища находится и исправляется")
     with catalog._db() as cur:

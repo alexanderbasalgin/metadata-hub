@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setmonofont{Liberation Mono}[Scale=0.85]
+\usepackage[russian]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{fancyvrb,array,float,underscore}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\begin{document}
+\textbf{meta.db\_column}
+
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+column\_id & 1152 & 1153 & 1154 & 1155 & 1156 & 1157 & 1158 \\ \hline
+колонка & A.a & A.b & A.name & B.a & B.b & C.a & C.b \\ \hline
+\end{tabular}
+
+\bigskip
+\textbf{meta.db\_constraint}
+
+\begin{tabular}{|c|c|l|l|c|}
+\hline
+constraint\_id & table\_id & constraint\_name & constraint\_type & ref\_table\_id \\ \hline
+716 & 165 (A) & a\_pkey & PRIMARY KEY & NULL \\ \hline
+717 & 166 (B) & b\_a\_b\_fkey & FOREIGN KEY & 165 (A) \\ \hline
+718 & 167 (C) & c\_a\_b\_fkey & FOREIGN KEY & 165 (A) \\ \hline
+\end{tabular}
+
+\bigskip
+\textbf{meta.constraint\_column}
+
+\begin{tabular}{|c|c|c|c|l|}
+\hline
+constraint\_id & position & column\_id & ref\_column\_id & смысл \\ \hline
+716 & 1 & 1152 (A.a) & NULL & PK A, первая колонка \\ \hline
+716 & 2 & 1153 (A.b) & NULL & PK A, вторая колонка \\ \hline
+717 & 1 & 1155 (B.a) & 1152 (A.a) & B.a ссылается на A.a \\ \hline
+717 & 2 & 1156 (B.b) & 1153 (A.b) & B.b ссылается на A.b \\ \hline
+718 & 1 & 1157 (C.a) & 1152 (A.a) & C.a ссылается на A.a \\ \hline
+718 & 2 & 1158 (C.b) & 1153 (A.b) & C.b ссылается на A.b \\ \hline
+\end{tabular}
+\end{document}
